@@ -158,6 +158,7 @@ class MainActivity : Activity() {
         root.addView(CompanionUi.text(this, "Private by default  ·  No paid AI calls unless you configure a provider",
             10f, CompanionUi.muted).apply { gravity = Gravity.CENTER; setPadding(0, CompanionUi.dp(this@MainActivity, 8), 0, 0) })
         setContentView(scroll)
+        CompanionUi.animateEntrance(root)
         // Light staggered entrance: native ViewPropertyAnimator, no animation framework dependency.
         for (index in 0 until root.childCount) {
             val child = root.getChildAt(index)
