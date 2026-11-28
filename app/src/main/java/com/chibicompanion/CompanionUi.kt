@@ -6,6 +6,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 
@@ -92,6 +93,24 @@ object CompanionUi {
     fun row(c: Context) = LinearLayout(c).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
+    }
+
+    fun animateEntrance(root: View) {
+        root.alpha = 0f
+        root.translationY = dp(root.context, 8).toFloat()
+        root.animate().alpha(1f).translationY(0f).setDuration(260L)
+            .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+        if (root is ViewGroup) {
+            for (index in 0 until root.childCount) {
+                val child = root.getChildAt(index)
+                child.alpha = 0f
+                child.translationY = dp(root.context, 14).toFloat()
+                child.animate().alpha(1f).translationY(0f)
+                    .setStartDelay((index * 38L).coerceAtMost(260L))
+                    .setDuration(280L)
+                    .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+            }
+        }
     }
 
     fun applySystemBars(activity: android.app.Activity) {
