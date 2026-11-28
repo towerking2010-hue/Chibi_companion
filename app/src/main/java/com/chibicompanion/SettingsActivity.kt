@@ -142,6 +142,7 @@ class SettingsActivity : Activity(), android.speech.tts.TextToSpeech.OnInitListe
         addSection(root, behavior)
         addSpaced(root, CompanionUi.button(this, "←  Back to Miko") { finish() }, 22)
         setContentView(scroll)
+        CompanionUi.animateEntrance(root)
         for (index in 0 until root.childCount) {
             val child = root.getChildAt(index)
             child.alpha = 0f
