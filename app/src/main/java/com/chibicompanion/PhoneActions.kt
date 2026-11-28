@@ -222,7 +222,7 @@ object PhoneActions {
             val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
             val matches = pm.queryIntentActivities(launcher, 0)
             fun normalized(value: String): String = java.text.Normalizer.normalize(
-                value.lowercase(Locale.ROOT), java.text.Normalizer.Form.NFD
+                value.lowercase(java.util.Locale.ROOT), java.text.Normalizer.Form.NFD
             ).replace(Regex("\\p{M}+"), "").replace(Regex("[^a-z0-9]+"), "")
             fun findApp(name: String) = matches.firstOrNull { info ->
                 normalized(info.loadLabel(pm).toString()) == normalized(name)
