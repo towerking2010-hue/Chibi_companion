@@ -25,7 +25,8 @@ class MikoAssistActivity : Activity() {
         if (Settings.canDrawOverlays(this)) {
             val service = Intent(this, FloatingCompanionService::class.java)
             if (Build.VERSION.SDK_INT >= 26) startForegroundService(service) else startService(service)
-            Toast.makeText(this, "Miko summoned ♡", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Miko is here. Speak when the microphone opens ♡", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, QuickVoiceActivity::class.java))
         } else {
             Toast.makeText(this, "Allow Miko to display over other apps to summon her.", Toast.LENGTH_LONG).show()
             startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
