@@ -412,8 +412,8 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
         replyPages = splitReplyPages(message)
         replyPageIndex = 0
         avatar?.setMood(mood)
-        showReplyBubble(replyPages.first())
         if (!::tts.isInitialized) {
+            showReplyBubble(replyPages.first())
             android.os.Handler(mainLooper).postDelayed({ avatar?.setMood("idle") }, 5_000L)
             return
         }
@@ -544,17 +544,17 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
             screenshot.fill(0)
             ChatHistory.add(this@FloatingCompanionService, "Miko", answer)
             mainThread {
-                avatar?.setMood("thinking")
-                showReplyBubble(answer)
-                if (::tts.isInitialized) {
-                    CompanionVoice.configure(this@FloatingCompanionService, tts)
-                    tts.speak(SpeechText.forTts(answer), TextToSpeech.QUEUE_FLUSH, null, "screen-vision")
-                }
+                speakReplyInPages(answer, moodForText("screen", answer))
             }
         }
     }
 
-    private fun hideChat() { chatPanel?.let { runCatching { wm.removeView(it) } }; chatPanel=null; chatParams=null }
+    private fun hideChat() {
+        val old = chatPanel
+        chatPanel = null; chatParams = null
+        old?.animate()?.alpha(0f)?.translationY(CompanionUi.dp(this, 22).toFloat())?.scaleX(.97f)?.scaleY(.97f)
+            ?.setDuration(170)?.withEndAction { runCatching { wm.removeView(old) } }?.start()
+    }
     private fun mainThread(block:()->Unit) { android.os.Handler(mainLooper).post(block) }
     override fun onInit(status:Int) {
         if(status==TextToSpeech.SUCCESS) {
