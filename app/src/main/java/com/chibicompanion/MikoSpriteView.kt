@@ -15,8 +15,9 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import java.io.File
+import kotlin.random.Random
 
-/** Miko's transparent animated WebP expression player, with the original three-frame mouth fallback. */
+/** Plays Miko's supplied animated WebP expressions and falls back to the original three mouth sprites. */
 class MikoSpriteView(context: Context) : FrameLayout(context) {
     private val image = ImageView(context).apply {
         scaleType = ImageView.ScaleType.FIT_CENTER
@@ -35,7 +36,19 @@ class MikoSpriteView(context: Context) : FrameLayout(context) {
     private var currentMood = "idle"
     private var animated: AnimatedImageDrawable? = null
     private var breathing: ValueAnimator? = null
+    private var ambientEnabled = true
     private val sequence = intArrayOf(0, 1, 2, 1)
+
+    private val ambientIdle = object : Runnable {
+        override fun run() {
+            if (!isAttachedToWindow || !ambientEnabled || currentMood != "idle") return
+            val mood = if (Random.nextInt(100) < 65) "sleepy" else "little dance"
+            playAmbient(mood)
+        }
+    }
+    private val ambientReturn = Runnable {
+        if (isAttachedToWindow && ambientEnabled) setMood("idle")
+    }
     private val mouthTick = object : Runnable {
         override fun run() {
             if (!talking || frames.size != 3 || animated != null) return
@@ -50,7 +63,7 @@ class MikoSpriteView(context: Context) : FrameLayout(context) {
         addView(image, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT, Gravity.CENTER))
         addView(hint, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER))
         loadSuppliedImages()
-        loadAnimation("idle")
+        setMood("idle")
     }
 
     private fun loadSuppliedImages() {
@@ -98,8 +111,11 @@ class MikoSpriteView(context: Context) : FrameLayout(context) {
             val drawable = ImageDecoder.decodeDrawable(ImageDecoder.createSource(file))
             val animatedDrawable = drawable as? AnimatedImageDrawable ?: return@runCatching false
             animated?.stop()
-            breathing?.cancel(); breathing = null
-            scaleX = 1f; scaleY = 1f; translationY = 0f
+            breathing?.cancel()
+            breathing = null
+            scaleX = 1f
+            scaleY = 1f
+            translationY = 0f
             animated = animatedDrawable.apply {
                 repeatCount = AnimatedImageDrawable.REPEAT_INFINITE
             }
@@ -110,8 +126,21 @@ class MikoSpriteView(context: Context) : FrameLayout(context) {
         }.getOrDefault(false)
     }
 
-    /** Maps emotion/action labels to the supplied animation filenames. */
+    /** Public resume hook: moving a WindowManager overlay can pause drawable scheduling on some devices. */
+    fun resumeAnimation() {
+        post {
+            animated?.stop()
+            animated?.start()
+            image.invalidate()
+            invalidate()
+            if (animated == null) startBreathing()
+        }
+    }
+
     fun setMood(value: String) {
+        handler.removeCallbacks(ambientIdle)
+        handler.removeCallbacks(ambientReturn)
+        ambientEnabled = true
         val key = value.lowercase().trim()
         val mood = when {
             key in setOf("idle", "neutral", "normal", "default") -> "idle"
@@ -127,13 +156,34 @@ class MikoSpriteView(context: Context) : FrameLayout(context) {
             key in setOf("dance", "little dance") -> "little dance"
             else -> "idle"
         }
-        if (mood == currentMood && animated != null) return
         currentMood = mood
         if (!loadAnimation(mood)) {
             animated?.stop()
             animated = null
-            if (frames.isNotEmpty()) image.setImageBitmap(frames[0])
+            if (frames.isNotEmpty()) {
+                image.setImageBitmap(frames[0])
+                hint.visibility = View.GONE
+            }
             startBreathing()
+        }
+        if (mood == "idle") scheduleAmbient()
+    }
+
+    private fun playAmbient(mood: String) {
+        currentMood = mood
+        if (!loadAnimation(mood)) {
+            currentMood = "idle"
+            scheduleAmbient()
+            return
+        }
+        // A little ambient action, then return to idle. Never interrupt speech/emotion states.
+        handler.postDelayed(ambientReturn, if (mood == "sleepy") 6500L else 5200L)
+    }
+
+    private fun scheduleAmbient() {
+        if (isAttachedToWindow && ambientEnabled) {
+            handler.removeCallbacks(ambientIdle)
+            handler.postDelayed(ambientIdle, 45_000L)
         }
     }
 
@@ -153,8 +203,7 @@ class MikoSpriteView(context: Context) : FrameLayout(context) {
     }
 
     fun startTalking() {
-        if (animated != null) return // The selected full-body animation keeps playing during TTS.
-        if (frames.size != 3 || talking) return
+        if (animated != null || frames.size != 3 || talking) return
         talking = true
         frameIndex = 0
         handler.removeCallbacks(mouthTick)
@@ -171,12 +220,17 @@ class MikoSpriteView(context: Context) : FrameLayout(context) {
         super.onAttachedToWindow()
         animated?.start()
         startBreathing()
+        if (currentMood == "idle") scheduleAmbient()
     }
 
     override fun onDetachedFromWindow() {
         stopTalking()
-        breathing?.cancel(); breathing = null
-        scaleY = 1f; translationY = 0f
+        handler.removeCallbacks(ambientIdle)
+        handler.removeCallbacks(ambientReturn)
+        breathing?.cancel()
+        breathing = null
+        scaleY = 1f
+        translationY = 0f
         animated?.stop()
         super.onDetachedFromWindow()
     }
