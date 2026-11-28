@@ -201,7 +201,12 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
                 params.y = (startY + (endY - startY) * fraction).toInt()
                 runCatching { wm.updateViewLayout(view, params) }
             }
-            doOnEndCompat { savePosition(params.x, params.y); view.resumeAnimation() }
+            addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: android.animation.Animator) {
+                    savePosition(params.x, params.y)
+                    view.resumeAnimation()
+                }
+            })
             start()
         }
     }
