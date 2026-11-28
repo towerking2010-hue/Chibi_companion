@@ -221,10 +221,29 @@ object PhoneActions {
             val pm = ctx.packageManager
             val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
             val matches = pm.queryIntentActivities(launcher, 0)
-            fun findApp(name: String) = matches.firstOrNull {
-                it.loadLabel(pm).toString().equals(name, true)
-            } ?: matches.firstOrNull {
-                it.loadLabel(pm).toString().contains(name, true)
+            fun normaliseAppName(value: String): String =
+                java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFD)
+                    .replace(Regex("\\p{Mn}+"), "")
+                    .lowercase(java.util.Locale.ROOT)
+                    .replace(Regex("[^a-z0-9]+"), "")
+            fun findApp(name: String) = run {
+                val wanted = normaliseAppName(name)
+                val aliases = when (wanted) {
+                    "youtube", "yt" -> setOf("youtube", "yt", "comgoogleandroidyoutube")
+                    "whatsapp", "whatsap" -> setOf("whatsapp", "comwhatsapp")
+                    "instagram", "insta" -> setOf("instagram", "cominstagramandroid")
+                    "chrome", "googlechrome" -> setOf("chrome", "googlechrome", "comandroidchrome")
+                    "gmail", "googlemail" -> setOf("gmail", "googlemail", "comgoogleandroidgm")
+                    else -> setOf(wanted)
+                }
+                val labelled = matches.map { info -> info to normaliseAppName(info.loadLabel(pm).toString()) }
+                labelled.firstOrNull { (_, label) -> label in aliases }?.first
+                    ?: labelled.firstOrNull { (_, label) -> aliases.any { it.isNotEmpty() && (label.startsWith(it) || it.startsWith(label)) } }?.first
+                    ?: labelled.firstOrNull { (_, label) -> aliases.any { it.length >= 3 && label.contains(it) } }?.first
+                    ?: matches.firstOrNull { info ->
+                        val pkg = normaliseAppName(info.activityInfo.packageName)
+                        aliases.any { it.length >= 3 && pkg.contains(it) }
+                    }
             }
             val found = names.mapNotNull { name -> findApp(name)?.let { name to it } }
                 .distinctBy { it.second.activityInfo.packageName }
