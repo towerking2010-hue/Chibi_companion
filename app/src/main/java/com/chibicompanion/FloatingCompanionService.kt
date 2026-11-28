@@ -206,10 +206,33 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
                 override fun onAnimationEnd(animation: android.animation.Animator) {
                     savePosition(params.x, params.y)
                     view.resumeAnimation()
+                    repositionReplyBubble()
                 }
             })
             start()
         }
+    }
+
+    private fun repositionReplyBubble() {
+        val bubble = replyBubble ?: return
+        val params = replyParams ?: return
+        val screenW = resources.displayMetrics.widthPixels
+        val screenH = resources.displayMetrics.heightPixels
+        val avatarX = avatarParams?.x ?: CompanionUi.dp(this, 8)
+        val avatarY = avatarParams?.y ?: CompanionUi.dp(this, 150)
+        val avatarH = avatarParams?.height ?: CompanionUi.dp(this, 270)
+        val bubbleH = bubble.height.takeIf { it > 0 } ?: CompanionUi.dp(this, 190)
+        val margin = CompanionUi.dp(this, 28)
+        val placeAbove = avatarY > bubbleH + CompanionUi.dp(this, 48)
+        params.gravity = Gravity.TOP or if (avatarX < screenW / 2) Gravity.END else Gravity.START
+        params.y = if (placeAbove) {
+            (avatarY - bubbleH - CompanionUi.dp(this, 12)).coerceAtLeast(margin)
+        } else {
+            (avatarY + avatarH + CompanionUi.dp(this, 12))
+                .coerceAtMost(screenH - bubbleH - margin)
+        }
+        params.x = CompanionUi.dp(this, 12)
+        runCatching { wm.updateViewLayout(bubble, params) }
     }
 
     private fun toggleChat() { if (chatPanel == null) showChat() else hideChat() }
