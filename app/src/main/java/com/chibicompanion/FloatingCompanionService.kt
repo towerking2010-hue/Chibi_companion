@@ -484,14 +484,15 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
         }, LinearLayout.LayoutParams(0, -2, 1f))
         header.addView(TextView(this).apply { text = "×"; textSize = 20f; setTextColor(CompanionUi.muted); setOnClickListener { hideReplyBubble() } })
         bubble.addView(header)
+        val isThinkingMessage = message.trim().startsWith("Miko is thinking", true)
         val replyText = TextView(this).apply {
-            text = if (message.contains("thinking", true)) message else ""
+            text = if (isThinkingMessage) message else ""
             textSize = 14f; setTextColor(CompanionUi.ink); maxLines = 10
             setLineSpacing(CompanionUi.dp(this@FloatingCompanionService, 2).toFloat(), 1f)
             setOnClickListener { startActivity(Intent(this@FloatingCompanionService, ChatActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         }
         bubble.addView(replyText)
-        if (message.contains("thinking", true)) {
+        if (isThinkingMessage) {
             replyPulse = android.animation.ObjectAnimator.ofFloat(replyText, View.ALPHA, .48f, 1f).apply {
                 duration = 650L; repeatCount = android.animation.ValueAnimator.INFINITE
                 repeatMode = android.animation.ValueAnimator.REVERSE; start()
