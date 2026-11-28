@@ -135,6 +135,13 @@ class SettingsActivity : Activity(), android.speech.tts.TextToSpeech.OnInitListe
         addSpaced(summon, CompanionUi.text(this,
             "After selecting Miko, use your phone's configured Assistant gesture (for example, the Home-button hold or corner swipe, depending on navigation settings). Your Miko Quick Settings tile and launcher shortcut remain available too.",
             12f, CompanionUi.muted), 8)
+        addSpaced(summon, CompanionUi.button(this, "Enable screen-aware positioning") {
+            runCatching { startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                .onFailure { toast("Open Settings → Accessibility → Installed apps → Miko screen-aware positioning.") }
+        }, 10)
+        addSpaced(summon, CompanionUi.text(this,
+            "Optional: when enabled, Miko checks only visible UI element positions and moves to a clearer corner. If every corner is busy, she stays where you placed her. Screen text is not read or uploaded by this feature.",
+            12f, CompanionUi.muted), 8)
         addSection(root, summon)
 
         addSpaced(root, CompanionUi.button(this, "←  Back to Miko") { finish() }, 22)
