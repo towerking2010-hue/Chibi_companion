@@ -397,14 +397,14 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
     /** Break long replies into readable pages; the next page appears as its TTS segment begins. */
     private fun splitReplyPages(message: String): List<String> {
         val clean = message.trim()
-        if (clean.length <= 240) return listOf(clean)
+        if (clean.length <= 200) return listOf(clean)
         val pages = mutableListOf<String>()
         var remaining = clean
         while (remaining.isNotBlank()) {
             if (remaining.length <= 240) { pages += remaining; break }
-            var cut = remaining.lastIndexOf(' ', 240).takeIf { it >= 150 } ?: 240
+            var cut = remaining.lastIndexOf(' ', 200).takeIf { it >= 130 } ?: 200
             val sentence = maxOf(remaining.lastIndexOf(". ", cut), remaining.lastIndexOf("? ", cut), remaining.lastIndexOf("! ", cut))
-            if (sentence >= 150) cut = sentence + 1
+            if (sentence >= 130) cut = sentence + 1
             pages += remaining.substring(0, cut).trim()
             remaining = remaining.substring(cut).trim()
         }
@@ -496,7 +496,7 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
             bubble.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
                 .setDuration(300).setInterpolator(android.view.animation.OvershootInterpolator(0.85f)).start()
         }
-        if (message.contains("thinking", true)) {
+        if (message.trim().equals("Miko is thinking…", true)) {
             replyText.text = message
             replyPulse = android.animation.ObjectAnimator.ofFloat(replyText, View.ALPHA, .48f, 1f).apply {
                 duration = 650L; repeatCount = android.animation.ValueAnimator.INFINITE
@@ -516,7 +516,7 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
         replyParams = null
         bubble?.animate()?.alpha(0f)?.translationY(CompanionUi.dp(this, 12).toFloat())
             ?.scaleX(.96f)?.scaleY(.96f)?.setDuration(160)
-            ?.withEndAction { runCatching { wm.removeView(bubble) } }?.start()
+            ?.withEndAction { bubble?.let { view -> runCatching { wm.removeView(view) } } }?.start()
     }
 
         private fun handleCapturedScreen() {
