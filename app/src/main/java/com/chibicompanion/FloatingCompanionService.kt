@@ -30,6 +30,9 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
     private var replyBubble: LinearLayout? = null
     private var replyParams: WindowManager.LayoutParams? = null
     private var replyPulse: android.animation.ObjectAnimator? = null
+    private var replyPages: List<String> = emptyList()
+    private var replyPageIndex = 0
+    private val replyPagePrefix = "miko-reply-page-"
     private var pendingAttachment: Uri? = null
     private var pendingAttachmentName: String = ""
     private var pendingAttachmentMime: String = ""
@@ -144,6 +147,7 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
                     if (dragging) {
                         lp.x=originX+dx.toInt(); lp.y=originY+dy.toInt()
                         runCatching { wm.updateViewLayout(v,lp) }
+                        v.resumeAnimation()
                     }
                     true
                 }
@@ -159,6 +163,7 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
                         runCatching { wm.updateViewLayout(v, lp) }
                         // Save position
                         savePosition(lp.x, lp.y)
+                        v.resumeAnimation()
                     } else if (held>=550L) {
                         lastTap=0L
                     } else if (now-lastTap < 420L) {
@@ -354,12 +359,7 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
             }
             ChatHistory.add(this@FloatingCompanionService, "Miko", answer)
             mainThread {
-                avatar?.setMood(moodForText(message, answer))
-                showReplyBubble(answer)
-                if (::tts.isInitialized) {
-                    CompanionVoice.configure(this@FloatingCompanionService, tts)
-                    tts.speak(SpeechText.forTts(answer), TextToSpeech.QUEUE_FLUSH, null, "miko-quick-reply")
-                }
+                speakReplyInPages(answer, moodForText(message, answer))
             }
         }
     }
@@ -392,6 +392,59 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
     }
 
     /** A separate coloured reply card, positioned clear of Miko where screen space allows. */
+    private fun splitReplyPages(message: String): List<String> {
+        val remaining = message.trim()
+        if (remaining.isBlank()) return listOf("I'm here, sweetheart. ♡")
+        val pages = mutableListOf<String>()
+        var rest = remaining
+        while (rest.length > 250) {
+            var cut = rest.lastIndexOf(' ', 250).takeIf { it >= 150 } ?: 250
+            val sentence = rest.lastIndexOfAny(charArrayOf('.', '!', '?', '\n'), cut)
+            if (sentence >= 150) cut = sentence + 1
+            pages += rest.substring(0, cut).trim()
+            rest = rest.substring(cut).trim()
+        }
+        if (rest.isNotBlank()) pages += rest
+        return pages
+    }
+
+    private fun speakReplyInPages(message: String, mood: String) {
+        replyPages = splitReplyPages(message)
+        replyPageIndex = 0
+        avatar?.setMood(mood)
+        showReplyBubble(replyPages.first())
+        if (!::tts.isInitialized) {
+            android.os.Handler(mainLooper).postDelayed({ avatar?.setMood("idle") }, 5_000L)
+            return
+        }
+        CompanionVoice.configure(this, tts)
+        speakCurrentReplyPage()
+    }
+
+    private fun speakCurrentReplyPage() {
+        val page = replyPages.getOrNull(replyPageIndex) ?: run {
+            avatar?.stopTalking()
+            avatar?.setMood("idle")
+            return
+        }
+        showReplyBubble(page)
+        val id = replyPagePrefix + replyPageIndex
+        tts.speak(SpeechText.forTts(page), TextToSpeech.QUEUE_FLUSH, null, id)
+    }
+
+    private fun advanceReplyPage(utteranceId: String?) {
+        if (utteranceId == null || !utteranceId.startsWith(replyPagePrefix)) return
+        mainThread {
+            if (replyPageIndex < replyPages.lastIndex) {
+                replyPageIndex++
+                speakCurrentReplyPage()
+            } else {
+                avatar?.stopTalking()
+                avatar?.setMood("idle")
+            }
+        }
+    }
+
     private fun showReplyBubble(message: String) {
         replyPulse?.cancel()
         replyPulse = null
@@ -416,7 +469,7 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
         bubble.addView(header)
         val replyText = TextView(this).apply {
             text = if (message.contains("thinking", true)) message else ""
-            textSize = 14f; setTextColor(CompanionUi.ink); maxLines = 8
+            textSize = 14f; setTextColor(CompanionUi.ink); maxLines = 10
             setLineSpacing(CompanionUi.dp(this@FloatingCompanionService, 2).toFloat(), 1f)
             setOnClickListener { startActivity(Intent(this@FloatingCompanionService, ChatActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         }
@@ -436,15 +489,25 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
             }
         }
         val screenW = resources.displayMetrics.widthPixels
-        val avatarY = avatarParams?.y ?: CompanionUi.dp(this, 150)
-        val bubbleW = (screenW - CompanionUi.dp(this, 24)).coerceAtLeast(CompanionUi.dp(this, 240))
+        val screenH = resources.displayMetrics.heightPixels
+        val avatarLp = avatarParams
+        val avatarX = avatarLp?.x ?: CompanionUi.dp(this, 8)
+        val avatarY = avatarLp?.y ?: CompanionUi.dp(this, 150)
+        val bubbleW = minOf(screenW - CompanionUi.dp(this, 28), CompanionUi.dp(this, 360)).coerceAtLeast(CompanionUi.dp(this, 240))
+        val bubbleH = CompanionUi.dp(this, 176)
+        val avatarOnLeft = avatarX + (avatarLp?.width ?: CompanionUi.dp(this, 190)) / 2 < screenW / 2
+        val x = if (avatarOnLeft) (screenW - bubbleW - CompanionUi.dp(this, 12)).coerceAtLeast(0)
+            else CompanionUi.dp(this, 12)
+        val above = avatarY > screenH / 2 || avatarY + (avatarLp?.height ?: CompanionUi.dp(this, 270)) + bubbleH > screenH
+        val y = if (above) (avatarY - bubbleH - CompanionUi.dp(this, 10)).coerceAtLeast(CompanionUi.dp(this, 28))
+            else (avatarY + (avatarLp?.height ?: CompanionUi.dp(this, 270)) + CompanionUi.dp(this, 10))
+                .coerceAtMost((screenH - bubbleH - CompanionUi.dp(this, 28)).coerceAtLeast(CompanionUi.dp(this, 28)))
         val lp = WindowManager.LayoutParams(bubbleW, WindowManager.LayoutParams.WRAP_CONTENT, overlayType(),
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT).apply {
-            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            y = if (avatarY > CompanionUi.dp(this@FloatingCompanionService, 190))
-                (avatarY - CompanionUi.dp(this@FloatingCompanionService, 120)).coerceAtLeast(CompanionUi.dp(this@FloatingCompanionService, 28))
-            else avatarY + CompanionUi.dp(this@FloatingCompanionService, 280)
+            gravity = Gravity.TOP or Gravity.START
+            this.x = x
+            this.y = y
         }
         bubble.alpha = 0f
         bubble.translationY = CompanionUi.dp(this, 18).toFloat()
@@ -460,8 +523,12 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
     private fun hideReplyBubble() {
         replyPulse?.cancel()
         replyPulse = null
-        replyBubble?.let { runCatching { wm.removeView(it) } }
+        val old = replyBubble
         replyBubble = null; replyParams = null
+        if (old != null) {
+            old.animate().alpha(0f).scaleX(.96f).scaleY(.96f).translationY(CompanionUi.dp(this, 8).toFloat())
+                .setDuration(160).withEndAction { runCatching { wm.removeView(old) } }.start()
+        }
     }
 
         private fun handleCapturedScreen() {
@@ -494,8 +561,14 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
             CompanionVoice.configure(this, tts)
             tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) { mainThread { avatar?.startTalking() } }
-                override fun onDone(utteranceId: String?) { mainThread { avatar?.stopTalking() } }
-                override fun onError(utteranceId: String?) { mainThread { avatar?.stopTalking() } }
+                override fun onDone(utteranceId: String?) {
+                    if (utteranceId?.startsWith(replyPagePrefix) == true) advanceReplyPage(utteranceId)
+                    else mainThread { avatar?.stopTalking() }
+                }
+                override fun onError(utteranceId: String?) {
+                    if (utteranceId?.startsWith(replyPagePrefix) == true) advanceReplyPage(utteranceId)
+                    else mainThread { avatar?.stopTalking(); avatar?.setMood("idle") }
+                }
             })
         }
     }
