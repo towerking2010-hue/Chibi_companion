@@ -53,6 +53,7 @@ class TasksActivity : Activity() {
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(CompanionUi.button(this, "←  Back to Miko") { finish() })
         setContentView(root)
+        CompanionUi.animateEntrance(root)
         render()
     }
 
