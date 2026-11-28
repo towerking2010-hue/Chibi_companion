@@ -143,16 +143,6 @@ class SettingsActivity : Activity(), android.speech.tts.TextToSpeech.OnInitListe
         addSpaced(root, CompanionUi.button(this, "←  Back to Miko") { finish() }, 22)
         setContentView(scroll)
         CompanionUi.animateEntrance(root)
-        for (index in 0 until root.childCount) {
-            val child = root.getChildAt(index)
-            child.alpha = 0f
-            child.translationY = CompanionUi.dp(this, 14).toFloat()
-            child.animate().alpha(1f).translationY(0f)
-                .setStartDelay((index * 45L).coerceAtMost(360L))
-                .setDuration(300)
-                .setInterpolator(android.view.animation.DecelerateInterpolator())
-                .start()
-        }
     }
 
     private fun card(label: String) = CompanionUi.column(this,22).apply {
@@ -164,17 +154,17 @@ class SettingsActivity : Activity(), android.speech.tts.TextToSpeech.OnInitListe
         hint=hintText; setSingleLine(); textSize=13f
         setTextColor(CompanionUi.ink); setHintTextColor(CompanionUi.muted)
         setPadding(CompanionUi.dp(this@SettingsActivity,16),CompanionUi.dp(this@SettingsActivity,16),CompanionUi.dp(this@SettingsActivity,16),CompanionUi.dp(this@SettingsActivity,16))
-        minHeight=CompanionUi.dp(this@SettingsActivity,58)
+        minHeight=CompanionUi.dp(this@SettingsActivity,64)
         background=CompanionUi.panel(this@SettingsActivity,CompanionUi.surfaceRaised,14)
-        val lp=android.widget.LinearLayout.LayoutParams(-1,-2); lp.topMargin=CompanionUi.dp(this@SettingsActivity,12); layoutParams=lp
+        val lp=android.widget.LinearLayout.LayoutParams(-1,-2); lp.topMargin=CompanionUi.dp(this@SettingsActivity,14); layoutParams=lp
     }
     private fun addSection(root: LinearLayout, section: View) {
         root.addView(section, LinearLayout.LayoutParams(-1, -2).apply {
-            bottomMargin = CompanionUi.dp(this@SettingsActivity, 20)
+            bottomMargin = CompanionUi.dp(this@SettingsActivity, 24)
         })
     }
 
-    private fun addSpaced(parent: LinearLayout, child: View, top: Int = 10, fixedHeight: Int? = null) {
+    private fun addSpaced(parent: LinearLayout, child: View, top: Int = 12, fixedHeight: Int? = null) {
         val params = LinearLayout.LayoutParams(-1, fixedHeight?.let { CompanionUi.dp(this, it) } ?: -2)
         params.topMargin = CompanionUi.dp(this, top)
         parent.addView(child, params)
