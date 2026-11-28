@@ -120,6 +120,23 @@ class SettingsActivity : Activity(), android.speech.tts.TextToSpeech.OnInitListe
                 }.setNegativeButton("Cancel",null).show()
         }, 12)
         addSection(root, behavior)
+
+        val summon = card("QUICK SUMMON")
+        summon.addView(CompanionUi.text(this,
+            "Keep Miko one gesture away. Android controls which app receives the system assistant gesture.",
+            13f, CompanionUi.muted))
+        addSpaced(summon, CompanionUi.button(this, "Set Miko as default assistant", true) {
+            runCatching { startActivity(Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS)) }
+                .onFailure {
+                    runCatching { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
+                        .onFailure { toast("Open Settings → Apps → Default apps → Digital assistant app, then choose Miko.") }
+                }
+        }, 10)
+        addSpaced(summon, CompanionUi.text(this,
+            "After selecting Miko, use your phone's configured Assistant gesture (for example, the Home-button hold or corner swipe, depending on navigation settings). Your Miko Quick Settings tile and launcher shortcut remain available too.",
+            12f, CompanionUi.muted), 8)
+        addSection(root, summon)
+
         addSpaced(root, CompanionUi.button(this, "←  Back to Miko") { finish() }, 22)
         setContentView(scroll)
         for (index in 0 until root.childCount) {
