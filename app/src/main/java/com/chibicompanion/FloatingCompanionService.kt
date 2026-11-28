@@ -168,6 +168,7 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
                         // Save position
                         savePosition(lp.x, lp.y)
                         avatar?.resumeAnimation()
+                        repositionReplyBubble()
                     } else if (held>=550L) {
                         lastTap=0L
                     } else if (now-lastTap < 420L) {
@@ -559,6 +560,7 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
             wm.addView(bubble, lp); replyBubble = bubble; replyParams = lp
             bubble.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
                 .setDuration(300).setInterpolator(android.view.animation.OvershootInterpolator(0.85f)).start()
+            bubble.post { repositionReplyBubble() }
         }
         if (message.trim().equals("Miko is thinking…", true)) {
             replyText.text = message
