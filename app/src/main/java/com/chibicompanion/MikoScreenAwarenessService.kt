@@ -51,7 +51,7 @@ class MikoScreenAwarenessService : AccessibilityService() {
             if (bestScore > 5) return
             val prefs = getSharedPreferences("miko_floating_position", MODE_PRIVATE)
             val current = Pair(prefs.getInt("pos_x", margin), prefs.getInt("pos_y", top))
-            if (score(current) <= bestScore + 2 || best == lastTarget) return
+            if (score(current) <= bestScore + 2 || (best == lastTarget && current == best)) return
             lastTarget = best
             startService(Intent(this, FloatingCompanionService::class.java)
                 .setAction(FloatingCompanionService.ACTION_SMART_POSITION)
