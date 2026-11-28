@@ -35,6 +35,8 @@ class MikoSpriteView(context: Context) : FrameLayout(context) {
     private var currentMood = "idle"
     private var animated: AnimatedImageDrawable? = null
     private var breathing: ValueAnimator? = null
+    private var idleVariation: Runnable? = null
+    private var idleCycle = 0
     private val sequence = intArrayOf(0, 1, 2, 1)
     private val mouthTick = object : Runnable {
         override fun run() {
@@ -127,14 +129,41 @@ class MikoSpriteView(context: Context) : FrameLayout(context) {
             key in setOf("dance", "little dance") -> "little dance"
             else -> "idle"
         }
-        if (mood == currentMood && animated != null) return
+        if (mood == currentMood && animated != null) {
+            resumeAnimation()
+            return
+        }
         currentMood = mood
+        idleVariation?.let { handler.removeCallbacks(it) }
+        idleVariation = null
         if (!loadAnimation(mood)) {
             animated?.stop()
             animated = null
             if (frames.isNotEmpty()) image.setImageBitmap(frames[0])
             startBreathing()
         }
+        if (mood == "idle") scheduleIdleVariation()
+    }
+
+    /** Restart animated WebP after WindowManager moves/resizes the overlay. */
+    fun resumeAnimation() {
+        animated?.let { drawable ->
+            if (isAttachedToWindow) runCatching { drawable.start() }
+        }
+        if (animated == null) startBreathing()
+    }
+
+    private fun scheduleIdleVariation() {
+        val task = Runnable {
+            if (currentMood != "idle" || !isAttachedToWindow) return@Runnable
+            val next = if (idleCycle++ % 2 == 0) "sleepy" else "little dance"
+            setMood(next)
+            val returnToIdle = Runnable { setMood("idle") }
+            idleVariation = returnToIdle
+            handler.postDelayed(returnToIdle, if (next == "sleepy") 18_000L else 9_000L)
+        }
+        idleVariation = task
+        handler.postDelayed(task, 55_000L)
     }
 
     private fun startBreathing() {
@@ -171,9 +200,12 @@ class MikoSpriteView(context: Context) : FrameLayout(context) {
         super.onAttachedToWindow()
         animated?.start()
         startBreathing()
+        if (currentMood == "idle" && idleVariation == null) scheduleIdleVariation()
     }
 
     override fun onDetachedFromWindow() {
+        idleVariation?.let { handler.removeCallbacks(it) }
+        idleVariation = null
         stopTalking()
         breathing?.cancel(); breathing = null
         scaleY = 1f; translationY = 0f
