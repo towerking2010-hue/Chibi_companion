@@ -44,15 +44,6 @@ class SettingsActivity : Activity(), android.speech.tts.TextToSpeech.OnInitListe
         }, 10)
         addSection(root, summon)
 
-        val awareness = card("SCREEN AWARENESS")
-        awareness.addView(CompanionUi.text(this,
-            "Optional: let Miko inspect the positions of on-screen controls (not their text) and move to a clearer corner. If every corner is busy, she stays where you left her.",
-            13f, CompanionUi.muted))
-        addSpaced(awareness, CompanionUi.button(this, "Enable smart positioning") {
-            runCatching { startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-                .onFailure { toast("Open Android Settings → Accessibility → Installed apps") }
-        }, 10)
-        addSection(root, awareness)
 
         val voice = card("VOICE")
         voice.addView(CompanionUi.text(this, "Choose how Miko sounds", 16f, CompanionUi.ink, true))
