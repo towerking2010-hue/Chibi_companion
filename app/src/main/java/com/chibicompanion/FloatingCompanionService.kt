@@ -32,7 +32,8 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
     private var replyPulse: android.animation.ObjectAnimator? = null
     private var replyPages: List<String> = emptyList()
     private var replyPageIndex = 0
-    private val replyPagePrefix = "miko-reply-page-"
+    private var replySequence = 0L
+    private var activeReplyPrefix = "miko-reply-page-0-"
     private var pendingAttachment: Uri? = null
     private var pendingAttachmentName: String = ""
     private var pendingAttachmentMime: String = ""
@@ -425,6 +426,8 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
     private fun speakReplyInPages(message: String, mood: String) {
         replyPages = splitReplyPages(message)
         replyPageIndex = 0
+        replySequence++
+        activeReplyPrefix = "miko-reply-page-$replySequence-"
         avatar?.setMood(mood)
         if (!::tts.isInitialized) {
             showReplyBubble(replyPages.first())
@@ -442,12 +445,12 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
             return
         }
         showReplyBubble(page)
-        val id = replyPagePrefix + replyPageIndex
+        val id = activeReplyPrefix + replyPageIndex
         tts.speak(SpeechText.forTts(page), TextToSpeech.QUEUE_FLUSH, null, id)
     }
 
     private fun advanceReplyPage(utteranceId: String?) {
-        if (utteranceId == null || !utteranceId.startsWith(replyPagePrefix)) return
+        if (utteranceId == null || !utteranceId.startsWith(activeReplyPrefix)) return
         mainThread {
             if (replyPageIndex < replyPages.lastIndex) {
                 replyPageIndex++
@@ -576,7 +579,7 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
             tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) { mainThread { avatar?.startTalking() } }
                 override fun onDone(utteranceId: String?) {
-                    if (utteranceId?.startsWith(replyPagePrefix) == true) advanceReplyPage(utteranceId)
+                    if (utteranceId?.startsWith(activeReplyPrefix) == true) advanceReplyPage(utteranceId)
                     else mainThread { avatar?.stopTalking() }
                 }
                 override fun onError(utteranceId: String?) {
