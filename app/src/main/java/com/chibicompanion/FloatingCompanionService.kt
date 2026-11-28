@@ -379,16 +379,16 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
         val user = userText.lowercase()
         val answer = reply.lowercase()
         return when {
-            "dance" in user -> "little dance"
-            "wave" in user || "say hello" in user -> "wave"
-            "hello" in user || user.trim() == "hi" || user.trim() == "hey" -> "wave"
-            listOf("haha", "lol", "that's funny", "😂", "🤣").any { it in answer } -> "laughing"
-            listOf("sorry", "sad", "unfortunately", "that sounds hard").any { it in answer } -> "sad"
-            listOf("wow", "surprise", "astonishing", "amazing news").any { it in answer } -> "astonished"
+            listOf("dance", "celebrate", "party").any { it in user } -> "little dance"
+            listOf("wave", "say hello", "hello", "good morning", "good evening").any { it in user } ||
+                user.trim() in setOf("hi", "hey", "hello") -> "wave"
+            listOf("haha", "lol", "that's funny", "😂", "🤣", "hilarious").any { it in answer } -> "laughing"
+            listOf("sorry", "sad", "unfortunately", "that sounds hard", "i'm sorry", "i understand").any { it in answer } -> "sad"
+            listOf("wow", "surprise", "astonishing", "amazing news", "no way").any { it in answer } -> "astonished"
             listOf("tired", "sleepy", "good night").any { it in user } -> "sleepy"
-            listOf("thinking", "let me think", "consider").any { it in answer } -> "thinking"
-            listOf("angry", "annoyed", "irritating").any { it in answer } -> "annoyed"
-            listOf("blush", "shy", "embarrass").any { it in answer } -> "blush"
+            listOf("let me think", "consider", "hmm", "interesting question").any { it in answer } -> "thinking"
+            listOf("angry", "annoyed", "irritating", "grumpy").any { it in answer } -> "annoyed"
+            listOf("blush", "shy", "embarrass", "love you", "cute").any { it in user } -> "blush"
             answer.isNotBlank() -> "happy"
             else -> "idle"
         }
@@ -425,7 +425,9 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
         val target = replyTextView ?: return
         replyTyping?.cancel()
         target.text = ""
-        target.alpha = 1f
+        target.alpha = 0f
+        target.translationY = CompanionUi.dp(this, 8).toFloat()
+        target.animate().alpha(1f).translationY(0f).setDuration(180).start()
         replyTyping = android.animation.ValueAnimator.ofInt(0, page.length).apply {
             duration = (page.length * 18L).coerceIn(360L, 2200L)
             addUpdateListener { value ->
@@ -509,8 +511,12 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
         replyTyping?.cancel()
         replyTyping = null
         replyTextView = null
-        replyBubble?.let { runCatching { wm.removeView(it) } }
-        replyBubble = null; replyParams = null
+        val bubble = replyBubble
+        replyBubble = null
+        replyParams = null
+        bubble?.animate()?.alpha(0f)?.translationY(CompanionUi.dp(this, 12).toFloat())
+            ?.scaleX(.96f)?.scaleY(.96f)?.setDuration(160)
+            ?.withEndAction { runCatching { wm.removeView(bubble) } }?.start()
     }
 
         private fun handleCapturedScreen() {
