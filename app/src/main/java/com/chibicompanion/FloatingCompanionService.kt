@@ -88,6 +88,20 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
             showAvatar()
             return START_STICKY
         }
+        if (intent?.action == ACTION_SMART_POSITION) {
+            val targetX = intent.getIntExtra("smart_x", 0)
+            val targetY = intent.getIntExtra("smart_y", 0)
+            avatarParams?.let { lp ->
+                val maxX = (resources.displayMetrics.widthPixels - lp.width).coerceAtLeast(0)
+                val maxY = (resources.displayMetrics.heightPixels - lp.height - CompanionUi.dp(this, 28)).coerceAtLeast(0)
+                lp.x = targetX.coerceIn(0, maxX)
+                lp.y = targetY.coerceIn(CompanionUi.dp(this, 24), maxY)
+                runCatching { avatar?.let { wm.updateViewLayout(it, lp) } }
+                savePosition(lp.x, lp.y)
+                avatar?.resumeAnimation()
+            }
+            return START_STICKY
+        }
         if (intent?.action == ACTION_ATTACHMENT_READY) {
             pendingAttachment = intent.data
             pendingAttachmentName = intent.getStringExtra(EXTRA_ATTACHMENT_NAME) ?: "attachment"
@@ -581,6 +595,7 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
     override fun onBind(intent: Intent?): IBinder? = null
 
     companion object {
+        const val ACTION_SMART_POSITION = "com.chibicompanion.action.SMART_POSITION"
         const val ACTION_ATTACHMENT_READY = "com.chibicompanion.QUICK_ATTACHMENT_READY"
         const val EXTRA_ATTACHMENT_NAME = "attachment_name"
         const val EXTRA_ATTACHMENT_MIME = "attachment_mime"
