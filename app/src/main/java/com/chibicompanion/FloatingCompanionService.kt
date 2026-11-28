@@ -82,6 +82,10 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
     }
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == "STOP_COMPANION") { stopSelf(); return START_NOT_STICKY }
+        if (intent?.action == ACTION_AUTO_POSITION) {
+            moveAvatarTo(intent.getIntExtra(EXTRA_POSITION_X, 8), intent.getIntExtra(EXTRA_POSITION_Y, CompanionUi.dp(this, 150)))
+            return START_STICKY
+        }
         if (intent?.action == "RELOAD_MIKO_ASSETS") {
             avatar?.let { runCatching { wm.removeView(it) } }
             avatar = null
@@ -178,6 +182,28 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
             }
         }
         runCatching { wm.addView(v,lp); avatar=v; avatarParams=lp }.onFailure { stopSelf() }
+    }
+
+    private fun moveAvatarTo(x: Int, y: Int) {
+        val view = avatar ?: return
+        val params = avatarParams ?: return
+        val startX = params.x
+        val startY = params.y
+        val endX = x.coerceIn(0, (resources.displayMetrics.widthPixels - params.width).coerceAtLeast(0))
+        val endY = y.coerceIn(CompanionUi.dp(this, 24),
+            (resources.displayMetrics.heightPixels - params.height - CompanionUi.dp(this, 28)).coerceAtLeast(0))
+        android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 420L
+            interpolator = android.view.animation.DecelerateInterpolator()
+            addUpdateListener { animation ->
+                val fraction = animation.animatedValue as Float
+                params.x = (startX + (endX - startX) * fraction).toInt()
+                params.y = (startY + (endY - startY) * fraction).toInt()
+                runCatching { wm.updateViewLayout(view, params) }
+            }
+            doOnEndCompat { savePosition(params.x, params.y); view.resumeAnimation() }
+            start()
+        }
     }
 
     private fun toggleChat() { if (chatPanel == null) showChat() else hideChat() }
@@ -585,6 +611,9 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
     override fun onBind(intent: Intent?): IBinder? = null
 
     companion object {
+        const val ACTION_AUTO_POSITION = "com.chibicompanion.AUTO_POSITION"
+        const val EXTRA_POSITION_X = "position_x"
+        const val EXTRA_POSITION_Y = "position_y"
         const val ACTION_ATTACHMENT_READY = "com.chibicompanion.QUICK_ATTACHMENT_READY"
         const val EXTRA_ATTACHMENT_NAME = "attachment_name"
         const val EXTRA_ATTACHMENT_MIME = "attachment_mime"
