@@ -34,6 +34,16 @@ class SettingsActivity : Activity(), android.speech.tts.TextToSpeech.OnInitListe
         root.addView(CompanionUi.text(this, "Your choices stay on this phone unless a feature says otherwise.", 14f, CompanionUi.muted))
         root.addView(CompanionUi.spacer(this, 8))
 
+        val summon = card("QUICK SUMMON")
+        summon.addView(CompanionUi.text(this,
+            "Use your phone's assistant gesture to bring Miko up and open her quick chat. Set Miko as the default digital assistant first.",
+            13f, CompanionUi.muted))
+        addSpaced(summon, CompanionUi.button(this, "Set Miko as default assistant ♡", true) {
+            runCatching { startActivity(Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS)) }
+                .onFailure { runCatching { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) } }
+        }, 10)
+        addSection(root, summon)
+
         val voice = card("VOICE")
         voice.addView(CompanionUi.text(this, "Choose how Miko sounds", 16f, CompanionUi.ink, true))
         addSpaced(voice, CompanionUi.button(this, "Choose Miko's voice ♡") { showVoicePicker() }, 12)
