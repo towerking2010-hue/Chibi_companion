@@ -100,6 +100,7 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
                 runCatching { avatar?.let { wm.updateViewLayout(it, lp) } }
                 savePosition(lp.x, lp.y)
                 avatar?.resumeAnimation()
+                updateReplyBubblePosition()
             }
             return START_STICKY
         }
@@ -163,6 +164,7 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
                         lp.x=originX+dx.toInt(); lp.y=originY+dy.toInt()
                         runCatching { wm.updateViewLayout(v,lp) }
                         v.resumeAnimation()
+                        updateReplyBubblePosition()
                     }
                     true
                 }
@@ -536,6 +538,23 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
             bubble.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
                 .setDuration(300).setInterpolator(android.view.animation.OvershootInterpolator(0.85f)).start()
         }
+    }
+
+    private fun updateReplyBubblePosition() {
+        val bubble = replyBubble ?: return
+        val lp = replyParams ?: return
+        val avatarLp = avatarParams ?: return
+        val screenW = resources.displayMetrics.widthPixels
+        val screenH = resources.displayMetrics.heightPixels
+        val height = bubble.height.takeIf { it > 0 } ?: CompanionUi.dp(this, 176)
+        val avatarOnLeft = avatarLp.x + avatarLp.width / 2 < screenW / 2
+        lp.x = if (avatarOnLeft) (screenW - lp.width - CompanionUi.dp(this, 12)).coerceAtLeast(0)
+            else CompanionUi.dp(this, 12)
+        val above = avatarLp.y > screenH / 2 || avatarLp.y + avatarLp.height + height > screenH
+        lp.y = if (above) (avatarLp.y - height - CompanionUi.dp(this, 10)).coerceAtLeast(CompanionUi.dp(this, 28))
+            else (avatarLp.y + avatarLp.height + CompanionUi.dp(this, 10))
+                .coerceAtMost((screenH - height - CompanionUi.dp(this, 28)).coerceAtLeast(CompanionUi.dp(this, 28)))
+        runCatching { wm.updateViewLayout(bubble, lp) }
     }
 
     private fun hideReplyBubble() {
