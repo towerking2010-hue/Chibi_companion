@@ -535,7 +535,14 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
         }
     }
 
-    private fun hideChat() { chatPanel?.let { runCatching { wm.removeView(it) } }; chatPanel=null; chatParams=null }
+    private fun hideChat() {
+        val panel = chatPanel ?: return
+        chatPanel = null
+        chatParams = null
+        panel.animate().alpha(0f).translationY(CompanionUi.dp(this, 24).toFloat())
+            .scaleX(.97f).scaleY(.97f).setDuration(180)
+            .withEndAction { runCatching { wm.removeView(panel) } }.start()
+    }
     private fun mainThread(block:()->Unit) { android.os.Handler(mainLooper).post(block) }
     override fun onInit(status:Int) {
         if(status==TextToSpeech.SUCCESS) {
