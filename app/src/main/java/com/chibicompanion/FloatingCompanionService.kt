@@ -33,6 +33,7 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
     private var replyTyping: android.animation.ValueAnimator? = null
     private var replyTextView: TextView? = null
     private var replyPages: List<String> = emptyList()
+    private var lastSpokenReplyPage: Int = -1
     private var pendingAttachment: Uri? = null
     private var pendingAttachmentName: String = ""
     private var pendingAttachmentMime: String = ""
@@ -446,6 +447,7 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
         replyPages = splitReplyPages(message)
         if (replyPages.isEmpty()) return
         showReplyBubble(replyPages.first())
+        lastSpokenReplyPage = -1
         val spoken = replyPages.mapIndexedNotNull { index, page ->
             SpeechText.forTts(page).takeIf { it.isNotBlank() }?.let { index to it }
         }
@@ -453,6 +455,7 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
             avatar?.setMood("idle")
             return
         }
+        lastSpokenReplyPage = spoken.last().first
         spoken.forEachIndexed { spokenIndex, (pageIndex, speech) ->
             val mode = if (spokenIndex == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
             tts.speak(speech, mode, null, "$prefix-$pageIndex")
@@ -605,8 +608,7 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
                         avatar?.stopTalking()
                         val id = utteranceId.orEmpty()
                         val index = id.substringAfterLast('-').toIntOrNull()
-                        val remainingQueued = tts.isSpeaking
-                        if (!remainingQueued && (index == null || index >= replyPages.lastIndex)) avatar?.setMood("idle")
+                        if (!tts.isSpeaking && (index == null || index >= lastSpokenReplyPage)) avatar?.setMood("idle")
                     }
                 }
                 override fun onError(utteranceId: String?) {
