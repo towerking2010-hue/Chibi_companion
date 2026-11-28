@@ -140,7 +140,10 @@ class SettingsActivity : Activity(), android.speech.tts.TextToSpeech.OnInitListe
                 .onFailure { toast("Open Settings → Accessibility → Installed apps → Miko screen-aware positioning.") }
         }, 10)
         addSpaced(summon, CompanionUi.text(this,
-            "Optional: when enabled, Miko checks only visible UI element positions and moves to a clearer corner. If every corner is busy, she stays where you placed her. Screen text is not read or uploaded by this feature.",
+            "Optional: when enabled, Miko checks visible UI layout positions and moves to a clearer corner. If every corner is busy, she stays where you placed her. It does not collect or transmit screen text or screenshots.",
+            12f, CompanionUi.muted), 8)
+        addSpaced(summon, CompanionUi.text(this,
+            "About “Hey Miko”: Android 12 does not give ordinary third-party apps reliable low-power always-listening hotword access. I have not faked an always-on wake word. The Assistant gesture now summons Miko and opens voice input instead.",
             12f, CompanionUi.muted), 8)
         addSection(root, summon)
 
