@@ -221,10 +221,14 @@ object PhoneActions {
             val pm = ctx.packageManager
             val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
             val matches = pm.queryIntentActivities(launcher, 0)
-            fun findApp(name: String) = matches.firstOrNull {
-                it.loadLabel(pm).toString().equals(name, true)
-            } ?: matches.firstOrNull {
-                it.loadLabel(pm).toString().contains(name, true)
+            fun normalized(value: String): String = java.text.Normalizer.normalize(
+                value.lowercase(Locale.ROOT), java.text.Normalizer.Form.NFD
+            ).replace(Regex("\\p{M}+"), "").replace(Regex("[^a-z0-9]+"), "")
+            fun findApp(name: String) = matches.firstOrNull { info ->
+                normalized(info.loadLabel(pm).toString()) == normalized(name)
+            } ?: matches.firstOrNull { info ->
+                normalized(info.loadLabel(pm).toString()).contains(normalized(name)) ||
+                    normalized(info.activityInfo.packageName.substringAfterLast('.')).contains(normalized(name))
             }
             val found = names.mapNotNull { name -> findApp(name)?.let { name to it } }
                 .distinctBy { it.second.activityInfo.packageName }
@@ -234,7 +238,7 @@ object PhoneActions {
                     ctx.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     return "Opening Android Settings."
                 }
-                return "I couldn't find an installed app named $requested. Check its name and try again."
+                return "I couldn't find an installed app named $requested. Try its usual name; capital letters do not matter."
             }
             val launchIntents = found.map { (_, app) ->
                 Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
