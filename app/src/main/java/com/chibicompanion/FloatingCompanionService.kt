@@ -445,8 +445,17 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
             listOf("let me think", "consider", "hmm", "interesting question").any { it in answer } -> "thinking"
             listOf("angry", "annoyed", "irritating", "grumpy").any { it in answer } -> "annoyed"
             listOf("blush", "shy", "embarrass", "love you", "cute").any { it in user } -> "blush"
-            answer.isNotBlank() -> "happy"
-            else -> "idle"
+            else -> when (MikoEmotion.fromReply(reply)) {
+                "excited", "determined", "happy", "affectionate" -> "happy"
+                "confused" -> "thinking"
+                "angry", "pouty" -> "annoyed"
+                "crying", "sad" -> "sad"
+                "shy" -> "blush"
+                "sleepy" -> "sleepy"
+                "surprised" -> "astonished"
+                "teasing" -> "laughing"
+                else -> if (answer.isNotBlank()) "happy" else "idle"
+            }
         }
     }
 
