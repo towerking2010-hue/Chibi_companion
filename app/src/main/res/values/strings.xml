@@ -3,4 +3,5 @@
     <string name="assist_description">Summon Miko, your personal AI companion</string>
     <string name="shortcut_summon_miko">Summon Miko</string>
     <string name="shortcut_summon_miko_long">Bring your floating chibi companion back</string>
+    <string name="screen_awareness_description">Lets Miko inspect visible interface element positions to move herself to a less obstructive screen corner. It does not read screen text or send screen content anywhere.</string>
 </resources>
