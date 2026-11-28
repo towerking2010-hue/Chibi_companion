@@ -432,7 +432,7 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
         val pages = mutableListOf<String>()
         var remaining = clean
         while (remaining.isNotBlank()) {
-            if (remaining.length <= 240) { pages += remaining; break }
+            if (remaining.length <= 200) { pages += remaining; break }
             var cut = remaining.lastIndexOf(' ', 200).takeIf { it >= 130 } ?: 200
             val sentence = maxOf(remaining.lastIndexOf(". ", cut), remaining.lastIndexOf("? ", cut), remaining.lastIndexOf("! ", cut))
             if (sentence >= 130) cut = sentence + 1
@@ -443,12 +443,19 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
     }
 
     private fun speakReplyInPages(message: String, prefix: String) {
-        replyPages = splitReplyPages(SpeechText.forTts(message))
+        replyPages = splitReplyPages(message)
         if (replyPages.isEmpty()) return
         showReplyBubble(replyPages.first())
-        replyPages.forEachIndexed { index, page ->
-            val mode = if (index == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
-            tts.speak(page, mode, null, "$prefix-$index")
+        val spoken = replyPages.mapIndexedNotNull { index, page ->
+            SpeechText.forTts(page).takeIf { it.isNotBlank() }?.let { index to it }
+        }
+        if (spoken.isEmpty()) {
+            avatar?.setMood("idle")
+            return
+        }
+        spoken.forEachIndexed { spokenIndex, (pageIndex, speech) ->
+            val mode = if (spokenIndex == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
+            tts.speak(speech, mode, null, "$prefix-$pageIndex")
         }
     }
 
@@ -460,7 +467,7 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
         target.translationY = CompanionUi.dp(this, 8).toFloat()
         target.animate().alpha(1f).translationY(0f).setDuration(180).start()
         replyTyping = android.animation.ValueAnimator.ofInt(0, page.length).apply {
-            duration = (page.length * 18L).coerceIn(360L, 2200L)
+            duration = (page.length * 48L).coerceIn(420L, 9600L)
             addUpdateListener { value ->
                 val count = value.animatedValue as Int
                 target.text = page.substring(0, count)
@@ -598,7 +605,8 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
                         avatar?.stopTalking()
                         val id = utteranceId.orEmpty()
                         val index = id.substringAfterLast('-').toIntOrNull()
-                        if (index == null || index >= replyPages.lastIndex) avatar?.setMood("idle")
+                        val remainingQueued = tts.isSpeaking
+                        if (!remainingQueued && (index == null || index >= replyPages.lastIndex)) avatar?.setMood("idle")
                     }
                 }
                 override fun onError(utteranceId: String?) {
