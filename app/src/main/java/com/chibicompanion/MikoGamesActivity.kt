@@ -84,6 +84,7 @@ class MikoGamesActivity : Activity() {
         root.addView(CompanionUi.button(this, "←  Back to games") { showMenu() })
         root.addView(CompanionUi.heading(this, title, 25f))
         root.addView(CompanionUi.text(this, subtitle, 13f, CompanionUi.muted))
+        CompanionUi.animateEntrance(root)
         val mood = when {
             subtitle.contains("you win", ignoreCase = true) || subtitle.contains("you won", ignoreCase = true) ||
                 subtitle.contains("proud", ignoreCase = true) || subtitle.contains("impressed", ignoreCase = true) ||
