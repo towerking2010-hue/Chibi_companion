@@ -11,9 +11,15 @@ import android.widget.Toast
 class QuickVoiceActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQUEST_MIC)
-        } else launchRecognizer()
+        val launch = {
+            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQUEST_MIC)
+            } else launchRecognizer()
+        }
+        if (MikoWakeWordPreferences.isEnabled(this)) {
+            startService(Intent(this, MikoWakeWordService::class.java).setAction(MikoWakeWordService.ACTION_PAUSE))
+            android.os.Handler(mainLooper).postDelayed(launch, 300L)
+        } else launch()
     }
     private fun launchRecognizer() {
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
