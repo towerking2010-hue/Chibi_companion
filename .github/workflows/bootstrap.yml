@@ -48,7 +48,14 @@ jobs:
           cp "/tmp/miko-kws/${MODEL_DIR}/joiner-epoch-12-avg-2-chunk-16-left-64.int8.onnx" app/src/main/assets/kws/joiner.int8.onnx
           cp "/tmp/miko-kws/${MODEL_DIR}/tokens.txt" app/src/main/assets/kws/tokens.txt
           cp "/tmp/miko-kws/${MODEL_DIR}/bpe.model" app/src/main/assets/kws/bpe.model
-          cp "/tmp/miko-kws/${MODEL_DIR}/keywords.txt" app/src/main/assets/kws/keywords.txt
+          # Generate the exact custom wake phrase in the model's required BPE token format.
+          python3 -m pip install --disable-pip-version-check "sherpa-onnx==1.13.8"
+          printf 'HEY MIKO\n' > /tmp/miko-kws/keywords_raw.txt
+          sherpa-onnx-cli text2token \
+            --tokens "/tmp/miko-kws/${MODEL_DIR}/tokens.txt" \
+            --tokens-type bpe \
+            --bpe-model "/tmp/miko-kws/${MODEL_DIR}/bpe.model" \
+            /tmp/miko-kws/keywords_raw.txt app/src/main/assets/kws/keywords.txt
       - uses: gradle/gradle-build-action@v3
         with:
           gradle-version: '8.9'
