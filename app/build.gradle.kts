@@ -43,3 +43,8 @@ android {
         jvmTarget = "17"
     }
 }
+
+dependencies {
+    // Offline, on-device keyword spotting for the optional Hey Miko wake word.
+    implementation("com.github.k2-fsa:sherpa-onnx:v1.13.8")
+}
