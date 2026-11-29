@@ -85,10 +85,12 @@ class MikoGamesActivity : Activity() {
         root.addView(CompanionUi.heading(this, title, 25f))
         root.addView(CompanionUi.text(this, subtitle, 13f, CompanionUi.muted))
         val mood = when {
-            subtitle.contains("win", ignoreCase = true) || subtitle.contains("proud", ignoreCase = true) ||
-                subtitle.contains("impressed", ignoreCase = true) -> "happy"
+            subtitle.contains("you win", ignoreCase = true) || subtitle.contains("you won", ignoreCase = true) ||
+                subtitle.contains("proud", ignoreCase = true) || subtitle.contains("impressed", ignoreCase = true) ||
+                subtitle.contains("found every pair", ignoreCase = true) || subtitle.contains("got it", ignoreCase = true) -> "happy"
             subtitle.contains("thinking", ignoreCase = true) || subtitle.contains("guess", ignoreCase = true) -> "thinking"
-            subtitle.contains("try", ignoreCase = true) || subtitle.contains("not a match", ignoreCase = true) -> "annoyed"
+            subtitle.contains("miko wins", ignoreCase = true) || subtitle.contains("out of tries", ignoreCase = true) ||
+                subtitle.contains("try", ignoreCase = true) || subtitle.contains("not a match", ignoreCase = true) -> "annoyed"
             else -> "idle"
         }
         val miko = MikoSpriteView(this).apply { setMood(mood) }
