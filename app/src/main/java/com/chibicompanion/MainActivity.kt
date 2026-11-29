@@ -135,6 +135,16 @@ class MainActivity : Activity() {
         secondActions.addView(controlsTile, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = CompanionUi.dp(this@MainActivity, 6) })
         root.addView(secondActions)
 
+        val gamesTile = CompanionUi.card(this, 18, CompanionUi.surfaceRaised).apply {
+            background = CompanionUi.gradient(this@MainActivity, Color.rgb(24, 57, 119), Color.rgb(91, 43, 143), 22)
+            isClickable = true; isFocusable = true
+            setOnClickListener { startActivity(Intent(this@MainActivity, MikoGamesActivity::class.java)) }
+            addView(CompanionUi.eyebrow(this@MainActivity, "TAKE A LITTLE BREAK"))
+            addView(CompanionUi.heading(this@MainActivity, "Play with Miko ♡", 19f))
+            addView(CompanionUi.text(this@MainActivity, "Tic-Tac-Toe, Memory Match, Rock-Paper-Scissors and Number Guess. All offline!", 12f, CompanionUi.ink))
+        }
+        root.addView(gamesTile)
+
         val presenceCard = CompanionUi.card(this, 18, CompanionUi.surface)
         presenceCard.addView(CompanionUi.eyebrow(this, "ALWAYS WITHIN REACH"))
         presenceCard.addView(CompanionUi.heading(this, "Miko can stay above your apps", 17f))

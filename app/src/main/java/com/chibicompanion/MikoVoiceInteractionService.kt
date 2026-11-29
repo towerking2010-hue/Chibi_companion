@@ -9,10 +9,34 @@ import android.provider.Settings
 import android.util.Log
 
 class MikoVoiceInteractionService : VoiceInteractionService() {
+    companion object {
+        @Volatile private var active: MikoVoiceInteractionService? = null
+        fun showWakeWordSession(context: android.content.Context): Boolean {
+            val service = active ?: return false
+            if (!service.ready) return false
+            android.os.Handler(service.mainLooper).post {
+                runCatching { service.showSession(Bundle().apply { putBoolean("miko_wake_word", true) }, 0) }
+                    .onFailure { Log.e("MikoVoiceInteraction", "Could not show wake-word session", it) }
+            }
+            return true
+        }
+    }
+    @Volatile private var ready = false
     override fun onCreate() {
         super.onCreate()
+        active = this
         Log.d("MikoVoiceInteraction", "VoiceInteractionService created")
     }
+    override fun onReady() {
+        super.onReady()
+        ready = true
+        Log.d("MikoVoiceInteraction", "VoiceInteractionService ready")
+    }
+    override fun onShutdown() {
+        ready = false
+        super.onShutdown()
+    }
+    override fun onDestroy() { ready = false; if (active === this) active = null; super.onDestroy() }
 }
 
 class MikoVoiceSessionService : VoiceInteractionSessionService() {
@@ -37,12 +61,10 @@ private class MikoVoiceSession(service: android.content.Context) : VoiceInteract
         // Launch through Android's dedicated assistant-activity pathway.
         // Starting an overlay foreground service directly from the session can
         // be blocked by background-start restrictions on some Android builds.
-        val destination = if (Settings.canDrawOverlays(context)) {
-            MikoAssistActivity::class.java
-        } else {
-            MainActivity::class.java
-        }
-        startAssistantActivity(Intent(context, destination))
+        val destination = if (Settings.canDrawOverlays(context)) MikoAssistActivity::class.java else MainActivity::class.java
+        val intent = Intent(context, destination)
+        if (args?.getBoolean("miko_wake_word", false) == true) intent.putExtra("miko_wake_word", true)
+        startAssistantActivity(intent)
         finish()
     }
 

@@ -28,7 +28,10 @@ class MikoAssistActivity : Activity() {
             // The system assistant gesture should summon Miko and open her compact composer immediately.
             android.os.Handler(mainLooper).postDelayed({
                 runCatching { startService(Intent(this, FloatingCompanionService::class.java).setAction("OPEN_CHAT")) }
-            }, 180L)
+                if (intent.getBooleanExtra("miko_wake_word", false)) {
+                    runCatching { startActivity(Intent(this, QuickVoiceActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)) }
+                }
+            }, 280L)
             Toast.makeText(this, "Miko summoned ♡", Toast.LENGTH_SHORT).show()
         } else {
             Toast.makeText(this, "Allow Miko to display over other apps to summon her.", Toast.LENGTH_LONG).show()
