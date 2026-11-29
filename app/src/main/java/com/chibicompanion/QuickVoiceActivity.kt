@@ -25,7 +25,10 @@ class QuickVoiceActivity : Activity() {
     }
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQUEST_MIC && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) launchRecognizer() else finish()
+        if (requestCode == REQUEST_MIC && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) launchRecognizer() else {
+            resumeWakeWord()
+            finish()
+        }
     }
     @Deprecated("Uses platform speech recognition activity")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -37,7 +40,17 @@ class QuickVoiceActivity : Activity() {
                 putExtra(FloatingCompanionService.EXTRA_VOICE_TEXT, words)
             })
         }
+        resumeWakeWord()
         finish()
     }
+
+    private fun resumeWakeWord() {
+        if (!MikoWakeWordPreferences.isEnabled(this)) return
+        val intent = Intent(this, MikoWakeWordService::class.java).setAction(MikoWakeWordService.ACTION_RESUME)
+        runCatching {
+            if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent)
+        }
+    }
+
     companion object { private const val REQUEST_MIC = 901; private const val REQUEST_SPEECH = 902 }
 }
