@@ -61,7 +61,8 @@ object CompanionUi {
             minHeight = dp(c, 56)
             background = if (primary) gradient(c, Color.rgb(32, 125, 255), Color.rgb(139, 65, 255), 16)
                 else panel(c, surfaceRaised, 16)
-            setPadding(dp(c, 18), dp(c, 16), dp(c, 18), dp(c, 16))
+            setPadding(dp(c, 20), dp(c, 18), dp(c, 20), dp(c, 18))
+            letterSpacing = .015f
             isClickable = true
             isFocusable = true
             elevation = dp(c, if (primary) 4 else 0).toFloat()
@@ -78,8 +79,9 @@ object CompanionUi {
 
     fun card(c: Context, padding: Int = 16, color: Int = surface): LinearLayout =
         column(c, padding).apply {
-            background = panel(c, color, 20)
+            background = panel(c, color, 22)
             elevation = dp(c, 3).toFloat()
+            setPadding(dp(c, padding + 2), dp(c, padding + 2), dp(c, padding + 2), dp(c, padding + 2))
         }
 
     fun spacer(c: Context, h: Int): View =
