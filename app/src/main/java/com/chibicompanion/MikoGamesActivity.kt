@@ -37,6 +37,15 @@ class MikoGamesActivity : Activity() {
         root.addView(CompanionUi.button(this, "←  Back to games") { showMenu() })
         root.addView(CompanionUi.heading(this, title, 25f))
         root.addView(CompanionUi.text(this, subtitle, 13f, CompanionUi.muted))
+        val mood = when {
+            subtitle.contains("win", ignoreCase = true) || subtitle.contains("proud", ignoreCase = true) ||
+                subtitle.contains("impressed", ignoreCase = true) -> "happy"
+            subtitle.contains("thinking", ignoreCase = true) || subtitle.contains("guess", ignoreCase = true) -> "thinking"
+            subtitle.contains("try", ignoreCase = true) || subtitle.contains("not a match", ignoreCase = true) -> "annoyed"
+            else -> "idle"
+        }
+        val miko = MikoSpriteView(this).apply { setMood(mood) }
+        root.addView(miko, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 150)))
     }
 
     private fun showMenu() {
