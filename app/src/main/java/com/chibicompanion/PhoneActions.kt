@@ -208,6 +208,35 @@ object PhoneActions {
             ctx.startActivity(intent)
             return "I opened a text draft. Review it and press send yourself."
         }
+        // Multi-step media command: launch YouTube directly into its search results.
+        val youtubeSearch = Regex(
+            "^(?:miko[, ]+)?(?:open|launch|go to)\\s+(?:youtube|you tube|yt)\\s+(?:and\\s+)?(?:search(?:\\s+for)?|find)\\s+(.+)$",
+            RegexOption.IGNORE_CASE
+        ).find(q)
+        val searchOnYoutube = Regex(
+            "^(?:miko[, ]+)?(?:search(?:\\s+for)?|find)\\s+(.+?)\\s+on\\s+(?:youtube|you tube|yt)$",
+            RegexOption.IGNORE_CASE
+        ).find(q)
+        val playOnYoutube = Regex(
+            "^(?:miko[, ]+)?play\\s+(.+?)\\s+on\\s+(?:youtube|you tube|yt)$",
+            RegexOption.IGNORE_CASE
+        ).find(q)
+        val videoQuery = (youtubeSearch ?: searchOnYoutube ?: playOnYoutube)?.groupValues?.get(1)?.trim()
+        if (!videoQuery.isNullOrBlank()) {
+            val url = "https://www.youtube.com/results?search_query=" + Uri.encode(videoQuery)
+            val youtubeIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                .setPackage("com.google.android.youtube")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            return try {
+                ctx.startActivity(youtubeIntent)
+                "Opening YouTube and searching for $videoQuery. ♡"
+            } catch (_: Exception) {
+                val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                ctx.startActivity(browserIntent)
+                "I couldn't open the YouTube app, so I opened its search results in your browser for $videoQuery."
+            }
+        }
         if (lower.startsWith("search ") || lower.startsWith("google ")) {
             val term=q.substringAfter(' ')
             val i=Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q="+Uri.encode(term))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
