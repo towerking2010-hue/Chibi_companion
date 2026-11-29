@@ -44,6 +44,21 @@ class SettingsActivity : Activity(), android.speech.tts.TextToSpeech.OnInitListe
         }, 10)
         addSection(root, summon)
 
+        val wakeWord = card("HANDS-FREE · HEY MIKO")
+        wakeWord.addView(CompanionUi.text(this,
+            "Optional offline wake-word detection. Miko listens locally for “Hey Miko” while this is enabled. Audio is processed on this phone and is not saved or uploaded. Android shows a microphone indicator and an ongoing notification. Continuous listening uses battery; turn it off whenever you like.",
+            13f, CompanionUi.muted))
+        addSpaced(wakeWord, CompanionUi.button(this, "Enable Hey Miko", true) {
+            enableWakeWord()
+        }, 10)
+        addSpaced(wakeWord, CompanionUi.button(this, "Turn off wake word") {
+            disableWakeWord()
+        }, 10)
+        addSpaced(wakeWord, CompanionUi.text(this,
+            if (MikoWakeWordPreferences.isEnabled(this)) "Status: enabled · on-device listener" else "Status: off",
+            12f, CompanionUi.success), 8)
+        addSection(root, wakeWord)
+
 
         val voice = card("VOICE")
         voice.addView(CompanionUi.text(this, "Choose how Miko sounds", 16f, CompanionUi.ink, true))
@@ -300,6 +315,49 @@ class SettingsActivity : Activity(), android.speech.tts.TextToSpeech.OnInitListe
                 else toast("Please enter more detail")
             }.setNegativeButton("Cancel",null).show()
     }
+
+    private fun enableWakeWord() {
+        val permissions = mutableListOf(android.Manifest.permission.RECORD_AUDIO)
+        if (android.os.Build.VERSION.SDK_INT >= 33) permissions.add(android.Manifest.permission.POST_NOTIFICATIONS)
+        val missing = permissions.filter { checkSelfPermission(it) != android.content.pm.PackageManager.PERMISSION_GRANTED }
+        if (missing.isNotEmpty()) {
+            requestPermissions(missing.toTypedArray(), 912)
+        } else startWakeWordService()
+    }
+
+    private fun startWakeWordService() {
+        MikoWakeWordPreferences.setEnabled(this, true)
+        val intent = Intent(this, MikoWakeWordService::class.java).setAction(MikoWakeWordService.ACTION_START)
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent)
+            toast("Hey Miko is on. You can say “Hey Miko” from another app.")
+            recreate()
+        } catch (error: Exception) {
+            MikoWakeWordPreferences.setEnabled(this, false)
+            toast("Couldn't start wake word: ${error.message ?: "check microphone permission"}")
+        }
+    }
+
+    private fun disableWakeWord() {
+        MikoWakeWordPreferences.setEnabled(this, false)
+        startService(Intent(this, MikoWakeWordService::class.java).setAction(MikoWakeWordService.ACTION_STOP))
+        toast("Hey Miko is off.")
+        recreate()
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int, permissions: Array<out String>, grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 912) {
+            if (grantResults.isNotEmpty() && grantResults.all { it == android.content.pm.PackageManager.PERMISSION_GRANTED }) {
+                startWakeWordService()
+            } else {
+                toast("Microphone and notification permissions are needed for visible wake-word listening.")
+            }
+        }
+    }
+
     override fun onInit(status: Int) { if(status==android.speech.tts.TextToSpeech.SUCCESS) CompanionVoice.configure(this,tts) }
     private fun toast(s:String)=Toast.makeText(this,s,Toast.LENGTH_SHORT).show()
     override fun onDestroy(){ if(::tts.isInitialized){tts.stop();tts.shutdown()}; super.onDestroy() }
