@@ -18,7 +18,7 @@ class QuickVoiceActivity : Activity() {
         }
         if (MikoWakeWordPreferences.isEnabled(this)) {
             startService(Intent(this, MikoWakeWordService::class.java).setAction(MikoWakeWordService.ACTION_PAUSE))
-            android.os.Handler(mainLooper).postDelayed(launch, 300L)
+            android.os.Handler(mainLooper).postDelayed({ launch() }, 300L)
         } else launch()
     }
     private fun launchRecognizer() {
