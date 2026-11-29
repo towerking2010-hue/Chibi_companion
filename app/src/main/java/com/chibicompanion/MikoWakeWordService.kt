@@ -147,6 +147,7 @@ class MikoWakeWordService : Service() {
         var spotter: KeywordSpotter? = null
         var stream: com.k2fsa.sherpa.onnx.OnlineStream? = null
         var recorder: AudioRecord? = null
+        var wakeDetected = false
         try {
             Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)
             val modelDir = "kws"
@@ -203,10 +204,12 @@ class MikoWakeWordService : Service() {
                     if (detected.isNotBlank()) {
                         spotter.reset(stream)
                         Log.i(TAG, "Wake phrase detected")
-                        onWakePhraseDetected()
-                        return
+                        wakeDetected = true
+                        listening.set(false)
+                        break
                     }
                 }
+                if (wakeDetected) break
             }
         } catch (error: Exception) {
             Log.e(TAG, "Wake-word listener stopped: ${error.message}", error)
@@ -220,6 +223,7 @@ class MikoWakeWordService : Service() {
             runCatching { stream?.release() }
             runCatching { spotter?.release() }
             worker = null
+            if (wakeDetected) onWakePhraseDetected()
         }
     }
 
