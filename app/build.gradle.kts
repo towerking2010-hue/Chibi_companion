@@ -11,8 +11,8 @@ android {
         applicationId = "com.chibicompanion"
         minSdk = 26
         targetSdk = 35
-        versionCode = 22
-        versionName = "0.9.9"
+        versionCode = 23
+        versionName = "0.9.10"
     }
 
     signingConfigs {
