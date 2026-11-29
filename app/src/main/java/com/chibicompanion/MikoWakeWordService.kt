@@ -62,6 +62,7 @@ class MikoWakeWordService : Service() {
             ACTION_STOP -> {
                 MikoWakeWordPreferences.setEnabled(this, false)
                 listening.set(false)
+                runCatching { activeRecorder?.stop() }
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
                 return START_NOT_STICKY
