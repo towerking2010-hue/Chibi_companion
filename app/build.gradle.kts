@@ -11,6 +11,7 @@ android {
         applicationId = "com.chibicompanion"
         minSdk = 26
         targetSdk = 35
+        ndk { abiFilters += listOf("arm64-v8a") }
         versionCode = 23
         versionName = "0.9.10"
     }
@@ -46,5 +47,5 @@ android {
 
 dependencies {
     // Offline, on-device keyword spotting for the optional Hey Miko wake word.
-    implementation("com.github.k2-fsa:sherpa-onnx:v1.13.8")
+    implementation(files("libs/sherpa-onnx.aar"))
 }
