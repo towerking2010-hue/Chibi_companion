@@ -109,7 +109,7 @@ class MikoWakeWordService : Service() {
         )
         val notification = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle("Miko wake word is on")
+            .setContentTitle(when { message.contains("failed", true) -> "Miko wake word unavailable"; message.contains("detected", true) -> "Miko heard you"; else -> "Miko wake word is on" })
             .setContentText(message)
             .setContentIntent(talkPending)
             .setOngoing(true)
