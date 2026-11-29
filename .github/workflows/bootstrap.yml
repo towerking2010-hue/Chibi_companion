@@ -52,7 +52,7 @@ jobs:
           cp "/tmp/miko-kws/${MODEL_DIR}/tokens.txt" app/src/main/assets/kws/tokens.txt
           cp "/tmp/miko-kws/${MODEL_DIR}/bpe.model" app/src/main/assets/kws/bpe.model
           # Generate the exact custom wake phrase in the model's required BPE token format.
-          python3 -m pip install --disable-pip-version-check "sherpa-onnx==1.13.8" sentencepiece
+          python3 -m pip install --disable-pip-version-check "sherpa-onnx==1.13.8" sentencepiece click
           printf 'HEY MIKO\n' > /tmp/miko-kws/keywords_raw.txt
           sherpa-onnx-cli text2token \
             --tokens "/tmp/miko-kws/${MODEL_DIR}/tokens.txt" \
