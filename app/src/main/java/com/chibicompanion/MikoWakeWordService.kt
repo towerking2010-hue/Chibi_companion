@@ -27,6 +27,9 @@ import java.util.concurrent.atomic.AtomicBoolean
 object MikoWakeWordPreferences {
     private const val FILE = "miko_wake_word"
     private const val ENABLED = "enabled"
+    private const val LAST_ERROR = "last_error"
+    fun lastError(context: android.content.Context) = context.getSharedPreferences(FILE, 0).getString(LAST_ERROR, "") ?: ""
+    fun setLastError(context: android.content.Context, value: String) { context.getSharedPreferences(FILE, 0).edit().putString(LAST_ERROR, value).apply() }
     fun isEnabled(context: android.content.Context) =
         context.getSharedPreferences(FILE, 0).getBoolean(ENABLED, false)
     fun setEnabled(context: android.content.Context, enabled: Boolean) {
@@ -183,7 +186,7 @@ class MikoWakeWordService : Service() {
                     maxActivePaths = 4
                 )
             )
-            stream = spotter.createStream("HEY MIKO")
+            stream = spotter.createStream()
 
             val minBytes = AudioRecord.getMinBufferSize(
                 SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT
@@ -221,9 +224,10 @@ class MikoWakeWordService : Service() {
                 if (wakeDetected) break
             }
         } catch (error: Exception) {
+            MikoWakeWordPreferences.setLastError(this, error.message ?: error.javaClass.simpleName)
             Log.e(TAG, "Wake-word listener stopped: ${error.message}", error)
             if (MikoWakeWordPreferences.isEnabled(this)) {
-                showListeningNotification("Wake-word engine could not start. Open Miko settings to retry.")
+                showListeningNotification("Wake-word engine failed: ${error.message ?: error.javaClass.simpleName}")
             }
             listening.set(false)
         } finally {
@@ -239,17 +243,10 @@ class MikoWakeWordService : Service() {
 
     private fun onWakePhraseDetected() {
         listening.set(false)
-        showListeningNotification("I heard you! Tap “Talk to Miko” if voice input did not open.")
-        android.os.Handler(mainLooper).post {
-            runCatching {
-                startActivity(
-                    Intent(this, QuickVoiceActivity::class.java)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                )
-            }.onFailure {
-                Log.w(TAG, "Android deferred the voice screen; use the notification action.")
-            }
-        }
+        MikoWakeWordPreferences.setLastError(this, "")
+        showListeningNotification("Hey Miko detected · opening your assistant")
+        val opened = MikoVoiceInteractionService.showWakeWordSession(this)
+        if (!opened) showListeningNotification("Hey Miko detected · set Miko as default assistant or tap Talk to Miko")
     }
 
     override fun onDestroy() {
