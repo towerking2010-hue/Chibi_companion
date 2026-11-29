@@ -4,6 +4,9 @@ import android.app.Activity
 import android.os.Bundle
 import android.graphics.Color
 import android.view.Gravity
+import android.view.View
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
 import android.widget.*
 import kotlin.random.Random
 
@@ -19,6 +22,49 @@ class MikoGamesActivity : Activity() {
     private var scoreYou = 0
     private var scoreMiko = 0
     private var rpsRound = 0
+
+    private fun animateIn(view: View, delay: Long = 0L) {
+        view.alpha = 0f
+        view.translationY = CompanionUi.dp(this, 12).toFloat()
+        view.animate().alpha(1f).translationY(0f).setStartDelay(delay).setDuration(230)
+            .setInterpolator(DecelerateInterpolator()).start()
+    }
+
+    private fun animateChildren(container: android.view.ViewGroup) {
+        for (i in 0 until container.childCount) animateIn(container.getChildAt(i), i * 35L)
+    }
+
+    private fun animateReaction(view: View, reaction: String) {
+        when (reaction) {
+            "win" -> view.animate().scaleX(1.08f).scaleY(1.08f).translationY(-CompanionUi.dp(this, 10).toFloat())
+                .setDuration(260).setInterpolator(OvershootInterpolator()).withEndAction {
+                    view.animate().scaleX(1f).scaleY(1f).translationY(0f).setDuration(220).start()
+                }.start()
+            "lose" -> view.animate().translationX(CompanionUi.dp(this, 7).toFloat()).setDuration(65)
+                .withEndAction { view.animate().translationX(-CompanionUi.dp(this, 7).toFloat()).setDuration(65)
+                    .withEndAction { view.animate().translationX(0f).setDuration(65).start() }.start() }.start()
+            else -> view.animate().alpha(1f).setDuration(180).start()
+        }
+    }
+
+    private fun addGameResult(message: String) {
+        val lower = message.lowercase()
+        val isWin = listOf("you win", "you won", "got it", "found every pair", "proud of you").any { it in lower }
+        val isLoss = listOf("miko wins", "out of tries").any { it in lower }
+        if (isWin || isLoss) {
+            val celebration = TextView(this).apply {
+                text = if (isWin) "✦  ✨  ♡  ✨  ✦" else "♡  …  ♡"
+                textSize = 25f
+                gravity = Gravity.CENTER
+                setTextColor(if (isWin) Color.rgb(130, 190, 255) else CompanionUi.muted)
+                alpha = 0f
+                scaleX = .65f; scaleY = .65f
+            }
+            root.addView(celebration, 0, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 48)))
+            celebration.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(420)
+                .setInterpolator(OvershootInterpolator()).start()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,6 +92,9 @@ class MikoGamesActivity : Activity() {
         }
         val miko = MikoSpriteView(this).apply { setMood(mood) }
         root.addView(miko, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 150)))
+        animateIn(miko, 70L)
+        animateReaction(miko, if (mood == "happy") "win" else if (mood == "annoyed") "lose" else "idle")
+        addGameResult(subtitle)
     }
 
     private fun showMenu() {
@@ -65,6 +114,7 @@ class MikoGamesActivity : Activity() {
             addView(CompanionUi.text(this@MikoGamesActivity, detail, 12f, CompanionUi.muted))
         }
         root.addView(card)
+        animateIn(card, root.childCount * 35L)
     }
 
     private fun startTicTacToe() {
@@ -81,7 +131,12 @@ class MikoGamesActivity : Activity() {
                 setTextColor(CompanionUi.ink)
                 setBackgroundColor(if (mark == "X") Color.rgb(39, 87, 158) else if (mark == "O") Color.rgb(95, 61, 145) else CompanionUi.surfaceRaised)
                 isAllCaps = false
-                setOnClickListener { playTicTacToe(index) }
+                setOnClickListener {
+                    animate().scaleX(.88f).scaleY(.88f).setDuration(70).withEndAction {
+                        animate().scaleX(1f).scaleY(1f).setDuration(90).start()
+                        playTicTacToe(index)
+                    }.start()
+                }
             }
             grid.addView(cell, GridLayout.LayoutParams().apply {
                 width = 0; height = CompanionUi.dp(this@MikoGamesActivity, 76)
@@ -92,6 +147,7 @@ class MikoGamesActivity : Activity() {
             })
         }
         root.addView(grid)
+        animateChildren(grid)
         root.addView(CompanionUi.button(this, "New round") { startTicTacToe() })
     }
 
@@ -153,7 +209,12 @@ class MikoGamesActivity : Activity() {
                 setTextColor(CompanionUi.ink)
                 setBackgroundColor(if (index in memoryMatched) Color.rgb(42, 105, 91) else CompanionUi.surfaceRaised)
                 isEnabled = !visible && memoryOpen.size < 2
-                setOnClickListener { flipMemory(index) }
+                setOnClickListener {
+                    animate().rotationY(85f).setDuration(100).withEndAction {
+                        rotationY = 0f
+                        flipMemory(index)
+                    }.start()
+                }
             }
             grid.addView(cell, GridLayout.LayoutParams().apply {
                 width = 0; height = CompanionUi.dp(this@MikoGamesActivity, 68)
@@ -163,6 +224,7 @@ class MikoGamesActivity : Activity() {
             })
         }
         root.addView(grid)
+        animateChildren(grid)
         root.addView(CompanionUi.button(this, "Shuffle and restart") { startMemory() })
     }
 
@@ -189,9 +251,13 @@ class MikoGamesActivity : Activity() {
 
     private fun renderRps(status: String) {
         base("Rock-Paper-Scissors", "You $scoreYou  —  Miko $scoreMiko  ·  Round $rpsRound of 5")
-        root.addView(CompanionUi.text(this, status, 17f, CompanionUi.ink, true))
+        val statusView = CompanionUi.text(this, status, 17f, CompanionUi.ink, true)
+        root.addView(statusView)
+        animateIn(statusView, 80L)
         listOf("Rock" to "✊", "Paper" to "✋", "Scissors" to "✌").forEach { (name, icon) ->
-            root.addView(CompanionUi.button(this, "$icon  $name") { playRps(name) })
+            val moveButton = CompanionUi.button(this, "$icon  $name") { playRps(name) }
+            root.addView(moveButton)
+            animateIn(moveButton, root.childCount * 35L)
         }
         root.addView(CompanionUi.button(this, "Restart match") { startRps() })
     }
@@ -228,7 +294,8 @@ class MikoGamesActivity : Activity() {
                 CompanionUi.dp(this@MikoGamesActivity, 14), CompanionUi.dp(this@MikoGamesActivity, 12))
         }
         root.addView(entry)
-        root.addView(CompanionUi.button(this, "Guess!") {
+        animateIn(entry, 90L)
+        val guessButton = CompanionUi.button(this, "Guess!") {
             val guess = entry.text.toString().toIntOrNull()
             if (guess == null || guess !in 1..50) { Toast.makeText(this, "Choose a number from 1 to 50.", Toast.LENGTH_SHORT).show(); return@button }
             guesses++
@@ -238,7 +305,9 @@ class MikoGamesActivity : Activity() {
                 guess < target -> renderGuess("$guess is too low. Try a little higher!")
                 else -> renderGuess("$guess is too high. Try a little lower!")
             }
-        })
+        }
+        root.addView(guessButton)
+        animateIn(guessButton, 130L)
         root.addView(CompanionUi.button(this, "New number") { startGuess() })
     }
 }
