@@ -31,6 +31,19 @@ jobs:
           echo "/usr/local/lib/android/sdk/platform-tools" >> "$GITHUB_PATH"
       - name: Install Android SDK packages
         run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+      - name: Prepare offline Hey Miko keyword model
+        run: |
+          set -euo pipefail
+          MODEL_DIR="sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01"
+          mkdir -p /tmp/miko-kws app/src/main/assets/kws
+          curl -fL --retry 3 "https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/${MODEL_DIR}.tar.bz2" -o /tmp/miko-kws/model.tar.bz2
+          tar -xjf /tmp/miko-kws/model.tar.bz2 -C /tmp/miko-kws
+          cp "/tmp/miko-kws/${MODEL_DIR}/encoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx" app/src/main/assets/kws/encoder.int8.onnx
+          cp "/tmp/miko-kws/${MODEL_DIR}/decoder-epoch-12-avg-2-chunk-16-left-64.onnx" app/src/main/assets/kws/decoder.onnx
+          cp "/tmp/miko-kws/${MODEL_DIR}/joiner-epoch-12-avg-2-chunk-16-left-64.int8.onnx" app/src/main/assets/kws/joiner.int8.onnx
+          cp "/tmp/miko-kws/${MODEL_DIR}/tokens.txt" app/src/main/assets/kws/tokens.txt
+          cp "/tmp/miko-kws/${MODEL_DIR}/bpe.model" app/src/main/assets/kws/bpe.model
+          cp "/tmp/miko-kws/${MODEL_DIR}/keywords.txt" app/src/main/assets/kws/keywords.txt
       - uses: gradle/gradle-build-action@v3
         with:
           gradle-version: '8.9'
