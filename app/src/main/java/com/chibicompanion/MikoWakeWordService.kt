@@ -39,6 +39,7 @@ class MikoWakeWordService : Service() {
         const val ACTION_START = "com.chibicompanion.wakeword.START"
         const val ACTION_STOP = "com.chibicompanion.wakeword.STOP"
         const val ACTION_RESUME = "com.chibicompanion.wakeword.RESUME"
+        const val ACTION_PAUSE = "com.chibicompanion.wakeword.PAUSE"
         private const val TAG = "MikoWakeWord"
         private const val CHANNEL_ID = "miko_wake_word"
         private const val NOTIFICATION_ID = 904
@@ -47,6 +48,7 @@ class MikoWakeWordService : Service() {
 
     private val listening = AtomicBoolean(false)
     @Volatile private var worker: Thread? = null
+    @Volatile private var activeRecorder: AudioRecord? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -63,6 +65,11 @@ class MikoWakeWordService : Service() {
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
                 return START_NOT_STICKY
+            }
+            ACTION_PAUSE -> {
+                listening.set(false)
+                runCatching { activeRecorder?.stop() }
+                return START_STICKY
             }
             ACTION_RESUME -> {
                 if (MikoWakeWordPreferences.isEnabled(this)) {
@@ -103,8 +110,8 @@ class MikoWakeWordService : Service() {
             .setContentIntent(talkPending)
             .setOngoing(true)
             .setCategory(Notification.CATEGORY_SERVICE)
-            .addAction(Notification.Action.Builder(null, "Talk to Miko", talkPending).build())
-            .addAction(Notification.Action.Builder(null, "Turn off", stopPending).build())
+            .addAction(Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this, android.R.drawable.ic_btn_speak_now), "Talk to Miko", talkPending).build())
+            .addAction(Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this, android.R.drawable.ic_delete), "Turn off", stopPending).build())
             .build()
 
         if (Build.VERSION.SDK_INT >= 34) {
@@ -189,6 +196,7 @@ class MikoWakeWordService : Service() {
                 AudioFormat.ENCODING_PCM_16BIT,
                 bufferBytes
             )
+            activeRecorder = recorder
             if (recorder.state != AudioRecord.STATE_INITIALIZED) error("Microphone initialization failed.")
             recorder.startRecording()
             val pcm = ShortArray(1600)
@@ -220,6 +228,7 @@ class MikoWakeWordService : Service() {
         } finally {
             runCatching { recorder?.stop() }
             runCatching { recorder?.release() }
+            activeRecorder = null
             runCatching { stream?.release() }
             runCatching { spotter?.release() }
             worker = null
@@ -244,6 +253,7 @@ class MikoWakeWordService : Service() {
 
     override fun onDestroy() {
         listening.set(false)
+        runCatching { activeRecorder?.stop() }
         worker?.interrupt()
         super.onDestroy()
     }
