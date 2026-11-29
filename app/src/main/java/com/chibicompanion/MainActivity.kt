@@ -135,7 +135,7 @@ class MainActivity : Activity() {
         secondActions.addView(controlsTile, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = CompanionUi.dp(this@MainActivity, 6) })
         root.addView(secondActions)
 
-        val gamesTile = CompanionUi.card(this, 18, CompanionUi.gradient(this, Color.rgb(24, 57, 119), Color.rgb(91, 43, 143), 22)).apply {
+        val gamesTile = CompanionUi.card(this, 18, CompanionUi.surfaceRaised).apply {
             isClickable = true; isFocusable = true
             setOnClickListener { startActivity(Intent(this@MainActivity, MikoGamesActivity::class.java)) }
             addView(CompanionUi.eyebrow(this@MainActivity, "TAKE A LITTLE BREAK"))
