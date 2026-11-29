@@ -13,6 +13,7 @@ class MikoVoiceInteractionService : VoiceInteractionService() {
         @Volatile private var active: MikoVoiceInteractionService? = null
         fun showWakeWordSession(context: android.content.Context): Boolean {
             val service = active ?: return false
+            if (!service.ready) return false
             android.os.Handler(service.mainLooper).post {
                 runCatching { service.showSession(Bundle().apply { putBoolean("miko_wake_word", true) }, 0) }
                     .onFailure { Log.e("MikoVoiceInteraction", "Could not show wake-word session", it) }
@@ -20,12 +21,22 @@ class MikoVoiceInteractionService : VoiceInteractionService() {
             return true
         }
     }
+    @Volatile private var ready = false
     override fun onCreate() {
         super.onCreate()
         active = this
         Log.d("MikoVoiceInteraction", "VoiceInteractionService created")
     }
-    override fun onDestroy() { if (active === this) active = null; super.onDestroy() }
+    override fun onReady() {
+        super.onReady()
+        ready = true
+        Log.d("MikoVoiceInteraction", "VoiceInteractionService ready")
+    }
+    override fun onShutdown() {
+        ready = false
+        super.onShutdown()
+    }
+    override fun onDestroy() { ready = false; if (active === this) active = null; super.onDestroy() }
 }
 
 class MikoVoiceSessionService : VoiceInteractionSessionService() {
