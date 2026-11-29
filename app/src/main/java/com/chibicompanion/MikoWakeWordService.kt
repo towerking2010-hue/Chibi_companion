@@ -171,9 +171,7 @@ class MikoWakeWordService : Service() {
                 tokens = "$modelDir/tokens.txt",
                 numThreads = 1,
                 provider = "cpu",
-                modelType = "zipformer2",
-                modelingUnit = "bpe",
-                bpeVocab = "$modelDir/bpe.model"
+                modelType = "zipformer2"
             )
             spotter = KeywordSpotter(
                 assetManager = assets,
