@@ -84,7 +84,11 @@ class MikoGamesActivity : Activity() {
         root.addView(CompanionUi.button(this, "←  Back to games") { showMenu() })
         root.addView(CompanionUi.heading(this, title, 25f))
         root.addView(CompanionUi.text(this, subtitle, 13f, CompanionUi.muted))
-        CompanionUi.animateEntrance(root)
+        // Animate the screen shell once; avoid stacking parent and child animations.
+        root.alpha = 0f
+        root.translationY = CompanionUi.dp(this, 8).toFloat()
+        root.animate().alpha(1f).translationY(0f).setDuration(200)
+            .setInterpolator(DecelerateInterpolator()).start()
         val mood = when {
             subtitle.contains("you win", ignoreCase = true) || subtitle.contains("you won", ignoreCase = true) ||
                 subtitle.contains("proud", ignoreCase = true) || subtitle.contains("impressed", ignoreCase = true) ||
@@ -152,7 +156,14 @@ class MikoGamesActivity : Activity() {
             })
         }
         root.addView(grid)
-        animateChildren(grid)
+        for (i in 0 until grid.childCount) {
+            val cell = grid.getChildAt(i)
+            cell.alpha = 0f
+            cell.scaleX = .97f; cell.scaleY = .97f
+            cell.animate().alpha(1f).scaleX(1f).scaleY(1f)
+                .setStartDelay(i * 14L).setDuration(150)
+                .setInterpolator(DecelerateInterpolator()).start()
+        }
         root.addView(CompanionUi.button(this, "New round") { startTicTacToe() })
     }
 
@@ -219,11 +230,18 @@ class MikoGamesActivity : Activity() {
                     animate().scaleX(1f).scaleY(1f).setDuration(220)
                         .setInterpolator(OvershootInterpolator()).start()
                 }
+                cameraDistance = CompanionUi.dp(this@MikoGamesActivity, 900).toFloat()
+                setLayerType(View.LAYER_TYPE_HARDWARE, null)
                 setOnClickListener {
-                    animate().rotationY(85f).setDuration(100).withEndAction {
-                        rotationY = 0f
-                        flipMemory(index)
-                    }.start()
+                    isEnabled = false
+                    animate().rotationY(90f).setDuration(115)
+                        .setInterpolator(DecelerateInterpolator()).withEndAction {
+                            rotationY = -90f
+                            flipMemory(index)
+                            animate().rotationY(0f).setDuration(115)
+                                .setInterpolator(DecelerateInterpolator())
+                                .withEndAction { isEnabled = index !in memoryMatched && index !in memoryOpen }.start()
+                        }.start()
                 }
             }
             grid.addView(cell, GridLayout.LayoutParams().apply {
@@ -234,7 +252,14 @@ class MikoGamesActivity : Activity() {
             })
         }
         root.addView(grid)
-        animateChildren(grid)
+        for (i in 0 until grid.childCount) {
+            val card = grid.getChildAt(i)
+            card.alpha = 0f
+            card.scaleX = .98f; card.scaleY = .98f
+            card.animate().alpha(1f).scaleX(1f).scaleY(1f)
+                .setStartDelay(i * 9L).setDuration(140)
+                .setInterpolator(DecelerateInterpolator()).start()
+        }
         if (status.contains("not a match", ignoreCase = true)) {
             grid.translationX = CompanionUi.dp(this, 8).toFloat()
             grid.animate().translationX(0f).setDuration(260).start()
