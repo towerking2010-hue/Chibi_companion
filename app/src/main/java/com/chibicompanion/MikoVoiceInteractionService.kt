@@ -13,10 +13,11 @@ class MikoVoiceInteractionService : VoiceInteractionService() {
         @Volatile private var active: MikoVoiceInteractionService? = null
         fun showWakeWordSession(context: android.content.Context): Boolean {
             val service = active ?: return false
-            return runCatching {
-                service.showSession(Bundle().apply { putBoolean("miko_wake_word", true) }, 0)
-                true
-            }.getOrDefault(false)
+            android.os.Handler(service.mainLooper).post {
+                runCatching { service.showSession(Bundle().apply { putBoolean("miko_wake_word", true) }, 0) }
+                    .onFailure { Log.e("MikoVoiceInteraction", "Could not show wake-word session", it) }
+            }
+            return true
         }
     }
     override fun onCreate() {
