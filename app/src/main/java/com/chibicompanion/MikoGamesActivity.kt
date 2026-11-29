@@ -22,6 +22,7 @@ class MikoGamesActivity : Activity() {
     private var scoreYou = 0
     private var scoreMiko = 0
     private var rpsRound = 0
+    private var currentMiko: MikoSpriteView? = null
 
     private fun animateIn(view: View, delay: Long = 0L) {
         view.alpha = 0f
@@ -91,6 +92,7 @@ class MikoGamesActivity : Activity() {
             else -> "idle"
         }
         val miko = MikoSpriteView(this).apply { setMood(mood) }
+        currentMiko = miko
         root.addView(miko, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 150)))
         animateIn(miko, 70L)
         animateReaction(miko, if (mood == "happy") "win" else if (mood == "annoyed") "lose" else "idle")
@@ -209,6 +211,11 @@ class MikoGamesActivity : Activity() {
                 setTextColor(CompanionUi.ink)
                 setBackgroundColor(if (index in memoryMatched) Color.rgb(42, 105, 91) else CompanionUi.surfaceRaised)
                 isEnabled = !visible && memoryOpen.size < 2
+                if (index in memoryMatched) {
+                    scaleX = .86f; scaleY = .86f
+                    animate().scaleX(1f).scaleY(1f).setDuration(220)
+                        .setInterpolator(OvershootInterpolator()).start()
+                }
                 setOnClickListener {
                     animate().rotationY(85f).setDuration(100).withEndAction {
                         rotationY = 0f
@@ -225,6 +232,10 @@ class MikoGamesActivity : Activity() {
         }
         root.addView(grid)
         animateChildren(grid)
+        if (status.contains("not a match", ignoreCase = true)) {
+            grid.translationX = CompanionUi.dp(this, 8).toFloat()
+            grid.animate().translationX(0f).setDuration(260).start()
+        }
         root.addView(CompanionUi.button(this, "Shuffle and restart") { startMemory() })
     }
 
@@ -254,6 +265,14 @@ class MikoGamesActivity : Activity() {
         val statusView = CompanionUi.text(this, status, 17f, CompanionUi.ink, true)
         root.addView(statusView)
         animateIn(statusView, 80L)
+        val lowerStatus = status.lowercase()
+        when {
+            listOf("you won the match", "you win this round").any { it in lowerStatus } ->
+                currentMiko?.let { animateReaction(it, "win") }
+            listOf("miko wins the match", "miko wins this round").any { it in lowerStatus } ->
+                currentMiko?.let { animateReaction(it, "lose") }
+        }
+        addGameResult(status)
         listOf("Rock" to "✊", "Paper" to "✋", "Scissors" to "✌").forEach { (name, icon) ->
             val moveButton = CompanionUi.button(this, "$icon  $name") { playRps(name) }
             root.addView(moveButton)
