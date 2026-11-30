@@ -37,6 +37,7 @@
             </intent-filter>
             <meta-data android:name="android.assist_action" android:value="launch_assistant" />
         </activity>
+        <activity android:name=".MikoGalleryActivity" android:exported="false" />
         <activity android:name=".MikoChallengeActivity" android:exported="false" />
         <activity android:name=".MikoReaderActivity" android:exported="false" />
         <activity android:name=".MikoMediaActivity" android:exported="false" />
