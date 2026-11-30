@@ -141,6 +141,16 @@ class MikoGamesActivity : Activity() {
         gameCard("♡", "Memory Match", "Find all matching pairs.") { startMemory() }
         gameCard("✊", "Rock-Paper-Scissors", "Best of five against Miko.") { startRps() }
         gameCard("❔", "Number Guess", "Guess Miko's secret number from 1 to 50.") { startGuess() }
+        gameCard("⚡", "Reaction Test", "Wait for Miko's signal, then tap as fast as you can.") {
+            startActivity(android.content.Intent(this, MikoChallengeActivity::class.java).putExtra("mode", "reaction"))
+        }
+        gameCard("✧", "Puzzle Room", "Memorize a pattern and repeat it with Miko.") {
+            startActivity(android.content.Intent(this, MikoChallengeActivity::class.java).putExtra("mode", "puzzle"))
+        }
+        val dailyMode = if (java.time.LocalDate.now().dayOfYear % 2 == 0) "reaction" else "puzzle"
+        gameCard("☀", "Daily Challenge", "A fresh little challenge every day · bonus practice!") {
+            startActivity(android.content.Intent(this, MikoChallengeActivity::class.java).putExtra("mode", dailyMode))
+        }
     }
 
     private fun gameCard(icon: String, title: String, detail: String, action: () -> Unit) {
