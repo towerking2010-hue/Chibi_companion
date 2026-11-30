@@ -22,7 +22,7 @@
         <activity android:name=".TasksActivity" android:exported="false" />
         <activity android:name=".MikoGamesActivity" android:exported="false" />
         <activity android:name=".MikoFilesActivity" android:exported="false" />
-        <activity android:name=".ExploreActivity" android:exported="false" />
+        <activity android:name=".ExploreActivity" android:exported="false" />\n        <activity android:name=".MikoDownloadsActivity" android:exported="false" />
         <activity android:name=".NotesActivity" android:exported="false" />
         <activity android:name=".QuickAttachmentActivity" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity android:name=".QuickVoiceActivity" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
