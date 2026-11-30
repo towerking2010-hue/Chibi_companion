@@ -37,7 +37,7 @@ class MikoDownloadsActivity : Activity() {
         list = CompanionUi.column(this, 9)
         val scroll = ScrollView(this).apply { addView(list); isFillViewport = true }
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        setContentView(root)
+        setContentView(MikoHubNavigation.attach(this, root, "tools"))
         refresh()
     }
 
