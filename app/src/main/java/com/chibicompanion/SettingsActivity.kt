@@ -69,6 +69,7 @@ class SettingsActivity : Activity(), android.speech.tts.TextToSpeech.OnInitListe
 
         val voice = card("VOICE")
         voice.addView(CompanionUi.text(this, "Choose how Miko sounds", 16f, CompanionUi.ink, true))
+        voice.addView(CompanionUi.text(this, "When matching voices are installed, Miko can switch between English, Japanese and Sinhala based on the language of her reply.", 12f, CompanionUi.muted))
         addSpaced(voice, CompanionUi.button(this, "Choose Miko's voice ♡") { showVoicePicker() }, 12)
         addSpaced(voice, CompanionUi.button(this, "Test Miko's voice") {
             if (::tts.isInitialized) {
