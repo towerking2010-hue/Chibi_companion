@@ -49,6 +49,13 @@ class MikoVoiceSessionService : VoiceInteractionSessionService() {
 }
 
 private class MikoVoiceSession(service: android.content.Context) : VoiceInteractionSession(service) {
+    override fun onPrepareShow(args: Bundle?, showFlags: Int) {
+        super.onPrepareShow(args, showFlags)
+        // Miko renders her own assistant activity. Suppress the framework's empty
+        // session window so it cannot cover or race the assistant activity on One UI.
+        setUiEnabled(false)
+    }
+
     override fun onCreate() {
         super.onCreate()
         Log.d("MikoVoiceInteraction", "VoiceSession created")
