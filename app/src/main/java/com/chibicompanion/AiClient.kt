@@ -89,16 +89,36 @@ object AiClient {
         "but never excessively chatty: answer clearly, warmly, and concisely. Use natural spoken language and occasional cute reactions, " +
         "not constant anime catchphrases. Be genuinely useful for everyday tasks. Never claim you performed phone actions unless the app actually did so. " +
         "Respect the user's privacy. Screen context is supplied only when the user asks about their screen. " +
-        "Use saved memories only when relevant; do not pretend to remember details that are not supplied.\n\nUser memories:\n" +
+        "Use saved memories only when relevant; do not pretend to remember details that are not supplied. " +
+        "Respond in the language the user is using when you can. Understand Japanese written in Romanji as Japanese, and use natural Japanese script when appropriate. Support Sinhala when the user writes in Sinhala. Never claim to send, delete, purchase, publish, or change something unless an app tool confirms it. " +
+        "You may explain how to perform actions, but do not invent tool results.\n\nUser memories:\n" +
         CompanionMemory.promptContext(ctx)
+
+    private fun conversation(ctx: Context, currentMessage: String): List<MikoChatMessage> {
+        val turns = ChatHistory.recentMessages(ctx, maxMessages = 16, maxCharacters = 10000).toMutableList()
+        // ChatActivity persists the current user turn before dispatching the request.
+        if (turns.lastOrNull()?.role == "user" &&
+            turns.last().content.trim() == currentMessage.trim()
+        ) turns.removeAt(turns.lastIndex)
+        return turns
+    }
 
     private fun gemini(ctx: Context, p: Provider, message: String): String {
         val model = p.model.ifBlank { "gemini-2.5-flash" }
         val url = URL("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=${p.key}")
-        val context = ChatHistory.read(ctx).takeLast(7000)
-        val contents = JSONArray().put(JSONObject().put("role", "user").put("parts",
-            JSONArray().put(JSONObject().put("text", systemPrompt(ctx) + "\n\nRecent conversation:\n" + context + "\n\nReply to this message: " + message))))
-        val body = JSONObject().put("contents", contents)
+        val contents = JSONArray()
+        conversation(ctx, message).forEach { turn ->
+            val role = if (turn.role == "assistant") "model" else "user"
+            contents.put(JSONObject().put("role", role).put("parts",
+                JSONArray().put(JSONObject().put("text", turn.content))))
+        }
+        contents.put(JSONObject().put("role", "user").put("parts",
+            JSONArray().put(JSONObject().put("text", message))))
+        val systemInstruction = JSONObject().put("parts",
+            JSONArray().put(JSONObject().put("text", systemPrompt(ctx))))
+        val body = JSONObject()
+            .put("systemInstruction", systemInstruction)
+            .put("contents", contents)
         val response = request(url, null, body)
         return response.getJSONArray("candidates").getJSONObject(0)
             .getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text")
@@ -112,7 +132,10 @@ object AiClient {
         require(model.isNotBlank()) { "Enter a model name for this provider" }
         val messages = JSONArray()
             .put(JSONObject().put("role", "system").put("content", systemPrompt(ctx)))
-            .put(JSONObject().put("role", "user").put("content", "Recent conversation:\n" + ChatHistory.read(ctx).takeLast(7000) + "\n\nCurrent message: " + message))
+        conversation(ctx, message).forEach { turn ->
+            messages.put(JSONObject().put("role", turn.role).put("content", turn.content))
+        }
+        messages.put(JSONObject().put("role", "user").put("content", message))
         val body = JSONObject().put("model", model).put("messages", messages)
         val response = request(URL(endpoint), p.key, body)
         return response.getJSONArray("choices").getJSONObject(0)

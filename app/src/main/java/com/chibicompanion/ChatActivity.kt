@@ -111,16 +111,14 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
     private fun renderTranscript(showThinking: Boolean = false, animateLastMiko: Boolean = false) {
         if (!::transcriptList.isInitialized) return
         transcriptList.removeAllViews()
-        val saved = ChatHistory.read(this)
-        val entries = saved.split("\n\n").filter { it.isNotBlank() }
+        val entries = ChatHistory.messages(this)
         if (entries.isEmpty()) {
             addMessageBubble("Miko", "Hiii! I'm here. What can I help you with? ✦")
         } else {
             entries.forEachIndexed { index, entry ->
-                val separator = entry.indexOf(": ")
-                val role = if (separator > 0) entry.substring(0, separator).trim() else "Miko"
-                val message = if (separator > 0) entry.substring(separator + 2).trim() else entry
-                addMessageBubble(role, message, animateText = animateLastMiko && index == entries.lastIndex && role.equals("Miko", true))
+                val role = if (entry.role == "user") "You" else "Miko"
+                addMessageBubble(role, entry.content,
+                    animateText = animateLastMiko && index == entries.lastIndex && entry.role == "assistant")
             }
         }
         if (showThinking) addMessageBubble("Miko", "Thinking…", isThinking = true)
@@ -193,12 +191,7 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
         renderTranscript(showThinking = true)
         val sequence=++replySequence
         worker.execute {
-            val answer=CompanionMemory.handleExplicitRequest(this,message)
-                ?: PhoneActions.tryHandle(this,message)
-                ?: runCatching { AiClient.reply(this,message) }.getOrElse { error ->
-                    val detail=error.message?.take(150)?.let { " ("+it+")" }.orEmpty()
-                    OfflineCompanion.reply(message)
-                }
+            val answer = MikoOrchestrator.reply(this, message).text
             ChatHistory.add(this,"Miko",answer)
             MikoBondStore.recordConversation(this)
             runOnUiThread {
@@ -206,7 +199,7 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
                 avatar.setMood(moodForText(message, answer))
                 renderTranscript(animateLastMiko = true)
                 if(::tts.isInitialized) {
-                    CompanionVoice.configure(this,tts)
+                    CompanionVoice.configure(this,tts,answer)
                     tts.speak(SpeechText.forTts(answer),TextToSpeech.QUEUE_FLUSH,null,"miko-"+sequence)
                 }
             }
