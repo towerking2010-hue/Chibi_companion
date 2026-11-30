@@ -62,11 +62,11 @@ jobs:
       - uses: gradle/gradle-build-action@v3
         with:
           gradle-version: '8.9'
-          arguments: assembleDebug --stacktrace
+          arguments: assembleArm64Debug assembleLegacy32Debug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: miko-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: miko-debug-apks
+          path: app/build/outputs/apk/*/debug/*.apk
           if-no-files-found: error
 
       - name: Prepare permanent release signing key
@@ -84,11 +84,11 @@ jobs:
         uses: gradle/gradle-build-action@v3
         with:
           gradle-version: '8.9'
-          arguments: assembleRelease --stacktrace
+          arguments: assembleArm64Release assembleLegacy32Release --stacktrace
       - name: Upload permanently signed APK
         if: ${{ env.CHIBI_KEYSTORE_BASE64 != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: miko-release-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          name: miko-release-apks
+          path: app/build/outputs/apk/*/release/*.apk
           if-no-files-found: error
