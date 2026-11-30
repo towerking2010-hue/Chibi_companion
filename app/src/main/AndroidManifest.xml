@@ -37,6 +37,7 @@
             </intent-filter>
             <meta-data android:name="android.assist_action" android:value="launch_assistant" />
         </activity>
+        <activity android:name=".MikoRoomActivity" android:exported="false" />
         <activity android:name=".MikoToolsActivity" android:exported="false" />
         <activity android:name=".MainActivity" android:exported="true">
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
