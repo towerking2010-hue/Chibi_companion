@@ -32,7 +32,7 @@ class ExploreActivity : Activity() {
         root.addView(CompanionUi.text(this, "Search the web and read pages without leaving Miko.", 12f, CompanionUi.muted))
         address = EditText(this).apply {
             hint = "Search or enter a website"
-            singleLine = true
+            isSingleLine = true
             imeOptions = EditorInfo.IME_ACTION_GO
             setTextColor(CompanionUi.ink); setHintTextColor(CompanionUi.muted)
             background = CompanionUi.panel(this@ExploreActivity, CompanionUi.surfaceRaised, 14)
@@ -68,17 +68,17 @@ class ExploreActivity : Activity() {
                 }
                 override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
                     address.setText(url ?: "")
-                    progress.visibility = android.view.View.VISIBLE
+                    this@ExploreActivity.progress.visibility = android.view.View.VISIBLE
                 }
                 override fun onPageFinished(view: WebView?, url: String?) {
                     address.setText(url ?: "")
-                    progress.visibility = android.view.View.GONE
+                    this@ExploreActivity.progress.visibility = android.view.View.GONE
                 }
             }
             webChromeClient = object : WebChromeClient() {
                 override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                    progress.progress = newProgress
-                    progress.visibility = if (newProgress >= 100) android.view.View.GONE else android.view.View.VISIBLE
+                    this@ExploreActivity.progress.progress = newProgress
+                    this@ExploreActivity.progress.visibility = if (newProgress >= 100) android.view.View.GONE else android.view.View.VISIBLE
                 }
             }
             setDownloadListener { url, userAgent, disposition, mime, _ ->
