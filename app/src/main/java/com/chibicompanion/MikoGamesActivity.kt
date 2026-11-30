@@ -17,6 +17,7 @@ class MikoGamesActivity : Activity() {
     private var memoryCards = mutableListOf<Int>()
     private var memoryOpen = mutableListOf<Int>()
     private var memoryMatched = mutableSetOf<Int>()
+    private var memoryTurns = 0
     private var target = 0
     private var guesses = 0
     private var scoreYou = 0
@@ -194,6 +195,9 @@ class MikoGamesActivity : Activity() {
             if (move >= 0) board[move] = "O"
             result = winner()
         }
+        if (result == "X") MikoGameStats.record(this, "ttt", "win")
+        else if (result == "O") MikoGameStats.record(this, "ttt", "loss")
+        else if (result == null && board.all { it.isNotEmpty() }) MikoGameStats.record(this, "ttt", "draw")
         val message = when (result) {
             "X" -> "You win?! Hmph, lucky move! ♡"
             "O" -> "Miko wins! Ehehe, nice try!"
@@ -219,7 +223,7 @@ class MikoGamesActivity : Activity() {
     private fun startMemory() {
         game = "memory"
         memoryCards = (1..6).flatMap { listOf(it, it) }.shuffled().toMutableList()
-        memoryOpen.clear(); memoryMatched.clear()
+        memoryOpen.clear(); memoryMatched.clear(); memoryTurns = 0
         renderMemory("Tap two cards and find the matching pairs.")
     }
 
@@ -280,8 +284,10 @@ class MikoGamesActivity : Activity() {
         if (memoryOpen.size >= 2 || index in memoryOpen || index in memoryMatched) return
         memoryOpen.add(index)
         if (memoryOpen.size == 2) {
+            memoryTurns++
             if (memoryCards[memoryOpen[0]] == memoryCards[memoryOpen[1]]) {
                 memoryMatched.addAll(memoryOpen); memoryOpen.clear()
+                if (memoryMatched.size == memoryCards.size) { MikoGameStats.record(this, "memory", "win"); MikoGameStats.recordMemoryWin(this, memoryTurns) }
                 renderMemory(if (memoryMatched.size == memoryCards.size) "You found every pair! Miko is impressed! ♡" else "A match! You're good at this!")
             } else {
                 renderMemory("Not a match—remember their places!")
@@ -327,6 +333,13 @@ class MikoGamesActivity : Activity() {
             else -> { scoreMiko++; "Miko wins this round!" }
         }
         rpsRound++
+        if (rpsRound == 5) {
+            when {
+                scoreYou > scoreMiko -> MikoGameStats.record(this, "rps", "win")
+                scoreMiko > scoreYou -> MikoGameStats.record(this, "rps", "loss")
+                else -> MikoGameStats.record(this, "rps", "draw")
+            }
+        }
         val end = if (rpsRound == 5) when {
             scoreYou > scoreMiko -> "You won the match! Fine, you're pretty good. ♡"
             scoreMiko > scoreYou -> "Miko wins the match! Ehehe!"
@@ -356,8 +369,8 @@ class MikoGamesActivity : Activity() {
             if (guess == null || guess !in 1..50) { Toast.makeText(this, "Choose a number from 1 to 50.", Toast.LENGTH_SHORT).show(); return@button }
             guesses++
             when {
-                guess == target -> renderGuess("You got it in $guesses guesses! Miko is proud of you! ♡")
-                guesses >= 8 -> renderGuess("Aww, out of tries! My number was $target. Play again?")
+                guess == target -> { MikoGameStats.record(this, "guess", "win"); MikoGameStats.recordGuessWin(this, guesses); renderGuess("You got it in $guesses guesses! Miko is proud of you! ♡") }
+                guesses >= 8 -> { MikoGameStats.record(this, "guess", "loss"); renderGuess("Aww, out of tries! My number was $target. Play again?") }
                 guess < target -> renderGuess("$guess is too low. Try a little higher!")
                 else -> renderGuess("$guess is too high. Try a little lower!")
             }
