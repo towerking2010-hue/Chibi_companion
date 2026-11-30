@@ -201,12 +201,34 @@ object PhoneActions {
             ctx.startActivity(picker)
             return "Your Android file picker is open. Browse and choose a file; Android controls which files Miko can access."
         }
+        val audio = ctx.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+        when (lower) {
+            "volume up", "turn volume up", "increase volume" -> { audio.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.ADJUST_RAISE, android.media.AudioManager.FLAG_SHOW_UI); return "Turning the media volume up. ♡" }
+            "volume down", "turn volume down", "decrease volume" -> { audio.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.ADJUST_LOWER, android.media.AudioManager.FLAG_SHOW_UI); return "Turning the media volume down." }
+            "mute", "mute volume", "mute phone" -> { audio.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.ADJUST_MUTE, android.media.AudioManager.FLAG_SHOW_UI); return "Media audio muted." }
+            "unmute", "unmute volume", "unmute phone" -> { audio.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.ADJUST_UNMUTE, android.media.AudioManager.FLAG_SHOW_UI); return "Media audio unmuted." }
+        }
+        if (lower in setOf("turn on flashlight", "flashlight on", "torch on", "turn on torch")) {
+            val camera = ctx.getSystemService(Context.CAMERA_SERVICE) as android.hardware.camera2.CameraManager
+            val id = camera.cameraIdList.firstOrNull { camera.getCameraCharacteristics(it).get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true }
+                ?: return "This phone does not report an available camera flash."
+            camera.setTorchMode(id, true); return "Flashlight on. ♡"
+        }
+        if (lower in setOf("turn off flashlight", "flashlight off", "torch off", "turn off torch")) {
+            val camera = ctx.getSystemService(Context.CAMERA_SERVICE) as android.hardware.camera2.CameraManager
+            val id = camera.cameraIdList.firstOrNull { camera.getCameraCharacteristics(it).get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true }
+                ?: return "This phone does not report an available camera flash."
+            camera.setTorchMode(id, false); return "Flashlight off."
+        }
         if (lower.startsWith("call ")) {
-            val number = q.substringAfter("call ").trim()
-            if (number.isBlank()) return "Tell me who or which number you want to call."
-            ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(number)))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            return "I opened the dialer. Check the number and tap call when you're ready."
+            val target = q.substringAfter("call ").trim()
+            if (target.isBlank()) return "Who would you like to call?"
+            if (target.any { it.isLetter() }) {
+                ctx.startActivity(Intent(Intent.ACTION_VIEW, android.provider.ContactsContract.Contacts.CONTENT_URI).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                return "I opened Contacts. Search for $target, open their contact, then tap their number. I will not place a call without your confirmation."
+            }
+            ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(target))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return "I opened the dialer with $target. Check the number and tap call when you are ready."
         }
         if (lower.startsWith("text ") || lower.startsWith("sms ")) {
             val rest = q.substringAfter(' ').trim()
