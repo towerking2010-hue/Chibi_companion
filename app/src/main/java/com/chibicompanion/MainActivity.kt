@@ -85,7 +85,30 @@ class MainActivity : Activity() {
         hero.addView(heroTop)
         val heroAvatar = MikoSpriteView(this)
         hero.addView(heroAvatar, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 350)))
-        hero.addView(CompanionUi.heading(this, "Hmph… I was waiting for you!", 18f).apply {
+        var lastMikoTap = 0L
+        heroAvatar.setOnTouchListener { view, event ->
+            if (event.action == android.view.MotionEvent.ACTION_UP) {
+                val now = System.currentTimeMillis()
+                if (now - lastMikoTap < 380L) {
+                    heroAvatar.setMood("laughing")
+                    view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                    view.postDelayed({ if (!isFinishing) heroAvatar.setMood("idle") }, 2200L)
+                    lastMikoTap = 0L
+                } else {
+                    val mood = when {
+                        event.x < view.width * .32f -> "blush"
+                        event.x > view.width * .68f -> "wave"
+                        event.y < view.height * .42f -> "surprised"
+                        else -> "happy"
+                    }
+                    heroAvatar.setMood(mood)
+                    lastMikoTap = now
+                    view.postDelayed({ if (!isFinishing && lastMikoTap == now) heroAvatar.setMood("idle") }, 2600L)
+                }
+            }
+            true
+        }
+        hero.addView(CompanionUi.heading(this, MikoRoomStore.greeting(), 18f).apply {
             gravity = Gravity.CENTER
         })
         hero.addView(CompanionUi.text(this, "Come on, tell me what's happening.", 13f, CompanionUi.muted).apply {
@@ -107,6 +130,7 @@ class MainActivity : Activity() {
             else "Every conversation helps your bond grow. Daily cap keeps it meaningful.",
             11f, CompanionUi.muted))
         root.addView(bondCard)
+        root.addView(CompanionUi.button(this, "✦  Enter Miko's room", true) { startActivity(Intent(this, MikoRoomActivity::class.java)) })
 
         floatingToggleButton = CompanionUi.button(this, "♡  Summon Miko", true) { toggleFloatingCompanion() }
         root.addView(floatingToggleButton)
