@@ -24,6 +24,7 @@ class MikoChallengeActivity:Activity() {
  private var rhythmHits=0
  private var rhythmStartTask:Runnable?=null
  private var rhythmEndTask:Runnable?=null
+ private var rhythmPulseTask:Runnable?=null
  private val symbols=listOf("✦","♡","☾","❀")
  override fun onCreate(savedInstanceState:Bundle?) { super.onCreate(savedInstanceState); CompanionUi.applySystemBars(this); mode=intent.getStringExtra("mode") ?: "reaction"; render() }
  private fun render() {
@@ -62,6 +63,7 @@ class MikoChallengeActivity:Activity() {
  private fun startRhythm() {
   rhythmStartTask?.let { handler.removeCallbacks(it) }; rhythmEndTask?.let { handler.removeCallbacks(it) }
   stage=1; rhythmStartAt=0L; rhythmLastBeat=-1; rhythmHits=0
+  rhythmPulseTask?.let { handler.removeCallbacks(it) }
   status.text="Get ready… the beat starts in a moment."
   action.text="Listen for the pulse"
   action.setOnClickListener {
@@ -78,6 +80,15 @@ class MikoChallengeActivity:Activity() {
   val start=Runnable {
    if(stage!=1) return@Runnable
    stage=2; rhythmStartAt=System.currentTimeMillis(); status.text="GO! Tap once on each beat."; action.text="Tap to the beat"
+   val pulse=object:Runnable {
+    override fun run() {
+     if(stage!=2) return
+     MikoGameAudio.effect("match")
+     handler.postDelayed(this,600L)
+    }
+   }
+   rhythmPulseTask=pulse
+   handler.post(pulse)
   }
   rhythmStartTask=start
   handler.postDelayed(start,1200L)
@@ -87,6 +98,7 @@ class MikoChallengeActivity:Activity() {
  }
  private fun finishRhythm() {
   stage=3
+  rhythmPulseTask?.let { handler.removeCallbacks(it) }
   val prefs=getSharedPreferences("miko_arcade_extras",0)
   val best=prefs.getInt("rhythm_best",0)
   if(rhythmHits>best) prefs.edit().putInt("rhythm_best",rhythmHits).apply()
@@ -131,5 +143,5 @@ class MikoChallengeActivity:Activity() {
    action.text="Play again"; action.setOnClickListener { startPuzzle() }; MikoGameAudio.effect("win")
   } else status.text="Correct! ${entered} of 4"
  }
- override fun onDestroy() { reactionTask?.let { handler.removeCallbacks(it) }; rhythmStartTask?.let { handler.removeCallbacks(it) }; rhythmEndTask?.let { handler.removeCallbacks(it) }; handler.removeCallbacksAndMessages(null); super.onDestroy() }
+ override fun onDestroy() { reactionTask?.let { handler.removeCallbacks(it) }; rhythmStartTask?.let { handler.removeCallbacks(it) }; rhythmEndTask?.let { handler.removeCallbacks(it) }; rhythmPulseTask?.let { handler.removeCallbacks(it) }; handler.removeCallbacksAndMessages(null); super.onDestroy() }
 }
