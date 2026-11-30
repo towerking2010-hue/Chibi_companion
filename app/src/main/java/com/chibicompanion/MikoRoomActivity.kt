@@ -21,6 +21,7 @@ class MikoRoomActivity:Activity() {
   val theme=MikoRoomStore.theme(this)
   val room=CompanionUi.column(this,12).apply { gravity=Gravity.CENTER; background=CompanionUi.gradient(this@MikoRoomActivity,themes[theme][0],themes[theme][1],28); setPadding(CompanionUi.dp(this@MikoRoomActivity,12),CompanionUi.dp(this@MikoRoomActivity,12),CompanionUi.dp(this@MikoRoomActivity,12),CompanionUi.dp(this@MikoRoomActivity,16)) }
   room.addView(CompanionUi.text(this,if(java.time.LocalTime.now().hour in 6..17) "☀  A little sunshine" else "☾  Starlight outside",12f,Color.WHITE,true))
+  room.addView(CompanionUi.text(this,when(MikoRoomStore.decor(this)){"heart_cushion"->"♡  Heart cushion";"moon_plush"->"✦  Moon plush";else->"✧  Star lamp"},12f,Color.WHITE))
   val avatar=MikoSpriteView(this).apply { setMood(MikoRoomStore.mood(this@MikoRoomActivity)) }
   room.addView(avatar,LinearLayout.LayoutParams(-1,CompanionUi.dp(this,300)))
   room.addView(CompanionUi.heading(this,when(MikoRoomStore.activity(this)){"sleep"->"Miko is taking a nap…";"study"->"Let's study together!";"play"->"I'm ready to play!";"read"->"Story time with Miko";else->"Just relaxing together ♡"},17f))
@@ -38,11 +39,11 @@ class MikoRoomActivity:Activity() {
   action(content,"✧  Star lamp","A tiny decoration for your room") { MikoRoomStore.setDecor(this,"star_lamp"); MikoRoomStore.setActivity(this,"happy"); render() }
   action(content,"♡  Heart cushion","Unlocks at bond level 2 · current level $level") {
    if(level>=2) { MikoRoomStore.setDecor(this,"heart_cushion"); MikoRoomStore.setActivity(this,"happy"); render() }
-   else MikoSheet.show(this,"ROOM GIFT","Not unlocked yet","Chat with Miko to grow your friendship to level 2.","Okay")
+   else MikoSheet.show(this,"ROOM GIFT","Not unlocked yet","Chat with Miko to grow your friendship to level 2.", actionLabel="Okay")
   }
   action(content,"✦  Moon plush","Unlocks at bond level 3 · current level $level") {
    if(level>=3) { MikoRoomStore.setDecor(this,"moon_plush"); MikoRoomStore.setActivity(this,"happy"); render() }
-   else MikoSheet.show(this,"ROOM GIFT","Not unlocked yet","Keep sharing moments with Miko to reach level 3.","Okay")
+   else MikoSheet.show(this,"ROOM GIFT","Not unlocked yet","Keep sharing moments with Miko to reach level 3.", actionLabel="Okay")
   }
   val scroll=ScrollView(this).apply { isFillViewport=true; addView(content) }
   setContentView(MikoHubNavigation.attach(this,scroll,"home"))
