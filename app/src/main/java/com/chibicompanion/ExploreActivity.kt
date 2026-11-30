@@ -98,7 +98,7 @@ class ExploreActivity : Activity() {
         }
         root.addView(browser, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(CompanionUi.button(this, "← Back to Miko") { finish() })
-        setContentView(root)
+        setContentView(MikoHubNavigation.attach(this, root, "explore"))
         loadAddress(intent.getStringExtra("url") ?: "https://www.google.com")
     }
 
