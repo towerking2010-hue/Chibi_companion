@@ -154,7 +154,7 @@ class MikoGamesActivity : Activity() {
         }
         val dailyMode = when (java.time.LocalDate.now().dayOfYear % 3) { 0 -> "reaction"; 1 -> "puzzle"; else -> "rhythm" }
         gameCard("☀", "Daily Challenge", "A fresh little challenge every day · bonus practice!") {
-            startActivity(android.content.Intent(this, MikoChallengeActivity::class.java).putExtra("mode", dailyMode))
+            startActivity(android.content.Intent(this, MikoChallengeActivity::class.java).putExtra("mode", dailyMode).putExtra("daily_challenge", true))
         }
     }
 
