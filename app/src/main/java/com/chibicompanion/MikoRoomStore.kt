@@ -14,5 +14,5 @@ object MikoRoomStore {
  fun weatherLabel(c:Context)=when(weather(c)) { "rain"->"☂  Rainy outside"; "cloud"->"☁  Cloudy outside"; else->"☀  Clear skies" }
  fun setDecor(c:Context,value:String)=prefs(c).edit().putString("decor",value).apply()
  fun greeting():String=when(LocalTime.now().hour) { in 5..10->"Good morning! I saved you a sunny spot ♡"; in 11..16->"Good afternoon! Wanna hang out?"; in 17..21->"Evening already? Stay a little, okay?"; else->"It's late… let's wind down together. ♡" }
- fun mood(c:Context):String=when(activity(c)) { "sleep"->"sleepy"; "study"->"thinking"; "play"->"excited"; "read"->"happy"; else->"idle" }
+ fun mood(c:Context):String=when(activity(c)) { "sleep"->"sleepy"; "study"->"thinking"; "play"->"excited"; "read"->"happy"; "happy"->"happy"; else->"idle" }
 }
