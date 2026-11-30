@@ -64,6 +64,7 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
 
     override fun onCreate() {
         super.onCreate()
+        MikoAssetInstaller.install(this)
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         tts = TextToSpeech(this, this)
         startForeground(41, notification())
