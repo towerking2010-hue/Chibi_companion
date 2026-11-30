@@ -45,21 +45,27 @@ class SettingsActivity : Activity(), android.speech.tts.TextToSpeech.OnInitListe
         addSection(root, summon)
 
         val wakeWord = card("HANDS-FREE · HEY MIKO")
-        wakeWord.addView(CompanionUi.text(this,
-            "Offline wake-word detection. To open Miko automatically after “Hey Miko”, set Miko as your phone's default digital assistant below. Audio is processed on this phone and is not saved or uploaded. Android shows a microphone indicator and an ongoing notification. Continuous listening uses battery.",
-            13f, CompanionUi.muted))
-        addSpaced(wakeWord, CompanionUi.button(this, "Enable Hey Miko", true) {
-            enableWakeWord()
-        }, 10)
-        addSpaced(wakeWord, CompanionUi.button(this, "Turn off wake word") {
-            disableWakeWord()
-        }, 10)
-        addSpaced(wakeWord, CompanionUi.text(this,
-            when {
-                MikoWakeWordPreferences.lastError(this).isNotBlank() -> "Wake-word error: ${MikoWakeWordPreferences.lastError(this)}"
-                MikoWakeWordPreferences.isEnabled(this) -> "Status: enabled · on-device listener"
-                else -> "Status: off"
-            }, 12f, if (MikoWakeWordPreferences.lastError(this).isNotBlank()) Color.rgb(255, 145, 145) else CompanionUi.success), 8)
+        if (MikoWakeWordPreferences.isNativeWakeWordSupported()) {
+            wakeWord.addView(CompanionUi.text(this,
+                "Offline wake-word detection. To open Miko automatically after “Hey Miko”, set Miko as your phone's default digital assistant below. Audio is processed on this phone and is not saved or uploaded. Android shows a microphone indicator and an ongoing notification. Continuous listening uses battery.",
+                13f, CompanionUi.muted))
+            addSpaced(wakeWord, CompanionUi.button(this, "Enable Hey Miko", true) {
+                enableWakeWord()
+            }, 10)
+            addSpaced(wakeWord, CompanionUi.button(this, "Turn off wake word") {
+                disableWakeWord()
+            }, 10)
+            addSpaced(wakeWord, CompanionUi.text(this,
+                when {
+                    MikoWakeWordPreferences.lastError(this).isNotBlank() -> "Wake-word error: ${MikoWakeWordPreferences.lastError(this)}"
+                    MikoWakeWordPreferences.isEnabled(this) -> "Status: enabled · on-device listener"
+                    else -> "Status: off"
+                }, 12f, if (MikoWakeWordPreferences.lastError(this).isNotBlank()) Color.rgb(255, 145, 145) else CompanionUi.success), 8)
+        } else {
+            wakeWord.addView(CompanionUi.text(this,
+                "This compatibility build is designed for 32-bit Android devices. The offline Hey Miko engine needs 64-bit native libraries, so it is disabled here. Tap the microphone in chat to use normal voice input.",
+                13f, CompanionUi.muted))
+        }
         addSpaced(wakeWord, CompanionUi.button(this, "Check both assistant settings", true) {
             runCatching { startActivity(Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS)) }
                 .onFailure { runCatching { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) } }
@@ -351,6 +357,10 @@ class SettingsActivity : Activity(), android.speech.tts.TextToSpeech.OnInitListe
     }
 
     private fun enableWakeWord() {
+        if (!MikoWakeWordPreferences.isNativeWakeWordSupported()) {
+            toast("Offline Hey Miko is unavailable in this 32-bit compatibility build.")
+            return
+        }
         val permissions = mutableListOf(android.Manifest.permission.RECORD_AUDIO)
         if (android.os.Build.VERSION.SDK_INT >= 33) permissions.add(android.Manifest.permission.POST_NOTIFICATIONS)
         val missing = permissions.filter { checkSelfPermission(it) != android.content.pm.PackageManager.PERMISSION_GRANTED }
