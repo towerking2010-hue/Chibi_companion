@@ -32,10 +32,10 @@ object MikoAssetInstaller {
         try {
             stagedAnimations.deleteRecursively()
             stagedSprites.deleteRecursively()
-            require(unpack(app, "miko_animations.zip", stagedAnimations, animations, 8L * 1024 * 1024) == animations) {
+            require(unpack(app, "Miko_Transparent_Animations.zip", stagedAnimations, animations, 8L * 1024 * 1024) == animations) {
                 "Bundled Miko animation pack is incomplete"
             }
-            require(unpack(app, "miko_mouth_images.zip", stagedSprites, sprites, 5L * 1024 * 1024) == sprites) {
+            require(unpack(app, "Miko_mouth_images_transparent_WebP.zip", stagedSprites, sprites, 5L * 1024 * 1024) == sprites) {
                 "Bundled Miko mouth pack is incomplete"
             }
             animationDir.mkdirs()
