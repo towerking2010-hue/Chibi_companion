@@ -2,6 +2,10 @@ package com.chibicompanion
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import android.content.IntentFilter
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.BatteryManager
 import android.net.Uri
 import android.provider.Settings
 import android.widget.LinearLayout
@@ -13,6 +17,19 @@ class MikoToolsActivity: Activity() {
   val content=CompanionUi.column(this,16).apply { setPadding(CompanionUi.dp(this@MikoToolsActivity,18),CompanionUi.dp(this@MikoToolsActivity,18),CompanionUi.dp(this@MikoToolsActivity,18),CompanionUi.dp(this@MikoToolsActivity,28)); setBackgroundColor(CompanionUi.bg) }
   content.addView(CompanionUi.eyebrow(this,"MIKO SPACE")); content.addView(CompanionUi.heading(this,"Your tools ♡",27f))
   content.addView(CompanionUi.text(this,"A practical control shelf. Android shows its own permission and confirmation screens when needed.",13f,CompanionUi.muted))
+  val battery=registerReceiver(null,IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+  val level=battery?.getIntExtra(BatteryManager.EXTRA_LEVEL,-1) ?: -1
+  val scale=battery?.getIntExtra(BatteryManager.EXTRA_SCALE,-1) ?: -1
+  val percent=if(level>=0&&scale>0) (level*100/scale).toString()+"%" else "Unavailable"
+  val connectivity=getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+  val capabilities=connectivity.getNetworkCapabilities(connectivity.activeNetwork)
+  val network=when {
+   capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)==true -> "Wi-Fi"
+   capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)==true -> "Mobile data"
+   capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)==true -> "Ethernet"
+   else -> "Offline / unknown"
+  }
+  content.addView(CompanionUi.text(this,"Battery $percent  ·  Connection: $network",12f,CompanionUi.success,true))
   section(content,"PHONE & DEVICE")
   action(content,"☼  Flashlight on","Turn on the camera flash") { runCommand("turn on flashlight") }
   action(content,"◐  Flashlight off","Turn the camera flash off") { runCommand("turn off flashlight") }
