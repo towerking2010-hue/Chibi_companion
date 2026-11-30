@@ -172,7 +172,6 @@ class MikoGamesActivity : Activity() {
                     }.start()
                 }
             }
-            memoryCells.add(cell)
             grid.addView(cell, GridLayout.LayoutParams().apply {
                 width = 0; height = CompanionUi.dp(this@MikoGamesActivity, 76)
                 columnSpec = GridLayout.spec(index % 3, 1f)
@@ -182,7 +181,6 @@ class MikoGamesActivity : Activity() {
             })
         }
         root.addView(grid)
-        memoryGrid = grid
         for (i in 0 until grid.childCount) {
             val cell = grid.getChildAt(i)
             cell.alpha = 0f
@@ -288,6 +286,7 @@ class MikoGamesActivity : Activity() {
                         }.start()
                 }
             }
+            memoryCells.add(cell)
             grid.addView(cell, GridLayout.LayoutParams().apply {
                 width = 0; height = CompanionUi.dp(this@MikoGamesActivity, 68)
                 columnSpec = GridLayout.spec(index % 3, 1f); rowSpec = GridLayout.spec(index / 3, 1f)
@@ -304,6 +303,7 @@ class MikoGamesActivity : Activity() {
                 .setStartDelay(i * 9L).setDuration(140)
                 .setInterpolator(DecelerateInterpolator()).start()
         }
+        memoryGrid = grid
         if (status.contains("not a match", ignoreCase = true)) {
             grid.translationX = CompanionUi.dp(this, 8).toFloat()
             grid.animate().translationX(0f).setDuration(260).start()
