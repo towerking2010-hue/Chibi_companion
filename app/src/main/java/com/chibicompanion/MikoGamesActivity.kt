@@ -18,6 +18,9 @@ class MikoGamesActivity : Activity() {
     private var memoryOpen = mutableListOf<Int>()
     private var memoryMatched = mutableSetOf<Int>()
     private var memoryTurns = 0
+    private var memoryGrid: GridLayout? = null
+    private var memoryStatusView: TextView? = null
+    private val memoryCells = mutableListOf<Button>()
     private var target = 0
     private var guesses = 0
     private var guessFinished = false
@@ -169,6 +172,7 @@ class MikoGamesActivity : Activity() {
                     }.start()
                 }
             }
+            memoryCells.add(cell)
             grid.addView(cell, GridLayout.LayoutParams().apply {
                 width = 0; height = CompanionUi.dp(this@MikoGamesActivity, 76)
                 columnSpec = GridLayout.spec(index % 3, 1f)
@@ -178,6 +182,7 @@ class MikoGamesActivity : Activity() {
             })
         }
         root.addView(grid)
+        memoryGrid = grid
         for (i in 0 until grid.childCount) {
             val cell = grid.getChildAt(i)
             cell.alpha = 0f
@@ -237,11 +242,24 @@ class MikoGamesActivity : Activity() {
         game = "memory"
         memoryCards = (1..6).flatMap { listOf(it, it) }.shuffled().toMutableList()
         memoryOpen.clear(); memoryMatched.clear(); memoryTurns = 0
+        memoryGrid = null; memoryStatusView = null; memoryCells.clear()
         renderMemory("Tap two cards and find the matching pairs.")
     }
 
     private fun renderMemory(status: String) {
-        base("Memory Match", status)
+        val existingGrid = memoryGrid
+        if (existingGrid != null && existingGrid.parent != null && memoryCells.size == memoryCards.size) {
+            memoryStatusView?.text = status
+            memoryCards.forEachIndexed { index, value ->
+                val visible = index in memoryOpen || index in memoryMatched
+                memoryCells[index].text = if (visible) listOf("", "✦", "♡", "☾", "❀", "★", "♬")[value] else "?"
+                memoryCells[index].setBackgroundColor(if (index in memoryMatched) Color.rgb(42, 105, 91) else CompanionUi.surfaceRaised)
+                memoryCells[index].isEnabled = !visible && memoryOpen.size < 2
+            }
+            return
+        }
+        base("Memory Match", "Find all six pairs before Miko does!")
+        memoryStatusView = CompanionUi.text(this, status, 15f, CompanionUi.ink, true).also { root.addView(it) }
         val grid = GridLayout(this).apply { columnCount = 3; rowCount = 4 }
         memoryCards.forEachIndexed { index, value ->
             val visible = index in memoryOpen || index in memoryMatched
