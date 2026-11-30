@@ -36,9 +36,9 @@ class SettingsActivity : Activity(), android.speech.tts.TextToSpeech.OnInitListe
 
         val summon = card("QUICK SUMMON")
         summon.addView(CompanionUi.text(this,
-            "Use your phone's assistant gesture to bring Miko up and open her quick chat. Set Miko as the default digital assistant first.",
+            "Set Miko as the default digital assistant, then check Samsung's separate Device assistance app selector too. On some Galaxy builds these two settings can show different selections; choose Miko in both where available.",
             13f, CompanionUi.muted))
-        addSpaced(summon, CompanionUi.button(this, "Set Miko as default assistant ♡", true) {
+        addSpaced(summon, CompanionUi.button(this, "Open assistant settings ♡", true) {
             runCatching { startActivity(Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS)) }
                 .onFailure { runCatching { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) } }
         }, 10)
@@ -60,7 +60,7 @@ class SettingsActivity : Activity(), android.speech.tts.TextToSpeech.OnInitListe
                 MikoWakeWordPreferences.isEnabled(this) -> "Status: enabled · on-device listener"
                 else -> "Status: off"
             }, 12f, if (MikoWakeWordPreferences.lastError(this).isNotBlank()) Color.rgb(255, 145, 145) else CompanionUi.success), 8)
-        addSpaced(wakeWord, CompanionUi.button(this, "Set Miko as default digital assistant", true) {
+        addSpaced(wakeWord, CompanionUi.button(this, "Check both assistant settings", true) {
             runCatching { startActivity(Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS)) }
                 .onFailure { runCatching { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) } }
         }, 10)
