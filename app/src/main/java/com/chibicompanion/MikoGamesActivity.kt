@@ -109,6 +109,15 @@ class MikoGamesActivity : Activity() {
     private fun showMenu() {
         game = "menu"
         base("Play with Miko ♡", "A little break together. All games work offline.")
+        val score = MikoGameStats.snapshot(this)
+        val scoreCard = CompanionUi.card(this, 16, CompanionUi.surfaceRaised)
+        scoreCard.addView(CompanionUi.eyebrow(this, "MIKO ARCADE · YOUR RECORD"))
+        scoreCard.addView(CompanionUi.heading(this, "Your scoreboard", 20f))
+        scoreCard.addView(CompanionUi.text(this, "Wins ${score.wins}   ·   Losses ${score.losses}   ·   Draws ${score.draws}", 14f, CompanionUi.ink, true))
+        scoreCard.addView(CompanionUi.text(this, "Best Memory Match: ${if (score.bestMemoryMoves > 0) score.bestMemoryMoves.toString() + " turns" else "—"}   ·   Best Number Guess: ${if (score.bestGuess > 0) score.bestGuess.toString() + " guesses" else "—"}", 12f, CompanionUi.muted))
+        scoreCard.addView(CompanionUi.button(this, "Reset scoreboard") { MikoGameStats.reset(this); showMenu() })
+        root.addView(scoreCard)
+        animateIn(scoreCard, 50L)
         gameCard("✦", "Tic-Tac-Toe", "Can you beat Miko?") { startTicTacToe() }
         gameCard("♡", "Memory Match", "Find all matching pairs.") { startMemory() }
         gameCard("✊", "Rock-Paper-Scissors", "Best of five against Miko.") { startRps() }
