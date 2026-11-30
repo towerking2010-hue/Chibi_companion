@@ -200,6 +200,7 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
                     OfflineCompanion.reply(message)
                 }
             ChatHistory.add(this,"Miko",answer)
+            MikoBondStore.recordConversation(this)
             runOnUiThread {
                 if(isFinishing || isDestroyed) return@runOnUiThread
                 avatar.setMood(moodForText(message, answer))
