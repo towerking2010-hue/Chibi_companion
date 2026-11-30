@@ -98,7 +98,7 @@ class MikoGamesActivity : Activity() {
             setBackgroundColor(CompanionUi.bg)
         }
         val scroll = ScrollView(this).apply { isFillViewport = true; addView(root) }
-        setContentView(scroll)
+        setContentView(MikoHubNavigation.attach(this, scroll, "arcade"))
         root.addView(CompanionUi.button(this, "←  Back to games") { showMenu() })
         root.addView(CompanionUi.heading(this, title, 25f))
         root.addView(CompanionUi.text(this, subtitle, 13f, CompanionUi.muted))
