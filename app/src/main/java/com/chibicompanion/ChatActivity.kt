@@ -199,7 +199,7 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
                 avatar.setMood(moodForText(message, answer))
                 renderTranscript(animateLastMiko = true)
                 if(::tts.isInitialized) {
-                    CompanionVoice.configure(this,tts)
+                    CompanionVoice.configure(this,tts,answer)
                     tts.speak(SpeechText.forTts(answer),TextToSpeech.QUEUE_FLUSH,null,"miko-"+sequence)
                 }
             }
