@@ -43,7 +43,7 @@ class MikoFilesActivity : Activity() {
             setBackgroundColor(CompanionUi.bg)
         }
         val scroll = ScrollView(this).apply { isFillViewport = true; addView(root) }
-        setContentView(scroll)
+        setContentView(MikoHubNavigation.attach(this, scroll, "tools"))
         root.addView(CompanionUi.button(this, "←  Back to Miko") { finish() })
         root.addView(CompanionUi.heading(this, "Miko's file shelf", 25f))
         root.addView(CompanionUi.text(this,
