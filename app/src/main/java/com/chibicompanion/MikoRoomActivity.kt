@@ -20,7 +20,8 @@ class MikoRoomActivity:Activity() {
   content.addView(CompanionUi.text(this,MikoRoomStore.greeting(),13f,CompanionUi.muted))
   val theme=MikoRoomStore.theme(this)
   val room=CompanionUi.column(this,12).apply { gravity=Gravity.CENTER; background=CompanionUi.gradient(this@MikoRoomActivity,themes[theme][0],themes[theme][1],28); setPadding(CompanionUi.dp(this@MikoRoomActivity,12),CompanionUi.dp(this@MikoRoomActivity,12),CompanionUi.dp(this@MikoRoomActivity,12),CompanionUi.dp(this@MikoRoomActivity,16)) }
-  room.addView(CompanionUi.text(this,if(java.time.LocalTime.now().hour in 6..17) "☀  A little sunshine" else "☾  Starlight outside",12f,Color.WHITE,true))
+  room.addView(CompanionUi.text(this,if(java.time.LocalTime.now().hour in 6..17) "☀  Daylight" else "☾  Night sky",12f,Color.WHITE,true))
+  room.addView(CompanionUi.text(this,MikoRoomStore.weatherLabel(this),12f,Color.WHITE))
   room.addView(CompanionUi.text(this,when(MikoRoomStore.decor(this)){"heart_cushion"->"♡  Heart cushion";"moon_plush"->"✦  Moon plush";else->"✧  Star lamp"},12f,Color.WHITE))
   val avatar=MikoSpriteView(this).apply { setMood(MikoRoomStore.mood(this@MikoRoomActivity)) }
   room.addView(avatar,LinearLayout.LayoutParams(-1,CompanionUi.dp(this,300)))
@@ -30,6 +31,8 @@ class MikoRoomActivity:Activity() {
   listOf("Starlight","Lavender dusk","Ocean window","Cozy evening").forEachIndexed { index,label ->
    action(content,"Wallpaper ${index+1} · $label",if(theme==index) "Currently selected" else "Tap to redecorate") { MikoRoomStore.setTheme(this,index); render() }
   }
+  section(content,"WEATHER OUTSIDE")
+  listOf(Triple("clear","☀  Clear skies","A bright room atmosphere"),Triple("rain","☂  Rainy","A cozy rainy-day atmosphere"),Triple("cloud","☁  Cloudy","A soft cloudy-day atmosphere")).forEach { (key,title,detail) -> action(content,title,detail) { MikoRoomStore.setWeather(this,key); render() } }
   section(content,"WHAT SHOULD MIKO DO?")
   listOf(Triple("relax","♡  Relax","Breathe and enjoy the quiet"),Triple("sleep","☾  Sleep","A sleepy animation"),Triple("read","▤  Read","A calm reading mood"),Triple("study","✎  Study","A focused thinking mood"),Triple("play","✦  Play","A cheerful playful mood")).forEach { (key,title,detail) ->
    action(content,title,detail) { MikoRoomStore.setActivity(this,key); render() }
