@@ -203,14 +203,10 @@ class MainActivity : Activity() {
         }
         val galleryTile = CompanionUi.card(this, 15, CompanionUi.surface).apply {
             isClickable = true; isFocusable = true
-            setOnClickListener {
-                val pick = Intent(Intent.ACTION_GET_CONTENT).apply { type = "image/*"; addCategory(Intent.CATEGORY_OPENABLE) }
-                runCatching { startActivity(Intent.createChooser(pick, "Choose an image")) }
-                    .onFailure { Toast.makeText(this@MainActivity, "No image picker is available.", Toast.LENGTH_SHORT).show() }
-            }
+            setOnClickListener { startActivity(Intent(this@MainActivity, MikoGalleryActivity::class.java)) }
             addView(CompanionUi.heading(this@MainActivity, "▧", 23f))
             addView(CompanionUi.text(this@MainActivity, "Gallery", 14f, CompanionUi.ink, true))
-            addView(CompanionUi.text(this@MainActivity, "Choose photos with Android's secure picker", 11f, CompanionUi.muted))
+            addView(CompanionUi.text(this@MainActivity, "View pictures you select inside Miko", 11f, CompanionUi.muted))
         }
         downloadsRow.addView(downloadsTile, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = CompanionUi.dp(this@MainActivity, 6) })
         downloadsRow.addView(galleryTile, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = CompanionUi.dp(this@MainActivity, 6) })
