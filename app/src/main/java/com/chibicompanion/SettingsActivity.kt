@@ -153,6 +153,32 @@ class SettingsActivity : Activity(), android.speech.tts.TextToSpeech.OnInitListe
                 }.setNegativeButton("Cancel",null).show()
         }, 12)
         addSection(root, behavior)
+
+        val trusted = card("TRUSTED ACTIONS")
+        trusted.addView(CompanionUi.text(this,
+            "When enabled, Miko can carry out approved low-risk actions on this phone, such as adding tasks, setting supported reminders and adjusting media controls. Messages, calls, purchases, deletion and sharing remain under your direct control.",
+            13f, CompanionUi.muted))
+        addSpaced(trusted, CompanionUi.button(
+            this,
+            if (AssistantPreferences.trustedActionsEnabled(this)) "Trusted actions: ON" else "Trusted actions: OFF",
+            AssistantPreferences.trustedActionsEnabled(this)
+        ) {
+            val enabled = AssistantPreferences.trustedActionsEnabled(this)
+            AlertDialog.Builder(this)
+                .setTitle(if (enabled) "Pause trusted actions?" else "Enable trusted actions?")
+                .setMessage(if (enabled)
+                    "Miko will stop automatically carrying out supported low-risk local actions until you turn this back on."
+                else
+                    "Miko may automatically add tasks, create supported reminders and adjust local media controls. External or destructive actions still require your direct involvement.")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton(if (enabled) "Pause" else "Enable") { _, _ ->
+                    AssistantPreferences.setTrustedActionsEnabled(this, !enabled)
+                    recreate()
+                }
+                .show()
+        }, 12)
+        addSection(root, trusted)
+
         addSpaced(root, CompanionUi.button(this, "←  Back to Miko") { finish() }, 22)
         setContentView(MikoHubNavigation.attach(this, scroll, "tools"))
         CompanionUi.animateEntrance(root)
