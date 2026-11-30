@@ -135,6 +135,25 @@ class MainActivity : Activity() {
         secondActions.addView(controlsTile, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = CompanionUi.dp(this@MainActivity, 6) })
         root.addView(secondActions)
 
+        val exploreRow = CompanionUi.row(this)
+        val exploreTile = CompanionUi.card(this, 15, CompanionUi.surfaceRaised).apply {
+            isClickable = true; isFocusable = true
+            setOnClickListener { startActivity(Intent(this@MainActivity, ExploreActivity::class.java)) }
+            addView(CompanionUi.heading(this@MainActivity, "⌕", 23f))
+            addView(CompanionUi.text(this@MainActivity, "Explore the web", 14f, CompanionUi.ink, true))
+            addView(CompanionUi.text(this@MainActivity, "Search, read and download inside Miko", 11f, CompanionUi.muted))
+        }
+        val filesTile = CompanionUi.card(this, 15, CompanionUi.surface).apply {
+            isClickable = true; isFocusable = true
+            setOnClickListener { startActivity(Intent(this@MainActivity, MikoFilesActivity::class.java)) }
+            addView(CompanionUi.heading(this@MainActivity, "▣", 23f))
+            addView(CompanionUi.text(this@MainActivity, "Your files", 14f, CompanionUi.ink, true))
+            addView(CompanionUi.text(this@MainActivity, "Browse your chosen folders", 11f, CompanionUi.muted))
+        }
+        exploreRow.addView(exploreTile, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = CompanionUi.dp(this@MainActivity, 6) })
+        exploreRow.addView(filesTile, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = CompanionUi.dp(this@MainActivity, 6) })
+        root.addView(exploreRow)
+
         val gamesTile = CompanionUi.card(this, 18, CompanionUi.surfaceRaised).apply {
             background = CompanionUi.gradient(this@MainActivity, Color.rgb(24, 57, 119), Color.rgb(91, 43, 143), 22)
             isClickable = true; isFocusable = true
