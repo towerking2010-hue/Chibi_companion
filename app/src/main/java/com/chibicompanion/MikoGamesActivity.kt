@@ -20,6 +20,7 @@ class MikoGamesActivity : Activity() {
     private var memoryTurns = 0
     private var target = 0
     private var guesses = 0
+    private var guessFinished = false
     private var scoreYou = 0
     private var scoreMiko = 0
     private var rpsRound = 0
@@ -207,9 +208,9 @@ class MikoGamesActivity : Activity() {
             if (move >= 0) board[move] = "O"
             result = winner()
         }
-        if (result == "X") MikoGameStats.record(this, "ttt", "win")
-        else if (result == "O") MikoGameStats.record(this, "ttt", "loss")
-        else if (result == null && board.all { it.isNotEmpty() }) MikoGameStats.record(this, "ttt", "draw")
+        if (result == "X") { MikoGameStats.record(this, "ttt", "win"); MikoGameAudio.effect("win") }
+        else if (result == "O") { MikoGameStats.record(this, "ttt", "loss"); MikoGameAudio.effect("loss") }
+        else if (result == null && board.all { it.isNotEmpty() }) { MikoGameStats.record(this, "ttt", "draw"); MikoGameAudio.effect("match") }
         val message = when (result) {
             "X" -> "You win?! Hmph, lucky move! ♡"
             "O" -> "Miko wins! Ehehe, nice try!"
@@ -349,9 +350,9 @@ class MikoGamesActivity : Activity() {
         rpsRound++
         if (rpsRound == 5) {
             when {
-                scoreYou > scoreMiko -> MikoGameStats.record(this, "rps", "win")
-                scoreMiko > scoreYou -> MikoGameStats.record(this, "rps", "loss")
-                else -> MikoGameStats.record(this, "rps", "draw")
+                scoreYou > scoreMiko -> { MikoGameStats.record(this, "rps", "win"); MikoGameAudio.effect("win") }
+                scoreMiko > scoreYou -> { MikoGameStats.record(this, "rps", "loss"); MikoGameAudio.effect("loss") }
+                else -> { MikoGameStats.record(this, "rps", "draw"); MikoGameAudio.effect("match") }
             }
         }
         val end = if (rpsRound == 5) when {
@@ -363,7 +364,7 @@ class MikoGamesActivity : Activity() {
     }
 
     private fun startGuess() {
-        game = "guess"; target = Random.nextInt(1, 51); guesses = 0
+        game = "guess"; target = Random.nextInt(1, 51); guesses = 0; guessFinished = false
         renderGuess("I'm thinking of a number from 1 to 50. Can you guess it?")
     }
 
@@ -379,12 +380,13 @@ class MikoGamesActivity : Activity() {
         root.addView(entry)
         animateIn(entry, 90L)
         val guessButton = CompanionUi.button(this, "Guess!") {
+            if (guessFinished) return@button
             val guess = entry.text.toString().toIntOrNull()
             if (guess == null || guess !in 1..50) { Toast.makeText(this, "Choose a number from 1 to 50.", Toast.LENGTH_SHORT).show(); return@button }
             guesses++
             when {
-                guess == target -> { MikoGameStats.record(this, "guess", "win"); MikoGameStats.recordGuessWin(this, guesses); MikoGameAudio.effect("win"); renderGuess("You got it in $guesses guesses! Miko is proud of you! ♡") }
-                guesses >= 8 -> { MikoGameStats.record(this, "guess", "loss"); MikoGameAudio.effect("loss"); renderGuess("Aww, out of tries! My number was $target. Play again?") }
+                guess == target -> { guessFinished = true; MikoGameStats.record(this, "guess", "win"); MikoGameStats.recordGuessWin(this, guesses); MikoGameAudio.effect("win"); renderGuess("You got it in $guesses guesses! Miko is proud of you! ♡") }
+                guesses >= 8 -> { guessFinished = true; MikoGameStats.record(this, "guess", "loss"); MikoGameAudio.effect("loss"); renderGuess("Aww, out of tries! My number was $target. Play again?") }
                 guess < target -> renderGuess("$guess is too low. Try a little higher!")
                 else -> renderGuess("$guess is too high. Try a little lower!")
             }
