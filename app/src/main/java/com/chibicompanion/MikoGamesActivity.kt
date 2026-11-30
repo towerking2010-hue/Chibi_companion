@@ -14,6 +14,9 @@ class MikoGamesActivity : Activity() {
     private lateinit var root: LinearLayout
     private var game = "menu"
     private var board = MutableList(9) { "" }
+    private var tttGrid: GridLayout? = null
+    private var tttStatusView: TextView? = null
+    private val tttCells = mutableListOf<Button>()
     private var memoryCards = mutableListOf<Int>()
     private var memoryOpen = mutableListOf<Int>()
     private var memoryMatched = mutableSetOf<Int>()
@@ -153,11 +156,25 @@ class MikoGamesActivity : Activity() {
 
     private fun startTicTacToe() {
         game = "ttt"; board = MutableList(9) { "" }
+        tttGrid = null; tttStatusView = null; tttCells.clear()
         renderTicTacToe("You are X. Miko is O. Your turn!")
     }
 
     private fun renderTicTacToe(status: String) {
-        base("Tic-Tac-Toe", status)
+        val existingGrid = tttGrid
+        if (existingGrid != null && existingGrid.parent != null && tttCells.size == board.size) {
+            tttStatusView?.text = status
+            board.forEachIndexed { index, mark ->
+                val cell = tttCells[index]
+                cell.text = mark.ifBlank { " " }
+                cell.setBackgroundColor(if (mark == "X") Color.rgb(39, 87, 158) else if (mark == "O") Color.rgb(95, 61, 145) else CompanionUi.surfaceRaised)
+                cell.isEnabled = mark.isEmpty() && winner() == null && board.any { it.isEmpty() }
+                if (mark.isNotEmpty()) { cell.scaleX = .82f; cell.scaleY = .82f; cell.animate().scaleX(1f).scaleY(1f).setDuration(160).setInterpolator(OvershootInterpolator()).start() }
+            }
+            return
+        }
+        base("Tic-Tac-Toe", "You are X · Miko is O")
+        tttStatusView = CompanionUi.text(this, status, 15f, CompanionUi.ink, true).also { root.addView(it) }
         val grid = GridLayout(this).apply { columnCount = 3; rowCount = 3 }
         board.forEachIndexed { index, mark ->
             val cell = Button(this).apply {
@@ -172,6 +189,7 @@ class MikoGamesActivity : Activity() {
                     }.start()
                 }
             }
+            tttCells.add(cell)
             grid.addView(cell, GridLayout.LayoutParams().apply {
                 width = 0; height = CompanionUi.dp(this@MikoGamesActivity, 76)
                 columnSpec = GridLayout.spec(index % 3, 1f)
@@ -181,6 +199,7 @@ class MikoGamesActivity : Activity() {
             })
         }
         root.addView(grid)
+        tttGrid = grid
         for (i in 0 until grid.childCount) {
             val cell = grid.getChildAt(i)
             cell.alpha = 0f
