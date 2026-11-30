@@ -68,6 +68,16 @@ class MikoGamesActivity : Activity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (MikoGameAudio.isEnabled(this)) MikoGameAudio.start()
+    }
+
+    override fun onPause() {
+        MikoGameAudio.stop()
+        super.onPause()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         CompanionUi.applySystemBars(this)
@@ -116,6 +126,7 @@ class MikoGamesActivity : Activity() {
         scoreCard.addView(CompanionUi.heading(this, "Your scoreboard", 20f))
         scoreCard.addView(CompanionUi.text(this, "Wins ${score.wins}   ·   Losses ${score.losses}   ·   Draws ${score.draws}", 14f, CompanionUi.ink, true))
         scoreCard.addView(CompanionUi.text(this, "Best Memory Match: ${if (score.bestMemoryMoves > 0) score.bestMemoryMoves.toString() + " turns" else "—"}   ·   Best Number Guess: ${if (score.bestGuess > 0) score.bestGuess.toString() + " guesses" else "—"}", 12f, CompanionUi.muted))
+        scoreCard.addView(CompanionUi.button(this, if (MikoGameAudio.isEnabled(this)) "♫  Music: On" else "♫  Music: Off") { MikoGameAudio.setEnabled(this, !MikoGameAudio.isEnabled(this)); showMenu() })
         scoreCard.addView(CompanionUi.button(this, "Reset scoreboard") { MikoGameStats.reset(this); showMenu() })
         root.addView(scoreCard)
         animateIn(scoreCard, 50L)
@@ -188,6 +199,7 @@ class MikoGamesActivity : Activity() {
 
     private fun playTicTacToe(index: Int) {
         if (board[index].isNotEmpty() || winner() != null || board.all { it.isNotEmpty() }) return
+        MikoGameAudio.effect("tap")
         board[index] = "X"
         var result = winner()
         if (result == null && board.any { it.isEmpty() }) {
@@ -282,12 +294,13 @@ class MikoGamesActivity : Activity() {
 
     private fun flipMemory(index: Int) {
         if (memoryOpen.size >= 2 || index in memoryOpen || index in memoryMatched) return
+        MikoGameAudio.effect("tap")
         memoryOpen.add(index)
         if (memoryOpen.size == 2) {
             memoryTurns++
             if (memoryCards[memoryOpen[0]] == memoryCards[memoryOpen[1]]) {
                 memoryMatched.addAll(memoryOpen); memoryOpen.clear()
-                if (memoryMatched.size == memoryCards.size) { MikoGameStats.record(this, "memory", "win"); MikoGameStats.recordMemoryWin(this, memoryTurns) }
+                if (memoryMatched.size == memoryCards.size) { MikoGameStats.record(this, "memory", "win"); MikoGameStats.recordMemoryWin(this, memoryTurns); MikoGameAudio.effect("win") } else MikoGameAudio.effect("match")
                 renderMemory(if (memoryMatched.size == memoryCards.size) "You found every pair! Miko is impressed! ♡" else "A match! You're good at this!")
             } else {
                 renderMemory("Not a match—remember their places!")
@@ -326,6 +339,7 @@ class MikoGamesActivity : Activity() {
 
     private fun playRps(choice: String) {
         if (rpsRound >= 5) return
+        MikoGameAudio.effect("tap")
         val miko = listOf("Rock", "Paper", "Scissors").random()
         val result = when {
             choice == miko -> "Draw!"
@@ -369,8 +383,8 @@ class MikoGamesActivity : Activity() {
             if (guess == null || guess !in 1..50) { Toast.makeText(this, "Choose a number from 1 to 50.", Toast.LENGTH_SHORT).show(); return@button }
             guesses++
             when {
-                guess == target -> { MikoGameStats.record(this, "guess", "win"); MikoGameStats.recordGuessWin(this, guesses); renderGuess("You got it in $guesses guesses! Miko is proud of you! ♡") }
-                guesses >= 8 -> { MikoGameStats.record(this, "guess", "loss"); renderGuess("Aww, out of tries! My number was $target. Play again?") }
+                guess == target -> { MikoGameStats.record(this, "guess", "win"); MikoGameStats.recordGuessWin(this, guesses); MikoGameAudio.effect("win"); renderGuess("You got it in $guesses guesses! Miko is proud of you! ♡") }
+                guesses >= 8 -> { MikoGameStats.record(this, "guess", "loss"); MikoGameAudio.effect("loss"); renderGuess("Aww, out of tries! My number was $target. Play again?") }
                 guess < target -> renderGuess("$guess is too low. Try a little higher!")
                 else -> renderGuess("$guess is too high. Try a little lower!")
             }
