@@ -52,7 +52,7 @@ class TasksActivity : Activity() {
         scroll.addView(list)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(CompanionUi.button(this, "←  Back to Miko") { finish() })
-        setContentView(root)
+        setContentView(MikoHubNavigation.attach(this, root, "tools"))
         CompanionUi.animateEntrance(root)
         render()
     }
