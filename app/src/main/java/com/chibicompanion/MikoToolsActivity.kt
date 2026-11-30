@@ -1,5 +1,8 @@
 package com.chibicompanion
 import android.app.Activity
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.content.Intent
 import android.os.Bundle
 import android.content.IntentFilter
@@ -12,6 +15,8 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Toast
 class MikoToolsActivity: Activity() {
+ private var pendingTorchCommand:String?=null
+ private val torchPermissionRequest=731
  override fun onCreate(savedInstanceState: Bundle?) {
   super.onCreate(savedInstanceState); CompanionUi.applySystemBars(this)
   val content=CompanionUi.column(this,16).apply { setPadding(CompanionUi.dp(this@MikoToolsActivity,18),CompanionUi.dp(this@MikoToolsActivity,18),CompanionUi.dp(this@MikoToolsActivity,18),CompanionUi.dp(this@MikoToolsActivity,28)); setBackgroundColor(CompanionUi.bg) }
@@ -63,6 +68,21 @@ class MikoToolsActivity: Activity() {
   val card=CompanionUi.card(this,14,CompanionUi.surfaceRaised).apply { isClickable=true; isFocusable=true; setOnClickListener { run() } }
   card.addView(CompanionUi.text(this,title,15f,CompanionUi.ink,true)); card.addView(CompanionUi.text(this,detail,11f,CompanionUi.muted)); root.addView(card)
  }
- private fun runCommand(command:String) { PhoneActions.tryHandle(this,command)?.let { Toast.makeText(this,it,Toast.LENGTH_SHORT).show() } }
+ private fun runCommand(command:String) {
+  if(command.contains("flashlight") && Build.VERSION.SDK_INT>=23 && checkSelfPermission(Manifest.permission.CAMERA)!=PackageManager.PERMISSION_GRANTED) {
+   pendingTorchCommand=command
+   requestPermissions(arrayOf(Manifest.permission.CAMERA),torchPermissionRequest)
+   return
+  }
+  PhoneActions.tryHandle(this,command)?.let { Toast.makeText(this,it,Toast.LENGTH_SHORT).show() }
+ }
+ override fun onRequestPermissionsResult(requestCode:Int,permissions:Array<out String>,grantResults:IntArray) {
+  super.onRequestPermissionsResult(requestCode,permissions,grantResults)
+  if(requestCode==torchPermissionRequest) {
+   val command=pendingTorchCommand; pendingTorchCommand=null
+   if(grantResults.firstOrNull()==PackageManager.PERMISSION_GRANTED && command!=null) runCommand(command)
+   else Toast.makeText(this,"Camera permission is needed to control the flashlight.",Toast.LENGTH_LONG).show()
+  }
+ }
  private fun openSettings(action:String) { runCatching { startActivity(Intent(action)) }.onFailure { Toast.makeText(this,"Android settings are unavailable.",Toast.LENGTH_SHORT).show() } }
 }
