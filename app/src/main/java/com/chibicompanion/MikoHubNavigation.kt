@@ -19,7 +19,7 @@ object MikoHubNavigation {
     minHeight=CompanionUi.dp(activity,52); isClickable=true; isFocusable=true; contentDescription=label
     if(active) background=CompanionUi.panel(activity,Color.rgb(27,43,82),14)
     setOnClickListener {
-     if(active) return@setOnClickListener
+     if(active) { if(key=="home" && activity is MikoRoomActivity) activity.finish(); return@setOnClickListener }
      val target=when(key) { "home"->MainActivity::class.java; "chat"->ChatActivity::class.java; "arcade"->MikoGamesActivity::class.java; "explore"->ExploreActivity::class.java; else->MikoToolsActivity::class.java }
      activity.startActivity(Intent(activity,target).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
      activity.overridePendingTransition(android.R.anim.fade_in,android.R.anim.fade_out)
