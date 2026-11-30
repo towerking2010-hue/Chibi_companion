@@ -93,6 +93,21 @@ class MainActivity : Activity() {
         })
         root.addView(hero)
 
+        val bond = MikoBondStore.snapshot(this)
+        val bondCard = CompanionUi.card(this, 16, CompanionUi.surfaceRaised)
+        bondCard.addView(CompanionUi.eyebrow(this, "YOUR BOND WITH MIKO"))
+        bondCard.addView(CompanionUi.heading(this, "Level ${bond.level} · ${bond.xp} friendship XP", 17f))
+        val bondProgress = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            progress = MikoBondStore.progressToNextLevel(this@MainActivity)
+        }
+        bondCard.addView(bondProgress, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 8)))
+        bondCard.addView(CompanionUi.text(this,
+            if (bond.todayXp >= 25) "You two have had plenty of moments together today ♡"
+            else "Every conversation helps your bond grow. Daily cap keeps it meaningful.",
+            11f, CompanionUi.muted))
+        root.addView(bondCard)
+
         floatingToggleButton = CompanionUi.button(this, "♡  Summon Miko", true) { toggleFloatingCompanion() }
         root.addView(floatingToggleButton)
 
