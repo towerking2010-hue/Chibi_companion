@@ -21,6 +21,7 @@
         <activity android:name=".ScreenCaptureActivity" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity android:name=".TasksActivity" android:exported="false" />
         <activity android:name=".MikoGamesActivity" android:exported="false" />
+        <activity android:name=".MikoFilesActivity" android:exported="false" />
         <activity android:name=".NotesActivity" android:exported="false" />
         <activity android:name=".QuickAttachmentActivity" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity android:name=".QuickVoiceActivity" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
