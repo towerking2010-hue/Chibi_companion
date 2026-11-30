@@ -133,6 +133,8 @@ class MikoGamesActivity : Activity() {
         scoreCard.addView(CompanionUi.heading(this, "Your scoreboard", 20f))
         scoreCard.addView(CompanionUi.text(this, "Wins ${score.wins}   ·   Losses ${score.losses}   ·   Draws ${score.draws}", 14f, CompanionUi.ink, true))
         scoreCard.addView(CompanionUi.text(this, "Best Memory Match: ${if (score.bestMemoryMoves > 0) score.bestMemoryMoves.toString() + " turns" else "—"}   ·   Best Number Guess: ${if (score.bestGuess > 0) score.bestGuess.toString() + " guesses" else "—"}", 12f, CompanionUi.muted))
+        val extras = getSharedPreferences("miko_arcade_extras", 0)
+        scoreCard.addView(CompanionUi.text(this, "Reaction best: ${extras.getInt("best_reaction", 0)} ms  ·  Puzzle wins: ${extras.getInt("puzzle_wins", 0)}  ·  Rhythm best: ${extras.getInt("rhythm_best", 0)}/8", 11f, CompanionUi.muted))
         scoreCard.addView(CompanionUi.button(this, if (MikoGameAudio.isEnabled(this)) "♫  Music: On" else "♫  Music: Off") { MikoGameAudio.setEnabled(this, !MikoGameAudio.isEnabled(this)); showMenu() })
         scoreCard.addView(CompanionUi.button(this, "Reset scoreboard") { MikoGameStats.reset(this); showMenu() })
         root.addView(scoreCard)
@@ -147,7 +149,10 @@ class MikoGamesActivity : Activity() {
         gameCard("✧", "Puzzle Room", "Memorize a pattern and repeat it with Miko.") {
             startActivity(android.content.Intent(this, MikoChallengeActivity::class.java).putExtra("mode", "puzzle"))
         }
-        val dailyMode = if (java.time.LocalDate.now().dayOfYear % 2 == 0) "reaction" else "puzzle"
+        gameCard("♫", "Rhythm Game", "Tap once on each beat and build a streak.") {
+            startActivity(android.content.Intent(this, MikoChallengeActivity::class.java).putExtra("mode", "rhythm"))
+        }
+        val dailyMode = when (java.time.LocalDate.now().dayOfYear % 3) { 0 -> "reaction"; 1 -> "puzzle"; else -> "rhythm" }
         gameCard("☀", "Daily Challenge", "A fresh little challenge every day · bonus practice!") {
             startActivity(android.content.Intent(this, MikoChallengeActivity::class.java).putExtra("mode", dailyMode))
         }
