@@ -2,6 +2,7 @@ package com.chibicompanion
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import android.net.Uri
 import android.provider.Settings
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -20,6 +21,8 @@ class MikoToolsActivity: Activity() {
   action(content,"◉  Wi-Fi settings","View supported network controls") { openSettings(Settings.ACTION_WIFI_SETTINGS) }
   action(content,"ᛒ  Bluetooth settings","Manage paired devices") { openSettings(Settings.ACTION_BLUETOOTH_SETTINGS) }
   action(content,"▣  Battery","View battery and power options") { openSettings(Settings.ACTION_BATTERY_SAVER_SETTINGS) }
+  action(content,"☎  Contacts / call", "Find a contact, then review the call in Android",) { runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.provider.ContactsContract.Contacts.CONTENT_URI)) } }
+  action(content,"✉  New message","Open a message draft and review before sending") { runCatching { startActivity(Intent(Intent.ACTION_SENDTO,Uri.parse("smsto:"))) } }
   action(content,"⏰  Set an alarm","Open Clock with a reviewable alarm draft") { runCommand("set alarm for 7:00 AM") }
   section(content,"YOUR CONTENT")
   action(content,"▤  Notes","Write and find private notes") { startActivity(Intent(this,NotesActivity::class.java)) }
@@ -31,6 +34,8 @@ class MikoToolsActivity: Activity() {
    runCatching { startActivity(Intent.createChooser(pick,"Choose a picture")) }.onFailure { Toast.makeText(this,"No image picker is available.",Toast.LENGTH_SHORT).show() }
   }
   action(content,"⌕  Browser","Search and read websites inside Miko") { startActivity(Intent(this,ExploreActivity::class.java)) }
+  action(content,"▧  PDF reader","Read a selected PDF inside Miko") { startActivity(Intent(this,MikoReaderActivity::class.java)) }
+  action(content,"♫  Local media player","Play an audio file selected from your device") { startActivity(Intent(this,MikoMediaActivity::class.java)) }
   action(content,"♫  Music app","Open an installed music app") {
    runCatching { val i=packageManager.getLaunchIntentForPackage("com.google.android.music") ?: packageManager.getLaunchIntentForPackage("com.spotify.music") ?: Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_MUSIC); startActivity(i) }
     .onFailure { Toast.makeText(this,"Choose a music app from your app drawer.",Toast.LENGTH_SHORT).show() }
