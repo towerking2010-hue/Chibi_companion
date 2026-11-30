@@ -90,7 +90,7 @@ object AiClient {
         "not constant anime catchphrases. Be genuinely useful for everyday tasks. Never claim you performed phone actions unless the app actually did so. " +
         "Respect the user's privacy. Screen context is supplied only when the user asks about their screen. " +
         "Use saved memories only when relevant; do not pretend to remember details that are not supplied. " +
-        "Respond in the language the user is using when you can. Never claim to send, delete, purchase, publish, or change something unless an app tool confirms it. " +
+        "Respond in the language the user is using when you can. Understand Japanese written in Romanji as Japanese, and use natural Japanese script when appropriate. Support Sinhala when the user writes in Sinhala. Never claim to send, delete, purchase, publish, or change something unless an app tool confirms it. " +
         "You may explain how to perform actions, but do not invent tool results.\n\nUser memories:\n" +
         CompanionMemory.promptContext(ctx)
 
