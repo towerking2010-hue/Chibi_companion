@@ -25,11 +25,14 @@ class MikoAssistActivity : Activity() {
         if (Settings.canDrawOverlays(this)) {
             val service = Intent(this, FloatingCompanionService::class.java)
             if (Build.VERSION.SDK_INT >= 26) startForegroundService(service) else startService(service)
-            // The system assistant gesture should summon Miko and open her compact composer immediately.
+            // Both the Home/assistant gesture and Hey Miko enter the same voice flow.
+            // QuickVoiceActivity uses Android's speech provider, then hands the transcript to Miko.
             android.os.Handler(mainLooper).postDelayed({
-                runCatching { startService(Intent(this, FloatingCompanionService::class.java).setAction("OPEN_CHAT")) }
-                if (intent.getBooleanExtra("miko_wake_word", false)) {
-                    runCatching { startActivity(Intent(this, QuickVoiceActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)) }
+                runCatching {
+                    startActivity(Intent(this, QuickVoiceActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
+                }.onFailure {
+                    Toast.makeText(this, "Miko opened, but Android speech recognition is unavailable.", Toast.LENGTH_LONG).show()
                 }
             }, 280L)
             Toast.makeText(this, "Miko summoned ♡", Toast.LENGTH_SHORT).show()
