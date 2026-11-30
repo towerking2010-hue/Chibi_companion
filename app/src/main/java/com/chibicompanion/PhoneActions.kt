@@ -191,6 +191,16 @@ object PhoneActions {
             ctx.startActivity(i)
             return "Your timer is ready in the Clock app. Check it and start it there. ♡"
         }
+        // Use Android-owned Contacts and Storage Access Framework pickers; no silent access to private data.
+        if (lower in setOf("show contacts", "open contacts", "my contacts", "find contact", "search contacts") || lower.startsWith("find contact ") || lower.startsWith("search contacts for ")) {
+            ctx.startActivity(Intent(Intent.ACTION_VIEW, android.provider.ContactsContract.Contacts.CONTENT_URI).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return "I opened your contacts. Search for the person there, then tap their number to call. ♡"
+        }
+        if (lower in setOf("find files", "search files", "open files", "browse files", "my files") || lower.startsWith("find file ") || lower.startsWith("search files for ") || lower.startsWith("open file ")) {
+            val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply { addCategory(Intent.CATEGORY_OPENABLE); type = "*/*"; addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            ctx.startActivity(picker)
+            return "Your Android file picker is open. Browse and choose a file; Android controls which files Miko can access."
+        }
         if (lower.startsWith("call ")) {
             val number = q.substringAfter("call ").trim()
             if (number.isBlank()) return "Tell me who or which number you want to call."
