@@ -169,6 +169,30 @@ class MainActivity : Activity() {
         exploreRow.addView(filesTile, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = CompanionUi.dp(this@MainActivity, 6) })
         root.addView(exploreRow)
 
+        val downloadsRow = CompanionUi.row(this)
+        val downloadsTile = CompanionUi.card(this, 15, CompanionUi.surfaceRaised).apply {
+            isClickable = true; isFocusable = true
+            setOnClickListener { startActivity(Intent(this@MainActivity, MikoDownloadsActivity::class.java)) }
+            addView(CompanionUi.heading(this@MainActivity, "↓", 23f))
+            addView(CompanionUi.text(this@MainActivity, "Downloads", 14f, CompanionUi.ink, true))
+            addView(CompanionUi.text(this@MainActivity, "Open and manage browser downloads", 11f, CompanionUi.muted))
+        }
+        val galleryTile = CompanionUi.card(this, 15, CompanionUi.surface).apply {
+            isClickable = true; isFocusable = true
+            setOnClickListener {
+                val pick = Intent(Intent.ACTION_GET_CONTENT).apply { type = "image/*"; addCategory(Intent.CATEGORY_OPENABLE) }
+                runCatching { startActivity(Intent.createChooser(pick, "Choose an image")) }
+                    .onFailure { Toast.makeText(this@MainActivity, "No image picker is available.", Toast.LENGTH_SHORT).show() }
+            }
+            addView(CompanionUi.heading(this@MainActivity, "▧", 23f))
+            addView(CompanionUi.text(this@MainActivity, "Gallery", 14f, CompanionUi.ink, true))
+            addView(CompanionUi.text(this@MainActivity, "Choose photos with Android's secure picker", 11f, CompanionUi.muted))
+        }
+        downloadsRow.addView(downloadsTile, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = CompanionUi.dp(this@MainActivity, 6) })
+        downloadsRow.addView(galleryTile, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = CompanionUi.dp(this@MainActivity, 6) })
+        root.addView(downloadsRow)
+
+
         val gamesTile = CompanionUi.card(this, 18, CompanionUi.surfaceRaised).apply {
             background = CompanionUi.gradient(this@MainActivity, Color.rgb(24, 57, 119), Color.rgb(91, 43, 143), 22)
             isClickable = true; isFocusable = true
