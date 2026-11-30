@@ -193,12 +193,7 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
         renderTranscript(showThinking = true)
         val sequence=++replySequence
         worker.execute {
-            val answer=CompanionMemory.handleExplicitRequest(this,message)
-                ?: PhoneActions.tryHandle(this,message)
-                ?: runCatching { AiClient.reply(this,message) }.getOrElse { error ->
-                    val detail=error.message?.take(150)?.let { " ("+it+")" }.orEmpty()
-                    OfflineCompanion.reply(message)
-                }
+            val answer = MikoOrchestrator.reply(this, message).text
             ChatHistory.add(this,"Miko",answer)
             MikoBondStore.recordConversation(this)
             runOnUiThread {
