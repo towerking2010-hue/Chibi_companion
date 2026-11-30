@@ -154,7 +154,7 @@ class SettingsActivity : Activity(), android.speech.tts.TextToSpeech.OnInitListe
         }, 12)
         addSection(root, behavior)
         addSpaced(root, CompanionUi.button(this, "←  Back to Miko") { finish() }, 22)
-        setContentView(scroll)
+        setContentView(MikoHubNavigation.attach(this, scroll, "tools"))
         CompanionUi.animateEntrance(root)
     }
 
