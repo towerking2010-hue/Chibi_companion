@@ -11,9 +11,24 @@ android {
         applicationId = "com.chibicompanion"
         minSdk = 26
         targetSdk = 35
-        ndk { abiFilters += listOf("arm64-v8a") }
-        versionCode = 28
-        versionName = "2.0.0-alpha01"
+        versionCode = 29
+        versionName = "2.1.0-compat"
+    }
+
+    // Separate APKs avoid shipping 64-bit-only native libraries to 32-bit devices.
+    // sherpa-onnx currently contributes arm64-v8a native binaries only.
+    flavorDimensions += "deviceAbi"
+    productFlavors {
+        create("arm64") {
+            dimension = "deviceAbi"
+            ndk { abiFilters += listOf("arm64-v8a") }
+            versionNameSuffix = "-arm64"
+        }
+        create("legacy32") {
+            dimension = "deviceAbi"
+            ndk { abiFilters += listOf("armeabi-v7a") }
+            versionNameSuffix = "-armv7"
+        }
     }
 
     signingConfigs {
@@ -46,6 +61,7 @@ android {
 }
 
 dependencies {
-    // Offline, on-device keyword spotting for the optional Hey Miko wake word.
+    // Offline wake-word native binaries are currently arm64-only.
+    // The legacy32 flavor excludes those binaries via its ABI filter and disables wake-word UI.
     implementation(files("libs/sherpa-onnx.aar"))
 }

@@ -32,6 +32,7 @@ object MikoWakeWordPreferences {
     fun setLastError(context: android.content.Context, value: String) { context.getSharedPreferences(FILE, 0).edit().putString(LAST_ERROR, value).apply() }
     fun isEnabled(context: android.content.Context) =
         context.getSharedPreferences(FILE, 0).getBoolean(ENABLED, false)
+    fun isNativeWakeWordSupported() = android.os.Process.is64Bit()
     fun setEnabled(context: android.content.Context, enabled: Boolean) {
         context.getSharedPreferences(FILE, 0).edit().putBoolean(ENABLED, enabled).apply()
     }
@@ -61,6 +62,12 @@ class MikoWakeWordService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (!MikoWakeWordPreferences.isNativeWakeWordSupported()) {
+            MikoWakeWordPreferences.setEnabled(this, false)
+            MikoWakeWordPreferences.setLastError(this, "Offline wake word requires a 64-bit build. Voice chat remains available.")
+            stopSelf()
+            return START_NOT_STICKY
+        }
         when (intent?.action) {
             ACTION_STOP -> {
                 MikoWakeWordPreferences.setEnabled(this, false)
