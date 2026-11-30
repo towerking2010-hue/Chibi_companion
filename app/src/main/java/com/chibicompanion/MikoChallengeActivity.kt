@@ -50,6 +50,7 @@ class MikoChallengeActivity:Activity() {
     val best=getSharedPreferences("miko_arcade_extras",0).getInt("best_reaction",0)
     if(best==0||ms<best) getSharedPreferences("miko_arcade_extras",0).edit().putInt("best_reaction",ms.toInt()).apply()
     status.text="Your time: $ms ms · Best: ${if(best==0||ms<best) ms else best} ms"
+    rewardDailyChallenge()
     action.text="Try again"; action.setOnClickListener { startReaction() }
     MikoGameAudio.effect("win")
    }
@@ -90,8 +91,12 @@ class MikoChallengeActivity:Activity() {
   val best=prefs.getInt("rhythm_best",0)
   if(rhythmHits>best) prefs.edit().putInt("rhythm_best",rhythmHits).apply()
   status.text="Rhythm score: $rhythmHits/8 · Best: ${maxOf(best,rhythmHits)}/8"
+  rewardDailyChallenge()
   action.text="Play again"; action.setOnClickListener { startRhythm() }
   MikoGameAudio.effect(if(rhythmHits>=6) "win" else "match")
+ }
+ private fun rewardDailyChallenge() {
+  if(intent.getBooleanExtra("daily_challenge",false) && MikoBondStore.recordArcadeReward(this)) status.append(" · +10 bond XP ♡")
  }
  private fun buildPuzzleButtons() {
   val grid=android.widget.GridLayout(this).apply { columnCount=2 }
@@ -122,6 +127,7 @@ class MikoChallengeActivity:Activity() {
    val wins=prefs.getInt("puzzle_wins",0)+1
    prefs.edit().putInt("puzzle_wins",wins).apply()
    status.text="Perfect pattern! Puzzle wins: $wins ♡"
+   rewardDailyChallenge()
    action.text="Play again"; action.setOnClickListener { startPuzzle() }; MikoGameAudio.effect("win")
   } else status.text="Correct! ${entered} of 4"
  }
