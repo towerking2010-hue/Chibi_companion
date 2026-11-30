@@ -29,10 +29,7 @@ class MikoToolsActivity: Activity() {
   action(content,"☑  Tasks & reminders","Manage tasks and scheduled reminders") { startActivity(Intent(this,TasksActivity::class.java)) }
   action(content,"▣  Files","Browse a folder you explicitly choose") { startActivity(Intent(this,MikoFilesActivity::class.java)) }
   action(content,"↓  Downloads","Open and manage browser downloads") { startActivity(Intent(this,MikoDownloadsActivity::class.java)) }
-  action(content,"▧  Gallery picker","Choose pictures through Android's secure picker") {
-   val pick=Intent(Intent.ACTION_GET_CONTENT).apply { type="image/*"; addCategory(Intent.CATEGORY_OPENABLE) }
-   runCatching { startActivity(Intent.createChooser(pick,"Choose a picture")) }.onFailure { Toast.makeText(this,"No image picker is available.",Toast.LENGTH_SHORT).show() }
-  }
+  action(content,"▧  Gallery","View pictures you choose inside Miko") { startActivity(Intent(this,MikoGalleryActivity::class.java)) }
   action(content,"⌕  Browser","Search and read websites inside Miko") { startActivity(Intent(this,ExploreActivity::class.java)) }
   action(content,"▧  PDF reader","Read a selected PDF inside Miko") { startActivity(Intent(this,MikoReaderActivity::class.java)) }
   action(content,"♫  Local media player","Play an audio file selected from your device") { startActivity(Intent(this,MikoMediaActivity::class.java)) }
