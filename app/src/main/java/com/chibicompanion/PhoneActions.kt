@@ -197,9 +197,8 @@ object PhoneActions {
             return "I opened your contacts. Search for the person there, then tap their number to call. ♡"
         }
         if (lower in setOf("find files", "search files", "open files", "browse files", "my files") || lower.startsWith("find file ") || lower.startsWith("search files for ") || lower.startsWith("open file ")) {
-            val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply { addCategory(Intent.CATEGORY_OPENABLE); type = "*/*"; addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-            ctx.startActivity(picker)
-            return "Your Android file picker is open. Browse and choose a file; Android controls which files Miko can access."
+            ctx.startActivity(Intent(ctx, MikoFilesActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return "Miko’s private file shelf is open. Choose a folder once, then search and browse its contents on this phone."
         }
         val audio = ctx.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
         when (lower) {
