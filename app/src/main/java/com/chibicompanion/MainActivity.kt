@@ -35,6 +35,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        MikoAssetInstaller.install(this)
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 903)
@@ -85,13 +86,52 @@ class MainActivity : Activity() {
         hero.addView(heroTop)
         val heroAvatar = MikoSpriteView(this)
         hero.addView(heroAvatar, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 350)))
-        hero.addView(CompanionUi.heading(this, "Hmph… I was waiting for you!", 18f).apply {
+        var lastMikoTap = 0L
+        heroAvatar.setOnTouchListener { view, event ->
+            if (event.action == android.view.MotionEvent.ACTION_UP) {
+                val now = System.currentTimeMillis()
+                if (now - lastMikoTap < 380L) {
+                    heroAvatar.setMood("laughing")
+                    view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                    view.postDelayed({ if (!isFinishing) heroAvatar.setMood("idle") }, 2200L)
+                    lastMikoTap = 0L
+                } else {
+                    val mood = when {
+                        event.x < view.width * .32f -> "blush"
+                        event.x > view.width * .68f -> "wave"
+                        event.y < view.height * .42f -> "surprised"
+                        else -> "happy"
+                    }
+                    heroAvatar.setMood(mood)
+                    lastMikoTap = now
+                    view.postDelayed({ if (!isFinishing && lastMikoTap == now) heroAvatar.setMood("idle") }, 2600L)
+                }
+            }
+            true
+        }
+        hero.addView(CompanionUi.heading(this, MikoRoomStore.greeting(), 18f).apply {
             gravity = Gravity.CENTER
         })
         hero.addView(CompanionUi.text(this, "Come on, tell me what's happening.", 13f, CompanionUi.muted).apply {
             gravity = Gravity.CENTER
         })
         root.addView(hero)
+
+        val bond = MikoBondStore.snapshot(this)
+        val bondCard = CompanionUi.card(this, 16, CompanionUi.surfaceRaised)
+        bondCard.addView(CompanionUi.eyebrow(this, "YOUR BOND WITH MIKO"))
+        bondCard.addView(CompanionUi.heading(this, "Level ${bond.level} · ${bond.xp} friendship XP", 17f))
+        val bondProgress = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            progress = MikoBondStore.progressToNextLevel(this@MainActivity)
+        }
+        bondCard.addView(bondProgress, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 8)))
+        bondCard.addView(CompanionUi.text(this,
+            if (bond.todayXp >= 25) "You two have had plenty of moments together today ♡"
+            else "Every conversation helps your bond grow. Daily cap keeps it meaningful.",
+            11f, CompanionUi.muted))
+        root.addView(bondCard)
+        root.addView(CompanionUi.button(this, "✦  Enter Miko's room", true) { startActivity(Intent(this, MikoRoomActivity::class.java)) })
 
         floatingToggleButton = CompanionUi.button(this, "♡  Summon Miko", true) { toggleFloatingCompanion() }
         root.addView(floatingToggleButton)
@@ -135,6 +175,55 @@ class MainActivity : Activity() {
         secondActions.addView(controlsTile, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = CompanionUi.dp(this@MainActivity, 6) })
         root.addView(secondActions)
 
+        val exploreRow = CompanionUi.row(this)
+        val exploreTile = CompanionUi.card(this, 15, CompanionUi.surfaceRaised).apply {
+            isClickable = true; isFocusable = true
+            setOnClickListener { startActivity(Intent(this@MainActivity, ExploreActivity::class.java)) }
+            addView(CompanionUi.heading(this@MainActivity, "⌕", 23f))
+            addView(CompanionUi.text(this@MainActivity, "Explore the web", 14f, CompanionUi.ink, true))
+            addView(CompanionUi.text(this@MainActivity, "Search, read and download inside Miko", 11f, CompanionUi.muted))
+        }
+        val filesTile = CompanionUi.card(this, 15, CompanionUi.surface).apply {
+            isClickable = true; isFocusable = true
+            setOnClickListener { startActivity(Intent(this@MainActivity, MikoFilesActivity::class.java)) }
+            addView(CompanionUi.heading(this@MainActivity, "▣", 23f))
+            addView(CompanionUi.text(this@MainActivity, "Your files", 14f, CompanionUi.ink, true))
+            addView(CompanionUi.text(this@MainActivity, "Browse your chosen folders", 11f, CompanionUi.muted))
+        }
+        exploreRow.addView(exploreTile, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = CompanionUi.dp(this@MainActivity, 6) })
+        exploreRow.addView(filesTile, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = CompanionUi.dp(this@MainActivity, 6) })
+        root.addView(exploreRow)
+
+        val downloadsRow = CompanionUi.row(this)
+        val downloadsTile = CompanionUi.card(this, 15, CompanionUi.surfaceRaised).apply {
+            isClickable = true; isFocusable = true
+            setOnClickListener { startActivity(Intent(this@MainActivity, MikoDownloadsActivity::class.java)) }
+            addView(CompanionUi.heading(this@MainActivity, "↓", 23f))
+            addView(CompanionUi.text(this@MainActivity, "Downloads", 14f, CompanionUi.ink, true))
+            addView(CompanionUi.text(this@MainActivity, "Open and manage browser downloads", 11f, CompanionUi.muted))
+        }
+        val galleryTile = CompanionUi.card(this, 15, CompanionUi.surface).apply {
+            isClickable = true; isFocusable = true
+            setOnClickListener { startActivity(Intent(this@MainActivity, MikoGalleryActivity::class.java)) }
+            addView(CompanionUi.heading(this@MainActivity, "▧", 23f))
+            addView(CompanionUi.text(this@MainActivity, "Gallery", 14f, CompanionUi.ink, true))
+            addView(CompanionUi.text(this@MainActivity, "View pictures you select inside Miko", 11f, CompanionUi.muted))
+        }
+        downloadsRow.addView(downloadsTile, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = CompanionUi.dp(this@MainActivity, 6) })
+        downloadsRow.addView(galleryTile, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = CompanionUi.dp(this@MainActivity, 6) })
+        root.addView(downloadsRow)
+
+
+        val gamesTile = CompanionUi.card(this, 18, CompanionUi.surfaceRaised).apply {
+            background = CompanionUi.gradient(this@MainActivity, Color.rgb(24, 57, 119), Color.rgb(91, 43, 143), 22)
+            isClickable = true; isFocusable = true
+            setOnClickListener { startActivity(Intent(this@MainActivity, MikoGamesActivity::class.java)) }
+            addView(CompanionUi.eyebrow(this@MainActivity, "TAKE A LITTLE BREAK"))
+            addView(CompanionUi.heading(this@MainActivity, "Play with Miko ♡", 19f))
+            addView(CompanionUi.text(this@MainActivity, "Tic-Tac-Toe, Memory Match, Rock-Paper-Scissors and Number Guess. All offline!", 12f, CompanionUi.ink))
+        }
+        root.addView(gamesTile)
+
         val presenceCard = CompanionUi.card(this, 18, CompanionUi.surface)
         presenceCard.addView(CompanionUi.eyebrow(this, "ALWAYS WITHIN REACH"))
         presenceCard.addView(CompanionUi.heading(this, "Miko can stay above your apps", 17f))
@@ -157,7 +246,7 @@ class MainActivity : Activity() {
 
         root.addView(CompanionUi.text(this, "Private by default  ·  No paid AI calls unless you configure a provider",
             10f, CompanionUi.muted).apply { gravity = Gravity.CENTER; setPadding(0, CompanionUi.dp(this@MainActivity, 8), 0, 0) })
-        setContentView(scroll)
+        setContentView(MikoHubNavigation.attach(this, scroll, "home"))
         CompanionUi.animateEntrance(root)
         // Light staggered entrance: native ViewPropertyAnimator, no animation framework dependency.
         for (index in 0 until root.childCount) {

@@ -90,7 +90,7 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
         root.addView(CompanionUi.text(this,"Voice uses your phone's speech services. Cloud AI is optional; offline replies are basic.",10f,CompanionUi.muted).apply {
             gravity=Gravity.CENTER; setPadding(0,CompanionUi.dp(this@ChatActivity,8),0,0)
         })
-        setContentView(root)
+        setContentView(MikoHubNavigation.attach(this, root, "chat"))
         for (index in 0 until root.childCount) {
             val child = root.getChildAt(index)
             child.alpha = 0f
@@ -200,6 +200,7 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
                     OfflineCompanion.reply(message)
                 }
             ChatHistory.add(this,"Miko",answer)
+            MikoBondStore.recordConversation(this)
             runOnUiThread {
                 if(isFinishing || isDestroyed) return@runOnUiThread
                 avatar.setMood(moodForText(message, answer))
