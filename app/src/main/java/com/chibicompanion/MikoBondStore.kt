@@ -31,6 +31,17 @@ object MikoBondStore {
         return snapshot(context)
     }
 
+
+    /** One local daily arcade completion reward; no cloud account or purchase is involved. */
+    @Synchronized fun recordArcadeReward(context: Context): Boolean {
+        val p = prefs(context)
+        val today = LocalDate.now(ZoneId.systemDefault()).toString()
+        if (p.getString("arcade_bonus_day", "") == today) return false
+        p.edit().putString("arcade_bonus_day", today)
+            .putInt("xp", (p.getInt("xp", 0) + 10).coerceAtMost(100000)).apply()
+        return true
+    }
+
     fun progressToNextLevel(context: Context): Int {
         val xp = snapshot(context).xp
         return xp % 100
