@@ -12,11 +12,12 @@ object CompanionVoice {
 
     fun options(tts: TextToSpeech): List<Voice> =
         tts.voices.orEmpty()
-            .filter { it.locale.language == "en" }
+            .filter { it.locale.language in setOf("en", "ja", "si") }
             .sortedWith(
                 compareByDescending<Voice> { soundsFeminine(it) }
                     .thenByDescending { it.quality }
                     .thenBy { it.isNetworkConnectionRequired }
+                    .thenBy { it.locale.language }
                     .thenBy { it.name }
             )
 
@@ -47,13 +48,42 @@ object CompanionVoice {
         tune(tts)
     }
 
-    fun configure(context: Context, tts: TextToSpeech) {
+    fun configure(context: Context, tts: TextToSpeech, text: String? = null) {
         val voices = options(tts)
+        val requestedLanguage = languageFromText(text.orEmpty())
+        val requested = requestedLanguage?.let { language ->
+            voices.filter { it.locale.language == language }
+                .sortedWith(compareBy<Voice> { it.isNetworkConnectionRequired }.thenByDescending { it.quality })
+                .firstOrNull()
+        }
         val saved = selectedName(context)
-        val selected = voices.firstOrNull { it.name == saved } ?: voices.firstOrNull()
+        val selected = requested
+            ?: voices.firstOrNull { it.name == saved }
+            ?: voices.firstOrNull { it.locale.language == "en" }
+            ?: voices.firstOrNull()
         if (selected != null) runCatching { tts.voice = selected }
-        else runCatching { tts.language = Locale.US }
+        else runCatching { tts.language = Locale.getDefault() }
         tune(tts)
+    }
+
+    private fun languageFromText(text: String): String? {
+        if (text.isBlank()) return null
+        var hasJapanese = false
+        var hasSinhala = false
+        text.forEach { character ->
+            when (Character.UnicodeScript.of(character.code)) {
+                Character.UnicodeScript.HIRAGANA,
+                Character.UnicodeScript.KATAKANA,
+                Character.UnicodeScript.HAN -> hasJapanese = true
+                Character.UnicodeScript.SINHALA -> hasSinhala = true
+                else -> Unit
+            }
+        }
+        return when {
+            hasSinhala -> "si"
+            hasJapanese -> "ja"
+            else -> null
+        }
     }
 
     private fun tune(tts: TextToSpeech) {
