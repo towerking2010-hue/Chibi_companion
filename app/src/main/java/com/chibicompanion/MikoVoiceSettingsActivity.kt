@@ -46,8 +46,8 @@ class MikoVoiceSettingsActivity : Activity() {
                 runOnUiThread {
                     status.text = if (ok) "Voice model installed" else "Voice installation failed"
                     detail.text = message
+                    download.text = if (ok) "Voice model installed ✓" else "Try download again"
                     download.isEnabled = true
-                    refreshStatus()
                 }
             }
         }
