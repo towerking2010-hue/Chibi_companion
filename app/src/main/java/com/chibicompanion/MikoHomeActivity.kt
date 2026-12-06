@@ -48,10 +48,6 @@ class MikoHomeActivity : Activity() {
         brand.addView(CompanionUi.eyebrow(this, "YOUR COMPANION"))
         brand.addView(CompanionUi.heading(this, "Miko", 27f))
         top.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
-        val settings = iconAction("⚙", "Settings") {
-            startActivity(Intent(this, MikoSettingsHubActivity::class.java))
-        }
-        top.addView(settings, LinearLayout.LayoutParams(CompanionUi.dp(this, 48), CompanionUi.dp(this, 48)))
         page.addView(top)
 
         val date = SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date())
@@ -95,13 +91,6 @@ class MikoHomeActivity : Activity() {
             LinearLayout.LayoutParams(0, CompanionUi.dp(this, 92), 1f).apply { marginStart = CompanionUi.dp(this@MikoHomeActivity, 6) })
         page.addView(quick)
 
-        val library = CompanionUi.button(this, "More features") {
-            startActivity(Intent(this, MikoToolsActivity::class.java))
-        }
-        page.addView(library, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 48)).apply {
-            topMargin = CompanionUi.dp(this@MikoHomeActivity, 12)
-        })
-
         page.addView(CompanionUi.text(this, "Your conversations and personal data stay on this device unless you choose a cloud provider.",
             11f, CompanionUi.muted).apply {
             gravity = Gravity.CENTER
@@ -120,19 +109,6 @@ class MikoHomeActivity : Activity() {
             window.decorView.post { if (!MikoPresenceStore.isVisible(this)) toggleFloating() }
         }
     }
-
-    private fun iconAction(glyph: String, description: String, action: () -> Unit) =
-        TextView(this).apply {
-            text = glyph
-            contentDescription = description
-            gravity = Gravity.CENTER
-            textSize = 21f
-            setTextColor(CompanionUi.ink)
-            background = CompanionUi.panel(this@MikoHomeActivity, CompanionUi.surfaceRaised, 16)
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { action() }
-        }
 
     private fun actionTile(title: String, subtitle: String, action: () -> Unit) =
         CompanionUi.column(this, 13).apply {
