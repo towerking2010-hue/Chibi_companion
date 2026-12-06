@@ -24,10 +24,10 @@ object MikoHubNavigation {
                 CompanionUi.dp(activity, 8), CompanionUi.dp(activity, 5))
         }
         listOf(
-            Triple("home", "Home"),
-            Triple("chat", "Chat"),
-            Triple("library", "Library"),
-            Triple("settings", "Settings")
+            Pair("home", "Home"),
+            Pair("chat", "Chat"),
+            Pair("library", "Library"),
+            Pair("settings", "Settings")
         ).forEach { (key, label) ->
             val active = key == selected || (key == "library" && selected in setOf("tools", "arcade", "explore"))
             val item = TextView(activity).apply {
