@@ -49,7 +49,7 @@ class MikoHomeActivity : Activity() {
         brand.addView(CompanionUi.heading(this, "Miko", 27f))
         top.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
         val settings = iconAction("⚙", "Settings") {
-            startActivity(Intent(this, SettingsActivity::class.java))
+            startActivity(Intent(this, MikoSettingsHubActivity::class.java))
         }
         top.addView(settings, LinearLayout.LayoutParams(CompanionUi.dp(this, 48), CompanionUi.dp(this, 48)))
         page.addView(top)
@@ -155,7 +155,7 @@ class MikoHomeActivity : Activity() {
             Triple("⌂", "Home", null),
             Triple("♡", "Chat", ChatActivity::class.java),
             Triple("▦", "Library", MikoToolsActivity::class.java),
-            Triple("⚙", "Settings", SettingsActivity::class.java)
+            Triple("⚙", "Settings", MikoSettingsHubActivity::class.java)
         ).forEachIndexed { index, item ->
             val tile = TextView(this@MikoHomeActivity).apply {
                 text = item.first + "\n" + item.second
