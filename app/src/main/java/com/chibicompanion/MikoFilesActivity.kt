@@ -44,7 +44,6 @@ class MikoFilesActivity : Activity() {
         }
         val scroll = ScrollView(this).apply { isFillViewport = true; addView(root) }
         setContentView(MikoHubNavigation.attach(this, scroll, "tools"))
-        root.addView(CompanionUi.button(this, "←  Back to Miko") { finish() })
         root.addView(CompanionUi.heading(this, "Miko's file shelf", 25f))
         root.addView(CompanionUi.text(this,
             "Search and browse the folder you choose. Files stay on your device; Android grants access only to that folder.",

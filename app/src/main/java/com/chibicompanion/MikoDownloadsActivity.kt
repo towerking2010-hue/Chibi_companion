@@ -28,7 +28,6 @@ class MikoDownloadsActivity : Activity() {
                 CompanionUi.dp(this@MikoDownloadsActivity, 18), CompanionUi.dp(this@MikoDownloadsActivity, 28))
             setBackgroundColor(CompanionUi.bg)
         }
-        root.addView(CompanionUi.button(this, "←  Back to Miko") { finish() })
         root.addView(CompanionUi.heading(this, "Miko's downloads", 25f))
         root.addView(CompanionUi.text(this, "Files downloaded by Miko's in-app browser appear here. Android manages the actual download storage.", 12f, CompanionUi.muted))
         status = CompanionUi.text(this, "Loading downloads…", 12f, CompanionUi.muted)
