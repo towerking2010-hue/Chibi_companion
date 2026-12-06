@@ -20,7 +20,7 @@ class MikoVoiceSettingsActivity : Activity() {
         root.addView(CompanionUi.text(this,"A natural multilingual voice that runs on your phone. Download once; speech works offline afterwards.",14f,CompanionUi.muted))
         val status=CompanionUi.text(this,if(MikoSupertonicVoice.isDownloaded(this)) "Offline voice installed ♡" else "Offline voice not downloaded yet",13f,CompanionUi.ink,true)
         root.addView(status)
-        val download=CompanionUi.button(this,if(MikoSupertonicVoice.isDownloaded(this)) "Check voice model" else "Download free voice model",true)
+        val download=CompanionUi.button(this,if(MikoSupertonicVoice.isDownloaded(this)) "Check voice model" else "Download free voice model",true) {}
         root.addView(download)
         download.setOnClickListener {
             download.isEnabled=false
@@ -30,7 +30,7 @@ class MikoVoiceSettingsActivity : Activity() {
         }
         root.addView(CompanionUi.eyebrow(this,"FEMALE VOICE"))
         val speaker=Spinner(this)
-        speaker.adapter=ArrayAdapter(this,android.R.layout.simple_spinner_dropdown_item,(5..9).map { "Miko voice ${it-4}" })
+        speaker.adapter=ArrayAdapter(this,android.R.layout.simple_spinner_dropdown_item,(0..4).map { "Female voice F${it+1}" })
         speaker.setSelection(MikoSupertonicVoice.selectedSpeaker(this))
         speaker.onItemSelectedListener=object: android.widget.AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(parent:android.widget.AdapterView<*>?) {}
