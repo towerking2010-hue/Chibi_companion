@@ -254,16 +254,11 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
         ScreenCaptureStore.latestJpeg = null
         if (screenVisionInProgress) return
         screenVisionInProgress = true
-        ChatHistory.add(this, "You", "[Shared a screen capture]")
+        conversation.addUserMessage("[Shared a screen capture]")
         renderTranscript(showThinking = true)
         worker.execute {
-            val answer = runCatching {
-                AiClient.replyWithImage(this, "Describe what is visible on my phone screen and help me understand it. Do not claim to tap or control anything.", screenshot)
-            }.getOrElse {
-                "I captured the screen, but I couldn't analyse it. Connect a vision-capable provider such as Gemini and try again."
-            }
+            val answer = conversation.analyzeScreenCapture(this, screenshot)
             screenshot.fill(0)
-            ChatHistory.add(this, "Miko", answer)
             runOnUiThread {
                 screenVisionInProgress = false
                 if (!isFinishing && !isDestroyed) {

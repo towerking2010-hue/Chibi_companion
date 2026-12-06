@@ -21,4 +21,19 @@ class MikoConversationRepository(context: Context) {
         MikoBondStore.recordConversation(appContext)
         return reply
     }
+
+    fun analyzeScreenCapture(actionContext: Context, jpeg: ByteArray): String {
+        val answer = runCatching {
+            AiClient.replyWithImage(
+                actionContext,
+                "Describe what is visible on my phone screen and help me understand it. Do not claim to tap or control anything.",
+                jpeg
+            )
+        }.getOrElse {
+            "I captured the screen, but I couldn't analyse it. Connect a vision-capable provider such as Gemini and try again."
+        }
+        ChatHistory.add(appContext, "assistant", answer)
+        MikoBondStore.recordConversation(appContext)
+        return answer
+    }
 }
