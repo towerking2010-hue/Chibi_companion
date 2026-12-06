@@ -29,7 +29,7 @@ object MikoHubNavigation {
             Triple("library", "▦", "Library"),
             Triple("settings", "⚙", "Settings")
         ).forEach { (key, glyph, label) ->
-            val active = key == selected
+            val active = key == selected || (key == "library" && selected in setOf("tools", "arcade", "explore"))
             val item = TextView(activity).apply {
                 text = "$glyph\n$label"
                 gravity = Gravity.CENTER
