@@ -9,15 +9,16 @@ Miko 3.0 replaces the current multi-card, neon-heavy interface with a calm, comp
 - **Home:** Miko, one primary action to chat, one floating-companion toggle, and two everyday shortcuts. Less-used features live in Library.
 - **Chat:** persistent conversation, compact header, one composer, attachments grouped behind one attachment action, voice input as an optional action, and clear speech-engine status.
 - **Library:** tasks, notes, games, files, gallery, downloads, reader, media, room and web exploration. The home screen must not expose every feature as a separate button.
-- **Settings:** a short settings hub for voice, appearance, companion behaviour, AI connections, privacy and permissions. Advanced configuration stays out of the everyday flow.
+- **Settings:** a short settings hub for voice, companion visibility and advanced configuration. Advanced controls are grouped into expandable sections and stay out of the everyday flow.
+- **Navigation:** four text-only destinations (Home, Chat, Library, Settings). Feature screens share the same navigation; duplicate back-to-home buttons are removed.
 
 ## Architecture target
 
 Keep Android overlay, notification, wake-word, assistant-role and Quick Settings integrations as platform adapters. Do not let UI Activities own business rules or directly construct network/voice engines.
 
-1. **Presentation:** Activities and reusable view components render state and forward user intent. No provider routing or file parsing in UI.
+1. **Presentation:** Activities and reusable view components render state and forward user intent. Chat text replies and screen analysis are delegated through the local-first conversation repository. Android permissions and platform lifecycle remain in the Activity/service adapters.
 2. **Domain:** MikoOrchestrator and focused use cases own reply routing, action policy, voice selection, and companion lifecycle decisions.
-3. **Data:** repositories wrap chat history, preferences, encrypted provider credentials, memories, tasks, notes, and imported assets. Keep the existing on-device-first data behaviour.
+3. **Data:** `MikoConversationRepository` owns chat history writes, text reply orchestration and screen-analysis persistence. Existing focused stores own encrypted provider credentials, memories, tasks, notes, preferences and imported assets. Keep the existing on-device-first data behaviour.
 4. **Platform:** adapters isolate Android TextToSpeech, sherpa-onnx/Supertonic, AudioTrack, WindowManager overlays, speech recognition, screen capture and notifications.
 5. **Background work:** model downloads and AI requests run off the main thread, expose progress/errors, support cancellation where possible, and never silently swallow failures.
 
@@ -36,7 +37,7 @@ Preserve working overlay drag/position, double-tap quick chat, Quick Settings ti
 
 ## Acceptance gates
 
-- Clean build for both ABIs.
+- Clean debug and signed release builds for both ABIs (ARM64 and ARMv7).
 - No regression in existing features; validate each destination and permission flow.
 - Natural voice download, engine initialization, playback, fallback and Japanese/English tests are distinguishable.
 - Galaxy A31 Android 12 installation and overlay/chat/voice smoke test.
