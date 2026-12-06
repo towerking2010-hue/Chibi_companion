@@ -61,7 +61,16 @@ object MikoSupertonicVoice {
                                 require(target.path.startsWith(dir.canonicalPath+File.separator) || target==dir) { "Invalid model archive path" }
                                 if(entry.isDirectory) target.mkdirs() else {
                                     target.parentFile?.mkdirs()
-                                    target.outputStream().use { out -> tar.copyTo(out) }
+                                    target.outputStream().use { out ->
+                                        val buffer=ByteArray(64*1024)
+                                        var remaining=entry.size
+                                        while(remaining>0) {
+                                            val n=tar.read(buffer,0,minOf(buffer.size.toLong(),remaining).toInt())
+                                            if(n<0) throw IllegalStateException("Incomplete model archive entry: ${entry.name}")
+                                            out.write(buffer,0,n)
+                                            remaining-=n
+                                        }
+                                    }
                                 }
                             }
                         }
