@@ -74,19 +74,13 @@ class SettingsActivity : Activity(), android.speech.tts.TextToSpeech.OnInitListe
 
 
         val voice = card("VOICE")
-        voice.addView(CompanionUi.text(this, "Choose how Miko sounds", 16f, CompanionUi.ink, true))
-        voice.addView(CompanionUi.text(this, "When matching voices are installed, Miko can switch between English, Japanese and Sinhala based on the language of her reply.", 12f, CompanionUi.muted))
-        addSpaced(voice, CompanionUi.button(this, "Choose Miko's voice ♡") { showVoicePicker() }, 12)
-        addSpaced(voice, CompanionUi.button(this, "Test Miko's voice") {
-            if (::tts.isInitialized) {
-                CompanionVoice.configure(this, tts)
-                tts.speak("H-hello! It's me, Miko. How do I sound?", android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "miko-voice-test")
-            }
-        }, 10)
-        addSpaced(voice, CompanionUi.button(this, "Install more voice options") {
-            runCatching { startActivity(android.content.Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) }
-                .onFailure { toast("Open your phone's Text-to-speech settings to install voices") }
-        }, 10)
+        voice.addView(CompanionUi.text(this, "Miko's natural voice", 16f, CompanionUi.ink, true))
+        voice.addView(CompanionUi.text(this,
+            "Supertonic is Miko's preferred offline voice. Android Text-to-Speech is only used when the natural voice has not been installed or cannot play.",
+            12f, CompanionUi.muted))
+        addSpaced(voice, CompanionUi.button(this, "Open natural voice settings") {
+            startActivity(Intent(this, MikoVoiceSettingsActivity::class.java))
+        }, 12)
         addSection(root, voice)
 
         val animations = card("MIKO'S EXPRESSIONS")
