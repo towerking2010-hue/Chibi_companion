@@ -30,10 +30,6 @@ class MikoHomeActivity : Activity() {
         MikoAssetInstaller.install(this)
         CompanionUi.applySystemBars(this)
 
-        val shell = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(CompanionUi.bg)
-        }
         val scroll = ScrollView(this).apply {
             isFillViewport = true
             clipToPadding = false
@@ -99,9 +95,7 @@ class MikoHomeActivity : Activity() {
         })
 
         scroll.addView(page)
-        shell.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        shell.addView(bottomNavigation(), LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 62)))
-        setContentView(shell)
+        setContentView(MikoHubNavigation.attach(this, scroll, "home"))
 
         CompanionUi.animateEntrance(page)
         refreshPresence()
@@ -120,36 +114,6 @@ class MikoHomeActivity : Activity() {
             addView(CompanionUi.text(this@MikoHomeActivity, title, 15f, CompanionUi.ink, true))
             addView(CompanionUi.text(this@MikoHomeActivity, subtitle, 11f, CompanionUi.muted))
         }
-
-    private fun bottomNavigation(): View = LinearLayout(this).apply {
-        gravity = Gravity.CENTER
-        orientation = LinearLayout.HORIZONTAL
-        setPadding(CompanionUi.dp(this@MikoHomeActivity, 10), CompanionUi.dp(this@MikoHomeActivity, 5),
-            CompanionUi.dp(this@MikoHomeActivity, 10), CompanionUi.dp(this@MikoHomeActivity, 5))
-        setBackgroundColor(CompanionUi.surface)
-        listOf(
-            Triple("⌂", "Home", null),
-            Triple("♡", "Chat", ChatActivity::class.java),
-            Triple("▦", "Library", MikoToolsActivity::class.java),
-            Triple("⚙", "Settings", MikoSettingsHubActivity::class.java)
-        ).forEachIndexed { index, item ->
-            val tile = TextView(this@MikoHomeActivity).apply {
-                text = item.first + "\n" + item.second
-                gravity = Gravity.CENTER
-                textSize = 10f
-                setTextColor(if (index == 0) CompanionUi.accent else CompanionUi.muted)
-                isClickable = true
-                isFocusable = true
-                setOnClickListener {
-                    item.third?.let { target ->
-                        startActivity(Intent(this@MikoHomeActivity, target))
-                        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
-                    }
-                }
-            }
-            addView(tile, LinearLayout.LayoutParams(0, -1, 1f))
-        }
-    }
 
     private fun toggleFloating() {
         if (MikoPresenceStore.isVisible(this)) {

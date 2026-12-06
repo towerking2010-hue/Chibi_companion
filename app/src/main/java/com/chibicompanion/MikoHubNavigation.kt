@@ -24,18 +24,21 @@ object MikoHubNavigation {
                 CompanionUi.dp(activity, 8), CompanionUi.dp(activity, 5))
         }
         listOf(
-            Triple("home", "⌂", "Home"),
-            Triple("chat", "♡", "Chat"),
-            Triple("library", "▦", "Library"),
-            Triple("settings", "⚙", "Settings")
-        ).forEach { (key, glyph, label) ->
+            Triple("home", "Home"),
+            Triple("chat", "Chat"),
+            Triple("library", "Library"),
+            Triple("settings", "Settings")
+        ).forEach { (key, label) ->
             val active = key == selected || (key == "library" && selected in setOf("tools", "arcade", "explore"))
             val item = TextView(activity).apply {
-                text = "$glyph\n$label"
+                text = label
                 gravity = Gravity.CENTER
-                textSize = 10f
+                textSize = 11f
+                setTypeface(android.graphics.Typeface.DEFAULT, if (active) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
                 setTextColor(if (active) CompanionUi.accent else CompanionUi.muted)
-                minHeight = CompanionUi.dp(activity, 50)
+                minHeight = CompanionUi.dp(activity, 48)
+                setPadding(CompanionUi.dp(activity, 6), CompanionUi.dp(activity, 8), CompanionUi.dp(activity, 6), CompanionUi.dp(activity, 8))
+                background = if (active) CompanionUi.panel(activity, CompanionUi.surfaceRaised, 14) else null
                 isClickable = true
                 isFocusable = true
                 contentDescription = label

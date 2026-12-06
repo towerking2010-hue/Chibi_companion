@@ -17,7 +17,7 @@ class MikoVoiceSettingsActivity : Activity() {
             setBackgroundColor(CompanionUi.bg)
         }
         root.addView(CompanionUi.eyebrow(this, "MIKO SETTINGS"))
-        root.addView(CompanionUi.heading(this, "Her voice", 28f))
+        root.addView(CompanionUi.heading(this, "Voice", 28f))
         root.addView(CompanionUi.text(this, "Choose Miko's voice once. After the model is installed, speech is generated on your phone without an internet connection.", 14f, CompanionUi.muted))
         val statusCard = CompanionUi.card(this, 16, CompanionUi.surface)
         val status = CompanionUi.text(this, "", 14f, CompanionUi.ink, true)
@@ -101,6 +101,6 @@ class MikoVoiceSettingsActivity : Activity() {
         root.addView(CompanionUi.text(this, "The model downloads once and then runs locally. Runtime: sherpa-onnx (Apache-2.0). Model: Supertonic (OpenRAIL-M).", 11f, CompanionUi.muted))
         root.addView(CompanionUi.button(this, "Back to settings") { finish() })
         scroll.addView(root)
-        setContentView(scroll)
+        setContentView(MikoHubNavigation.attach(this, scroll, "settings"))
     }
 }

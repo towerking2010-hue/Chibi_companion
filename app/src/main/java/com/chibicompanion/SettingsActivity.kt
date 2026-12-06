@@ -17,6 +17,7 @@ class SettingsActivity : Activity(), android.speech.tts.TextToSpeech.OnInitListe
     private lateinit var tts: android.speech.tts.TextToSpeech
     private lateinit var providerList: TextView
     private val importAnimationsRequest = 811
+    private var advancedSectionCount = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,8 +31,8 @@ class SettingsActivity : Activity(), android.speech.tts.TextToSpeech.OnInitListe
         }
         scroll.addView(root)
         root.addView(CompanionUi.eyebrow(this, "Personalise"))
-        root.addView(CompanionUi.heading(this, "Make her yours ♡", 30f))
-        root.addView(CompanionUi.text(this, "Your choices stay on this phone unless a feature says otherwise.", 14f, CompanionUi.muted))
+        root.addView(CompanionUi.heading(this, "Advanced settings", 28f))
+        root.addView(CompanionUi.text(this, "Less-used controls and integrations. Open only the sections you need.", 13f, CompanionUi.muted))
         root.addView(CompanionUi.spacer(this, 8))
 
         val summon = card("QUICK SUMMON")
@@ -180,14 +181,13 @@ class SettingsActivity : Activity(), android.speech.tts.TextToSpeech.OnInitListe
         }, 12)
         addSection(root, trusted)
 
-        addSpaced(root, CompanionUi.button(this, "←  Back to Miko") { finish() }, 22)
-        setContentView(MikoHubNavigation.attach(this, scroll, "tools"))
+        setContentView(MikoHubNavigation.attach(this, scroll, "settings"))
         CompanionUi.animateEntrance(root)
     }
 
     private fun card(label: String) = CompanionUi.column(this,22).apply {
         background=CompanionUi.panel(this@SettingsActivity,CompanionUi.surface,20)
-        addView(CompanionUi.text(this@SettingsActivity,label,11f,CompanionUi.pink,true))
+        addView(CompanionUi.text(this@SettingsActivity,label,11f,CompanionUi.cyan,true))
         addView(CompanionUi.spacer(this@SettingsActivity,4))
     }
     private fun field(hintText: String) = android.widget.EditText(this).apply {
@@ -199,8 +199,36 @@ class SettingsActivity : Activity(), android.speech.tts.TextToSpeech.OnInitListe
         val lp=android.widget.LinearLayout.LayoutParams(-1,-2); lp.topMargin=CompanionUi.dp(this@SettingsActivity,14); layoutParams=lp
     }
     private fun addSection(root: LinearLayout, section: View) {
-        root.addView(section, LinearLayout.LayoutParams(-1, -2).apply {
-            bottomMargin = CompanionUi.dp(this@SettingsActivity, 24)
+        val card = section as? LinearLayout ?: return
+        val title = (card.getChildAt(0) as? TextView)?.text?.toString()
+            ?.lowercase()?.replaceFirstChar { it.uppercase() } ?: "Settings"
+        val body = CompanionUi.column(this, 0)
+        while (card.childCount > 2) {
+            val child = card.getChildAt(2)
+            card.removeViewAt(2)
+            body.addView(child)
+        }
+        card.removeAllViews()
+        val expanded = advancedSectionCount++ == 0
+        val header = CompanionUi.row(this).apply {
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            isClickable = true
+            isFocusable = true
+        }
+        val heading = CompanionUi.text(this, title, 14f, CompanionUi.ink, true)
+        val toggle = CompanionUi.text(this, if (expanded) "Hide" else "Open", 11f, CompanionUi.cyan, true)
+        header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(toggle)
+        body.visibility = if (expanded) View.VISIBLE else View.GONE
+        header.setOnClickListener {
+            val show = body.visibility != View.VISIBLE
+            body.visibility = if (show) View.VISIBLE else View.GONE
+            toggle.text = if (show) "Hide" else "Open"
+        }
+        card.addView(header)
+        card.addView(body)
+        root.addView(card, LinearLayout.LayoutParams(-1, -2).apply {
+            bottomMargin = CompanionUi.dp(this@SettingsActivity, 12)
         })
     }
 

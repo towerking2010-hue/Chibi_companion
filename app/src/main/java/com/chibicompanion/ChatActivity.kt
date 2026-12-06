@@ -43,19 +43,17 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, CompanionUi.dp(this@ChatActivity, 4), 0, CompanionUi.dp(this@ChatActivity, 4))
         }
-        header.addView(CompanionUi.button(this, "←") { finish() },
-            LinearLayout.LayoutParams(CompanionUi.dp(this, 48), CompanionUi.dp(this, 48)))
+        header.addView(CompanionUi.button(this, "Back") { finish() },
+            LinearLayout.LayoutParams(CompanionUi.dp(this, 58), CompanionUi.dp(this, 46)))
         val title = CompanionUi.column(this, 0)
         title.addView(CompanionUi.heading(this, "Miko", 21f))
         title.addView(CompanionUi.text(this, "Your conversation", 11f, CompanionUi.muted))
         header.addView(title, LinearLayout.LayoutParams(0, -2, 1f).apply {
             leftMargin = CompanionUi.dp(this@ChatActivity, 12)
         })
-        root.addView(header)
         avatar = MikoSpriteView(this)
-        root.addView(avatar, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 104)).apply {
-            topMargin = CompanionUi.dp(this@ChatActivity, 2)
-        })
+        header.addView(avatar, LinearLayout.LayoutParams(CompanionUi.dp(this, 62), CompanionUi.dp(this, 62)))
+        root.addView(header)
         val transcriptCard=CompanionUi.column(this,16).apply {
             background=CompanionUi.panel(this@ChatActivity,CompanionUi.white,24)
             elevation=CompanionUi.dp(this@ChatActivity,2).toFloat()
@@ -78,10 +76,19 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
             minHeight=CompanionUi.dp(this@ChatActivity,50)
             setPadding(CompanionUi.dp(this@ChatActivity,14),CompanionUi.dp(this@ChatActivity,12),CompanionUi.dp(this@ChatActivity,14),CompanionUi.dp(this@ChatActivity,12))
         }
-        composer.addView(input,LinearLayout.LayoutParams(0,-2,1f))
-        composer.addView(CompanionUi.button(this,"Screen") { startScreenCapture() },LinearLayout.LayoutParams(CompanionUi.dp(this,50),CompanionUi.dp(this,52)).apply { leftMargin=CompanionUi.dp(this@ChatActivity,6) })
-        composer.addView(CompanionUi.button(this,"Mic") { startVoiceInput() },LinearLayout.LayoutParams(CompanionUi.dp(this,50),CompanionUi.dp(this,52)).apply { leftMargin=CompanionUi.dp(this@ChatActivity,6) })
-        composer.addView(CompanionUi.button(this,"Send",true) { sendMessage() },LinearLayout.LayoutParams(CompanionUi.dp(this,54),CompanionUi.dp(this,52)).apply { leftMargin=CompanionUi.dp(this@ChatActivity,6) })
+        composer.addView(CompanionUi.button(this, "+") { showAttachmentActions() },
+            LinearLayout.LayoutParams(CompanionUi.dp(this, 46), CompanionUi.dp(this, 50)).apply {
+                marginEnd = CompanionUi.dp(this@ChatActivity, 6)
+            })
+        composer.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
+        composer.addView(CompanionUi.button(this, "Voice") { startVoiceInput() },
+            LinearLayout.LayoutParams(CompanionUi.dp(this, 54), CompanionUi.dp(this, 50)).apply {
+                marginStart = CompanionUi.dp(this@ChatActivity, 6)
+            })
+        composer.addView(CompanionUi.button(this, "Send", true) { sendMessage() },
+            LinearLayout.LayoutParams(CompanionUi.dp(this, 58), CompanionUi.dp(this, 50)).apply {
+                marginStart = CompanionUi.dp(this@ChatActivity, 6)
+            })
         root.addView(composer)
         setContentView(MikoHubNavigation.attach(this, root, "chat"))
         for (index in 0 until root.childCount) {
@@ -221,6 +228,18 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
                 runOnUiThread { if (!isFinishing && !isDestroyed && ::avatar.isInitialized) avatar.stopTalking() }
             }
         )
+    }
+
+    private fun showAttachmentActions() {
+        val options = arrayOf("Share my screen", "Attach a file to floating chat")
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Add to Miko")
+            .setItems(options) { _, which ->
+                if (which == 0) startScreenCapture()
+                else startActivity(Intent(this, QuickAttachmentActivity::class.java))
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun startScreenCapture() {
