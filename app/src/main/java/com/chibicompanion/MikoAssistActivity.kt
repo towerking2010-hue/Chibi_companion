@@ -38,7 +38,7 @@ class MikoAssistActivity : Activity() {
             Toast.makeText(this, "Miko summoned ♡", Toast.LENGTH_SHORT).show()
         } else {
             Toast.makeText(this, "Allow Miko to display over other apps to summon her.", Toast.LENGTH_LONG).show()
-            startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            startActivity(Intent(this, MikoHomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
 
         // Small delay to ensure service starts before activity finishes
