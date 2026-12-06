@@ -1,0 +1,24 @@
+package com.chibicompanion
+
+import android.content.Context
+
+/**
+ * Local-first conversation boundary between presentation and assistant/domain logic.
+ * Activities render returned data; they do not decide routing or persist assistant turns.
+ */
+class MikoConversationRepository(context: Context) {
+    private val appContext = context.applicationContext
+
+    fun messages(): List<MikoChatMessage> = ChatHistory.messages(appContext)
+
+    fun addUserMessage(message: String) {
+        ChatHistory.add(appContext, "user", message)
+    }
+
+    fun replyTo(message: String): MikoReply {
+        val reply = MikoOrchestrator.reply(appContext, message)
+        ChatHistory.add(appContext, "assistant", reply.text)
+        MikoBondStore.recordConversation(appContext)
+        return reply
+    }
+}
