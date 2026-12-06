@@ -27,11 +27,13 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
     private var replySequence = 0
     private var screenVisionInProgress = false
     private lateinit var avatar: MikoSpriteView
+    private lateinit var conversation: MikoConversationRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         CompanionUi.applySystemBars(this)
         tts=TextToSpeech(this,this)
+        conversation = MikoConversationRepository(applicationContext)
         val root=LinearLayout(this).apply {
             orientation=LinearLayout.VERTICAL
             setPadding(CompanionUi.dp(this@ChatActivity,18),CompanionUi.dp(this@ChatActivity,16),CompanionUi.dp(this@ChatActivity,18),CompanionUi.dp(this@ChatActivity,14))
@@ -102,7 +104,7 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
     private fun renderTranscript(showThinking: Boolean = false, animateLastMiko: Boolean = false) {
         if (!::transcriptList.isInitialized) return
         transcriptList.removeAllViews()
-        val entries = ChatHistory.messages(this)
+        val entries = conversation.messages()
         if (entries.isEmpty()) {
             addMessageBubble("Miko", "Hiii! I'm here. What can I help you with? ✦")
         } else {
@@ -178,13 +180,11 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
         if(message.isEmpty()) return
         input.text.clear()
         avatar.setMood("thinking")
-        ChatHistory.add(this,"You",message)
+        conversation.addUserMessage(message)
         renderTranscript(showThinking = true)
         val sequence=++replySequence
         worker.execute {
-            val answer = MikoOrchestrator.reply(this, message).text
-            ChatHistory.add(this,"Miko",answer)
-            MikoBondStore.recordConversation(this)
+            val answer = conversation.replyTo(message).text
             runOnUiThread {
                 if(isFinishing || isDestroyed) return@runOnUiThread
                 avatar.setMood(moodForText(message, answer))
