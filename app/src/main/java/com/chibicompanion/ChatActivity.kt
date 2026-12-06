@@ -37,29 +37,22 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
             setPadding(CompanionUi.dp(this@ChatActivity,18),CompanionUi.dp(this@ChatActivity,16),CompanionUi.dp(this@ChatActivity,18),CompanionUi.dp(this@ChatActivity,14))
             setBackgroundColor(CompanionUi.bg)
         }
-        val header=LinearLayout(this).apply {
-            gravity=Gravity.CENTER_VERTICAL
-            background=CompanionUi.panel(this@ChatActivity,CompanionUi.white,18)
-            setPadding(CompanionUi.dp(this@ChatActivity,12),CompanionUi.dp(this@ChatActivity,8),
-                CompanionUi.dp(this@ChatActivity,8),CompanionUi.dp(this@ChatActivity,8))
+        val header = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, CompanionUi.dp(this@ChatActivity, 4), 0, CompanionUi.dp(this@ChatActivity, 4))
         }
-        val titles=CompanionUi.column(this)
-        titles.addView(CompanionUi.eyebrow(this,"Your companion"))
-        titles.addView(CompanionUi.heading(this,"Chat with Miko ♡",22f))
-        header.addView(titles,LinearLayout.LayoutParams(0,-2,1f))
-        header.addView(CompanionUi.button(this,"Clear") {
-            MikoSheet.show(this, "CHAT", "Start fresh?", "This clears the saved conversation from this phone. You can keep chatting with Miko afterwards.", actionLabel = "Clear conversation") {
-                ChatHistory.clear(this)
-                renderTranscript()
-            }
+        header.addView(CompanionUi.button(this, "←") { finish() },
+            LinearLayout.LayoutParams(CompanionUi.dp(this, 48), CompanionUi.dp(this, 48)))
+        val title = CompanionUi.column(this, 0)
+        title.addView(CompanionUi.heading(this, "Miko", 21f))
+        title.addView(CompanionUi.text(this, "Your conversation", 11f, CompanionUi.muted))
+        header.addView(title, LinearLayout.LayoutParams(0, -2, 1f).apply {
+            leftMargin = CompanionUi.dp(this@ChatActivity, 12)
         })
-        header.addView(CompanionUi.button(this,"Done") { finish() })
-        header.addView(CompanionUi.button(this,"♫") { startActivity(Intent(this,MikoVoiceSettingsActivity::class.java)) }, LinearLayout.LayoutParams(CompanionUi.dp(this,48),CompanionUi.dp(this,48)))
-        header.addView(CompanionUi.button(this,"⚙") { startActivity(Intent(this,SettingsActivity::class.java)) }, LinearLayout.LayoutParams(CompanionUi.dp(this,48),CompanionUi.dp(this,48)))
         root.addView(header)
         avatar = MikoSpriteView(this)
-        root.addView(avatar, LinearLayout.LayoutParams(-1, CompanionUi.dp(this,170)).apply {
-            topMargin=CompanionUi.dp(this@ChatActivity,8)
+        root.addView(avatar, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 104)).apply {
+            topMargin = CompanionUi.dp(this@ChatActivity, 2)
         })
         val transcriptCard=CompanionUi.column(this,16).apply {
             background=CompanionUi.panel(this@ChatActivity,CompanionUi.white,24)
@@ -77,20 +70,17 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
         root.addView(transcriptCard,cardLp)
         val composer=LinearLayout(this).apply { gravity=Gravity.CENTER_VERTICAL; orientation=LinearLayout.HORIZONTAL }
         input=EditText(this).apply {
-            hint="Message or give a command…"; textSize=14f; maxLines=3
+            hint="Message Miko…"; textSize=14f; maxLines=3
             setTextColor(CompanionUi.ink); setHintTextColor(CompanionUi.muted)
             background=CompanionUi.panel(this@ChatActivity,CompanionUi.surfaceRaised,18)
             minHeight=CompanionUi.dp(this@ChatActivity,50)
             setPadding(CompanionUi.dp(this@ChatActivity,14),CompanionUi.dp(this@ChatActivity,12),CompanionUi.dp(this@ChatActivity,14),CompanionUi.dp(this@ChatActivity,12))
         }
         composer.addView(input,LinearLayout.LayoutParams(0,-2,1f))
-        composer.addView(CompanionUi.button(this,"▣") { startScreenCapture() },LinearLayout.LayoutParams(CompanionUi.dp(this,50),CompanionUi.dp(this,52)).apply { leftMargin=CompanionUi.dp(this@ChatActivity,6) })
-        composer.addView(CompanionUi.button(this,"🎙") { startVoiceInput() },LinearLayout.LayoutParams(CompanionUi.dp(this,50),CompanionUi.dp(this,52)).apply { leftMargin=CompanionUi.dp(this@ChatActivity,6) })
-        composer.addView(CompanionUi.button(this,"➤",true) { sendMessage() },LinearLayout.LayoutParams(CompanionUi.dp(this,54),CompanionUi.dp(this,52)).apply { leftMargin=CompanionUi.dp(this@ChatActivity,6) })
+        composer.addView(CompanionUi.button(this,"Screen") { startScreenCapture() },LinearLayout.LayoutParams(CompanionUi.dp(this,50),CompanionUi.dp(this,52)).apply { leftMargin=CompanionUi.dp(this@ChatActivity,6) })
+        composer.addView(CompanionUi.button(this,"Mic") { startVoiceInput() },LinearLayout.LayoutParams(CompanionUi.dp(this,50),CompanionUi.dp(this,52)).apply { leftMargin=CompanionUi.dp(this@ChatActivity,6) })
+        composer.addView(CompanionUi.button(this,"Send",true) { sendMessage() },LinearLayout.LayoutParams(CompanionUi.dp(this,54),CompanionUi.dp(this,52)).apply { leftMargin=CompanionUi.dp(this@ChatActivity,6) })
         root.addView(composer)
-        root.addView(CompanionUi.text(this,"Voice uses your phone's speech services. Cloud AI is optional; offline replies are basic.",10f,CompanionUi.muted).apply {
-            gravity=Gravity.CENTER; setPadding(0,CompanionUi.dp(this@ChatActivity,8),0,0)
-        })
         setContentView(MikoHubNavigation.attach(this, root, "chat"))
         for (index in 0 until root.childCount) {
             val child = root.getChildAt(index)
