@@ -28,8 +28,8 @@ object MikoSupertonicVoice {
             "vocoder.int8.onnx","tts.json","unicode_indexer.bin","voice.bin").all { File(dir,it).length() > 0L }
     }
 
-    fun selectedSpeaker(context: Context) = context.getSharedPreferences(PREFS,0).getInt("speaker",6).coerceIn(5,9)
-    fun setSpeaker(context: Context, id: Int) { context.getSharedPreferences(PREFS,0).edit().putInt("speaker",id.coerceIn(5,9)).apply() }
+    fun selectedSpeaker(context: Context) = context.getSharedPreferences(PREFS,0).getInt("speaker",0).coerceIn(0,4)
+    fun setSpeaker(context: Context, id: Int) { context.getSharedPreferences(PREFS,0).edit().putInt("speaker",id.coerceIn(0,4)).apply() }
     fun speed(context: Context) = context.getSharedPreferences(PREFS,0).getFloat("speed",0.96f).coerceIn(0.75f,1.2f)
     fun setSpeed(context: Context, value: Float) { context.getSharedPreferences(PREFS,0).edit().putFloat("speed",value.coerceIn(0.75f,1.2f)).apply() }
 
@@ -57,7 +57,7 @@ object MikoSupertonicVoice {
                         TarArchiveInputStream(bz).use { tar ->
                             while(true) {
                                 val entry=tar.nextTarEntry ?: break
-                                val target=File(dir,entry.name).canonicalFile
+                                val target=File(dir,File(entry.name).name).canonicalFile
                                 require(target.path.startsWith(dir.canonicalPath+File.separator) || target==dir) { "Invalid model archive path" }
                                 if(entry.isDirectory) target.mkdirs() else {
                                     target.parentFile?.mkdirs()
