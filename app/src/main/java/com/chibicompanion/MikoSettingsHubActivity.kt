@@ -39,9 +39,6 @@ class MikoSettingsHubActivity : Activity() {
         addSetting(root, "Advanced settings", "Provider keys, memory, trusted actions and technical controls") {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
-        addSetting(root, "More preferences", "Expressions, behaviour, assets and advanced controls") {
-            startActivity(Intent(this, MikoToolsActivity::class.java))
-        }
         root.addView(CompanionUi.button(this, "Back to Miko") { finish() })
         scroll.addView(root)
         setContentView(scroll)
