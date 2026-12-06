@@ -1,0 +1,78 @@
+package com.chibicompanion
+
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.view.Gravity
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+
+/** Small settings index. Detailed/rare controls stay behind Advanced settings. */
+class MikoSettingsHubActivity : Activity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        CompanionUi.applySystemBars(this)
+        val scroll = ScrollView(this)
+        val root = CompanionUi.column(this, 20).apply {
+            setPadding(CompanionUi.dp(this@MikoSettingsHubActivity, 22), CompanionUi.dp(this@MikoSettingsHubActivity, 22),
+                CompanionUi.dp(this@MikoSettingsHubActivity, 22), CompanionUi.dp(this@MikoSettingsHubActivity, 30))
+            setBackgroundColor(CompanionUi.bg)
+        }
+        root.addView(CompanionUi.eyebrow(this, "MIKO"))
+        root.addView(CompanionUi.heading(this, "Settings", 28f))
+        root.addView(CompanionUi.text(this, "Keep the essentials close. Everything else stays out of your way.", 13f, CompanionUi.muted))
+
+        addSetting(root, "Voice", if (MikoSupertonicVoice.isDownloaded(this)) "Natural offline voice installed" else "Set up Miko's natural voice") {
+            startActivity(Intent(this, MikoVoiceSettingsActivity::class.java))
+        }
+        addSetting(root, "Floating companion", if (MikoPresenceStore.isVisible(this)) "Miko is visible above your apps" else "Show Miko over other apps") {
+            toggleFloating()
+        }
+        addSetting(root, "AI connections & privacy", "Manage optional providers, memory and trusted actions") {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
+        addSetting(root, "More preferences", "Expressions, behaviour, assets and advanced controls") {
+            startActivity(Intent(this, MikoToolsActivity::class.java))
+        }
+        root.addView(CompanionUi.button(this, "Back to Miko") { finish() })
+        scroll.addView(root)
+        setContentView(scroll)
+        CompanionUi.animateEntrance(root)
+    }
+
+    private fun addSetting(root: LinearLayout, title: String, summary: String, action: () -> Unit) {
+        val row = CompanionUi.column(this, 16).apply {
+            background = CompanionUi.panel(this@MikoSettingsHubActivity, CompanionUi.surface, 18)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { action() }
+            addView(CompanionUi.text(this@MikoSettingsHubActivity, title, 15f, CompanionUi.ink, true))
+            addView(CompanionUi.text(this@MikoSettingsHubActivity, summary, 12f, CompanionUi.muted))
+        }
+        root.addView(row, LinearLayout.LayoutParams(-1, -2))
+    }
+
+    private fun toggleFloating() {
+        if (MikoPresenceStore.isVisible(this)) {
+            stopService(Intent(this, FloatingCompanionService::class.java))
+            MikoPresenceStore.setVisible(this, false)
+            Toast.makeText(this, "Miko hidden", Toast.LENGTH_SHORT).show()
+            recreate()
+            return
+        }
+        if (!Settings.canDrawOverlays(this)) {
+            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+            return
+        }
+        val service = Intent(this, FloatingCompanionService::class.java)
+        if (Build.VERSION.SDK_INT >= 26) startForegroundService(service) else startService(service)
+        MikoPresenceStore.setVisible(this, true)
+        Toast.makeText(this, "Miko is here", Toast.LENGTH_SHORT).show()
+        recreate()
+    }
+}
