@@ -199,18 +199,30 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
                 if(isFinishing || isDestroyed) return@runOnUiThread
                 avatar.setMood(moodForText(message, answer))
                 renderTranscript(animateLastMiko = true)
-                if(::tts.isInitialized) {
-                    MikoSupertonicVoice.speak(this, answer) {
-                        runOnUiThread {
-                            if (!isFinishing && !isDestroyed && ::tts.isInitialized) {
-                                CompanionVoice.configure(this,tts,answer)
-                                tts.speak(SpeechText.forTts(answer),TextToSpeech.QUEUE_FLUSH,null,"miko-"+sequence)
-                            }
-                        }
-                    }
-                }
+                if(::tts.isInitialized) speakReply(answer, "miko-"+sequence)
             }
         }
+    }
+
+    private fun speakReply(text: String, utteranceId: String) {
+        MikoSupertonicVoice.speak(
+            context = this,
+            text = text,
+            onFallback = {
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed && ::tts.isInitialized) {
+                        CompanionVoice.configure(this, tts, text)
+                        tts.speak(SpeechText.forTts(text), TextToSpeech.QUEUE_FLUSH, null, utteranceId)
+                    }
+                }
+            },
+            onStart = {
+                runOnUiThread { if (!isFinishing && !isDestroyed && ::avatar.isInitialized) avatar.startTalking() }
+            },
+            onDone = {
+                runOnUiThread { if (!isFinishing && !isDestroyed && ::avatar.isInitialized) avatar.stopTalking() }
+            }
+        )
     }
 
     private fun startScreenCapture() {
@@ -240,10 +252,7 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
                 if (!isFinishing && !isDestroyed) {
                     avatar.setMood("thinking")
                     renderTranscript(animateLastMiko = true)
-                    if (::tts.isInitialized) MikoSupertonicVoice.speak(this, answer) {
-                        runOnUiThread { if (!isFinishing && !isDestroyed && ::tts.isInitialized)
-                            tts.speak(SpeechText.forTts(answer), TextToSpeech.QUEUE_FLUSH, null, "miko-screen") }
-                    }
+                    if (::tts.isInitialized) speakReply(answer, "miko-screen")
                 }
             }
         }
