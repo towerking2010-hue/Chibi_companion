@@ -23,11 +23,16 @@ import java.util.Locale
  */
 class MikoHomeActivity : Activity() {
     private lateinit var presenceAction: TextView
+    private var voiceSetupHint: TextView? = null
     private var waitingForOverlay = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         MikoAssetInstaller.install(this)
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 903)
+        }
         CompanionUi.applySystemBars(this)
 
         val scroll = ScrollView(this).apply {
@@ -76,6 +81,16 @@ class MikoHomeActivity : Activity() {
         page.addView(presenceAction, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 52)).apply {
             topMargin = CompanionUi.dp(this@MikoHomeActivity, 8)
         })
+        if (!MikoSupertonicVoice.isDownloaded(this)) {
+            voiceSetupHint = CompanionUi.text(this, "Miko's natural voice isn't installed yet · Set it up", 12f, CompanionUi.accent).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, CompanionUi.dp(this@MikoHomeActivity, 10), 0, 0)
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { startActivity(Intent(this@MikoHomeActivity, MikoVoiceSettingsActivity::class.java)) }
+            }
+            page.addView(voiceSetupHint)
+        }
 
         page.addView(CompanionUi.eyebrow(this, "QUICK ACCESS").apply {
             setPadding(2, CompanionUi.dp(this@MikoHomeActivity, 22), 0, CompanionUi.dp(this@MikoHomeActivity, 8))
@@ -142,6 +157,7 @@ class MikoHomeActivity : Activity() {
     override fun onResume() {
         super.onResume()
         refreshPresence()
+        voiceSetupHint?.visibility = if (MikoSupertonicVoice.isDownloaded(this)) View.GONE else View.VISIBLE
         if (waitingForOverlay) {
             waitingForOverlay = false
             if (Settings.canDrawOverlays(this)) toggleFloating()
