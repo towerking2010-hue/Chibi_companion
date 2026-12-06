@@ -11,12 +11,11 @@ android {
         applicationId = "com.chibicompanion"
         minSdk = 26
         targetSdk = 35
-        versionCode = 29
-        versionName = "2.1.0-compat"
+        versionCode = 30
+        versionName = "2.2.0"
     }
 
-    // Separate APKs avoid shipping 64-bit-only native libraries to 32-bit devices.
-    // sherpa-onnx currently contributes arm64-v8a native binaries only.
+    // Separate APKs avoid shipping native libraries for the wrong device ABI.
     flavorDimensions += "deviceAbi"
     productFlavors {
         create("arm64") {
@@ -61,8 +60,6 @@ android {
 }
 
 dependencies {
-    // Offline wake-word native binaries are currently arm64-only.
-    // The legacy32 flavor excludes those binaries via its ABI filter and disables wake-word UI.
     implementation(files("libs/sherpa-onnx.aar"))
     implementation("org.apache.commons:commons-compress:1.27.1")
     implementation("commons-io:commons-io:2.16.1")
