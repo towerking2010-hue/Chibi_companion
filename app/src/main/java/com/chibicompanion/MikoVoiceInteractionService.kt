@@ -68,7 +68,7 @@ private class MikoVoiceSession(service: android.content.Context) : VoiceInteract
         // Launch through Android's dedicated assistant-activity pathway.
         // Starting an overlay foreground service directly from the session can
         // be blocked by background-start restrictions on some Android builds.
-        val destination = if (Settings.canDrawOverlays(context)) MikoAssistActivity::class.java else MainActivity::class.java
+        val destination = if (Settings.canDrawOverlays(context)) MikoAssistActivity::class.java else MikoHomeActivity::class.java
         val intent = Intent(context, destination)
         if (args?.getBoolean("miko_wake_word", false) == true) intent.putExtra("miko_wake_word", true)
         startAssistantActivity(intent)

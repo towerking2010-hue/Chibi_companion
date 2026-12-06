@@ -99,7 +99,6 @@ class MikoVoiceSettingsActivity : Activity() {
         })
         root.addView(testStatus)
         root.addView(CompanionUi.text(this, "The model downloads once and then runs locally. Runtime: sherpa-onnx (Apache-2.0). Model: Supertonic (OpenRAIL-M).", 11f, CompanionUi.muted))
-        root.addView(CompanionUi.button(this, "Back to settings") { finish() })
         scroll.addView(root)
         setContentView(MikoHubNavigation.attach(this, scroll, "settings"))
     }

@@ -43,8 +43,6 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, CompanionUi.dp(this@ChatActivity, 4), 0, CompanionUi.dp(this@ChatActivity, 4))
         }
-        header.addView(CompanionUi.button(this, "Back") { finish() },
-            LinearLayout.LayoutParams(CompanionUi.dp(this, 58), CompanionUi.dp(this, 46)))
         val title = CompanionUi.column(this, 0)
         title.addView(CompanionUi.heading(this, "Miko", 21f))
         title.addView(CompanionUi.text(this, "Your conversation", 11f, CompanionUi.muted))
@@ -231,12 +229,15 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
     }
 
     private fun showAttachmentActions() {
-        val options = arrayOf("Share my screen", "Attach a file to floating chat")
+        val options = arrayOf("Share my screen", "Take a photo", "Attach a file to floating chat")
         android.app.AlertDialog.Builder(this)
             .setTitle("Add to Miko")
             .setItems(options) { _, which ->
-                if (which == 0) startScreenCapture()
-                else startActivity(Intent(this, QuickAttachmentActivity::class.java))
+                when (which) {
+                    0 -> startScreenCapture()
+                    1 -> startActivity(Intent(this, QuickCameraActivity::class.java))
+                    else -> startActivity(Intent(this, QuickAttachmentActivity::class.java))
+                }
             }
             .setNegativeButton("Cancel", null)
             .show()
