@@ -14,6 +14,9 @@ import android.widget.Toast
 
 /** Small settings index. Detailed/rare controls stay behind Advanced settings. */
 class MikoSettingsHubActivity : Activity() {
+    private var voiceSummary: android.widget.TextView? = null
+    private var companionSummary: android.widget.TextView? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         CompanionUi.applySystemBars(this)
@@ -27,10 +30,10 @@ class MikoSettingsHubActivity : Activity() {
         root.addView(CompanionUi.heading(this, "Settings", 28f))
         root.addView(CompanionUi.text(this, "Keep the essentials close. Everything else stays out of your way.", 13f, CompanionUi.muted))
 
-        addSetting(root, "Voice", if (MikoSupertonicVoice.isDownloaded(this)) "Natural offline voice installed" else "Set up Miko's natural voice") {
+        voiceSummary = addSetting(root, "Voice", voiceDescription()) {
             startActivity(Intent(this, MikoVoiceSettingsActivity::class.java))
         }
-        addSetting(root, "Floating companion", if (MikoPresenceStore.isVisible(this)) "Miko is visible above your apps" else "Show Miko over other apps") {
+        companionSummary = addSetting(root, "Floating companion", companionDescription()) {
             toggleFloating()
         }
         addSetting(root, "AI connections & privacy", "Manage optional providers, memory and trusted actions") {
@@ -45,7 +48,7 @@ class MikoSettingsHubActivity : Activity() {
         CompanionUi.animateEntrance(root)
     }
 
-    private fun addSetting(root: LinearLayout, title: String, summary: String, action: () -> Unit) {
+    private fun addSetting(root: LinearLayout, title: String, summary: String, action: () -> Unit): TextView {
         val row = CompanionUi.column(this, 16).apply {
             background = CompanionUi.panel(this@MikoSettingsHubActivity, CompanionUi.surface, 18)
             isClickable = true
@@ -54,7 +57,20 @@ class MikoSettingsHubActivity : Activity() {
             addView(CompanionUi.text(this@MikoSettingsHubActivity, title, 15f, CompanionUi.ink, true))
             addView(CompanionUi.text(this@MikoSettingsHubActivity, summary, 12f, CompanionUi.muted))
         }
+        val summaryView = row.getChildAt(1) as TextView
         root.addView(row, LinearLayout.LayoutParams(-1, -2))
+        return summaryView
+    }
+
+    private fun voiceDescription() = if (MikoSupertonicVoice.isDownloaded(this))
+        "Natural offline voice installed" else "Set up Miko's natural voice"
+    private fun companionDescription() = if (MikoPresenceStore.isVisible(this))
+        "Miko is visible above your apps" else "Show Miko over other apps"
+
+    override fun onResume() {
+        super.onResume()
+        voiceSummary?.text = voiceDescription()
+        companionSummary?.text = companionDescription()
     }
 
     private fun toggleFloating() {
