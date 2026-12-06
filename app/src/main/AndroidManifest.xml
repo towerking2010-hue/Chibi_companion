@@ -47,9 +47,7 @@
         <activity android:name=".MikoMediaActivity" android:exported="false" />
         <activity android:name=".MikoRoomActivity" android:exported="false" />
         <activity android:name=".MikoToolsActivity" android:exported="false" />
-        <activity android:name=".MainActivity" android:exported="false">
-            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
-        </activity>
+        <activity android:name=".MainActivity" android:exported="false" />
         <activity android:name=".MikoHomeActivity" android:exported="true">
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
             <intent-filter>
