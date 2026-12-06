@@ -46,12 +46,14 @@ object MikoSupertonicVoice {
                     val connection=(URL(MODEL_URL).openConnection() as HttpURLConnection).apply {
                         connectTimeout=20000; readTimeout=60000; instanceFollowRedirects=true
                     }
-                    connection.inputStream.use { input -> archive.outputStream().use { output ->
-                        val buffer=ByteArray(64*1024); var total=0L
-                        while(true) { val n=input.read(buffer); if(n<0) break; output.write(buffer,0,n); total+=n
-                            progress("Downloading voice model · ${total/1024/1024} MB")
-                        }
-                    } }
+                    try {
+                        connection.inputStream.use { input -> archive.outputStream().use { output ->
+                            val buffer=ByteArray(64*1024); var total=0L
+                            while(true) { val n=input.read(buffer); if(n<0) break; output.write(buffer,0,n); total+=n
+                                progress("Downloading voice model · ${total/1024/1024} MB")
+                            }
+                        } }
+                    } finally { connection.disconnect() }
                     progress("Installing voice model…")
                     BZip2CompressorInputStream(BufferedInputStream(archive.inputStream())).use { bz ->
                         TarArchiveInputStream(bz).use { tar ->
@@ -83,11 +85,19 @@ object MikoSupertonicVoice {
         }
     }
 
-    fun speak(context: Context, text: String, onFallback: () -> Unit = {}) {
+    fun speak(
+        context: Context,
+        text: String,
+        onFallback: () -> Unit = {},
+        onStart: () -> Unit = {},
+        onDone: () -> Unit = {}
+    ) {
         if (!isDownloaded(context)) { onFallback(); return }
         if (!busy.compareAndSet(false,true)) return
         val app=context.applicationContext
         worker.execute {
+            var track: AudioTrack? = null
+            var started = false
             try {
                 val tts=engine ?: run {
                     val d=modelDir(app)
@@ -109,18 +119,24 @@ object MikoSupertonicVoice {
                 val gen=GenerationConfig(sid=selectedSpeaker(app),speed=speed(app),numSteps=5,extra=mapOf("lang" to lang))
                 val audio=tts.generateWithConfig(text,gen)
                 val minBuffer=AudioTrack.getMinBufferSize(audio.sampleRate,AudioFormat.CHANNEL_OUT_MONO,AudioFormat.ENCODING_PCM_16BIT)
-                val track=AudioTrack.Builder().setAudioAttributes(AudioAttributes.Builder()
+                track=AudioTrack.Builder().setAudioAttributes(AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
                     .setAudioFormat(AudioFormat.Builder().setSampleRate(audio.sampleRate)
                         .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
                     .setBufferSizeInBytes(maxOf(minBuffer,audio.samples.size*2)).setTransferMode(AudioTrack.MODE_STREAM).build()
                 val pcm=ShortArray(audio.samples.size) { i -> (audio.samples[i].coerceIn(-1f,1f)*32767f).toInt().toShort() }
                 track.play()
+                started = true
+                onStart()
                 var offset=0
                 while(offset<pcm.size) { val n=track.write(pcm,offset,pcm.size-offset); if(n<=0) break; offset+=n }
-                track.stop(); track.release()
             } catch (_:Exception) { onFallback() }
-            finally { busy.set(false) }
+            finally {
+                runCatching { track?.stop() }
+                runCatching { track?.release() }
+                if(started) onDone()
+                busy.set(false)
+            }
         }
     }
 
