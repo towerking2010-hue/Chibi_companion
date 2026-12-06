@@ -64,4 +64,6 @@ dependencies {
     // Offline wake-word native binaries are currently arm64-only.
     // The legacy32 flavor excludes those binaries via its ABI filter and disables wake-word UI.
     implementation(files("libs/sherpa-onnx.aar"))
+    implementation("org.apache.commons:commons-compress:1.27.1")
+    implementation("commons-io:commons-io:2.16.1")
 }
