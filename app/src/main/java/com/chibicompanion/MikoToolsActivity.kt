@@ -77,11 +77,11 @@ class MikoToolsActivity : Activity() {
     }
 
     private fun deviceStatus() = CompanionUi.row(this).apply {
-        val battery = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val battery = this@MikoToolsActivity.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
         val scale = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
         val percent = if (level >= 0 && scale > 0) "${level * 100 / scale}%" else "—"
-        val manager = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+        val manager = this@MikoToolsActivity.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         val capabilities = manager.getNetworkCapabilities(manager.activeNetwork)
         val connection = when {
             capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true -> "Wi-Fi"
