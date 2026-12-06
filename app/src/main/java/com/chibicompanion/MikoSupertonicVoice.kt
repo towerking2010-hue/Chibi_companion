@@ -127,10 +127,17 @@ object MikoSupertonicVoice {
                 started = true
                 onStart()
                 var offset=0
-                while(offset<pcm.size) { val n=track.write(pcm,offset,pcm.size-offset); if(n<=0) break; offset+=n }
+                while (offset < pcm.size) {
+                    val written = track.write(pcm, offset, pcm.size - offset)
+                    if (written <= 0) throw IllegalStateException("Audio output stopped before the voice finished")
+                    offset += written
+                }
+                while (track.playbackHeadPosition < pcm.size && track.playState == AudioTrack.PLAYSTATE_PLAYING) {
+                    Thread.sleep(20)
+                }
             } catch (error: Exception) {
-                onEngineError(error.message ?: error.javaClass.simpleName)
                 onFallback()
+                onEngineError(error.message ?: error.javaClass.simpleName)
             } finally {
                 runCatching { if (track?.playState == AudioTrack.PLAYSTATE_PLAYING) track?.stop() }
                 runCatching { track?.release() }
