@@ -1,45 +1,54 @@
-# Miko — Android companion source
+# Miko — Android companion
 
-A lightweight native Kotlin Android companion prototype intended for Android 8+ and the Samsung Galaxy A31.
+Miko is a native Android companion for Android 8+ with a floating chibi assistant, compact chat, local-first conversation history, and optional AI integrations.
 
-## Current implementation
-- Native Android app and foreground service (no WebView).
-- User-approved `SYSTEM_ALERT_WINDOW` floating overlay.
-- Custom Canvas-drawn silver-haired, blue-eyed chibi with idle bobbing, blinking and simple mood changes.
-- Draggable avatar; double-tap opens/closes a native floating chat panel.
-- Chat transcript saved locally in SharedPreferences.
-- Android TextToSpeech with adjustable pitch and speech rate.
-- Gemini, Groq, OpenRouter and custom OpenAI-compatible HTTPS endpoints.
-- Sequential provider/key failover: a failed request advances to the next saved provider.
-- API keys encrypted using AES-GCM with an Android Keystore key.
-- Basic local scripted fallback when cloud providers are unavailable.
-- Basic app launching, Android Settings launching, Google search, and Android folder picker commands.
-- Local task list with add, complete, delete and clear-completed actions; tasks are stored on-device.
-- GitHub Actions workflow for building debug and signed release APKs and uploading both as artifacts.
+## Miko 3.0 redesign
+
+The 3.0 branch replaces the previous home and navigation experience with a companion-first interface:
+- A focused home screen with Miko as the centrepiece, one primary chat action, a floating companion toggle, and two everyday shortcuts.
+- Four clear destinations: Home, Chat, Library and Settings.
+- A grouped Library for tasks, notes, files, downloads, gallery, browser, PDF reader, games, Miko's room, local media and phone controls.
+- A small Settings hub with a dedicated natural-voice setup screen.
+- A restrained midnight / silver-blue visual system instead of the previous neon-heavy treatment.
+- A local-first conversation repository boundary between the chat UI and assistant routing.
+
+Architecture and acceptance criteria: [docs/MIKO_3_0_REDESIGN_ARCHITECTURE.md](docs/MIKO_3_0_REDESIGN_ARCHITECTURE.md).
+
+## Core capabilities
+
+- Native Kotlin Android app; no WebView-based avatar.
+- Floating chibi companion overlay with drag-to-position, saved position, double-tap quick chat, and Quick Settings tile.
+- Local conversation history and basic offline responses.
+- Optional cloud AI providers (Gemini, Groq, OpenRouter and custom OpenAI-compatible HTTPS endpoints); credentials are encrypted on-device.
+- Tasks, reminders, notes, file access, downloads, gallery, web exploration, PDF reading, local media and mini-games.
+- Japanese script recognition and English/Japanese response paths, with existing romaji handling in the assistant layer.
+- Android assistant entry point and optional wake-word service.
+
+## Voice
+
+Miko 3.0 includes a Supertonic 3 / sherpa-onnx offline voice path:
+- The natural voice model is **not bundled in the APK**. Open Settings → Voice and download it once while online.
+- After installation, synthesis runs locally on the phone.
+- If the model is absent or the engine fails, Android Text-to-Speech is used as an explicit fallback.
+- The voice screen reports model state and playback errors; it does not call Android TTS the natural voice.
+- English and Japanese script are supported by the configured model path. Romaji-only text may be detected as English by the current script-based language selector.
+
+Runtime licensing: sherpa-onnx Apache-2.0. Supertonic model OpenRAIL-M. Review the model licence before redistribution.
 
 ## Build
-Open this directory in Android Studio with JDK 17 and allow Gradle sync. Build `app` > `assembleDebug`, or push to GitHub and run the `Android debug build` workflow. The workflow uploads `app-debug.apk` as `miko-debug-apk`.
 
-## First launch
-1. Install the debug APK.
-2. Open Miko.
-3. Grant Android's Display over other apps permission.
-4. Start the floating companion.
-5. Double-tap the chibi to open the overlay chat.
-6. Add provider keys in the chat/settings activity in priority order.
+Open this project in Android Studio with JDK 17 and allow Gradle sync. Build the ARM64 or ARMv7 product flavour. GitHub Actions builds debug APKs and permanently signed release APK artifacts for both supported ABIs.
 
-## Important limitations
-The rebuild branch now produces a signed release APK in GitHub Actions. CI confirms compilation and packaging, but this is **not a device-verified release**: install, launch, overlay, chat, voice, and phone-action behavior still need testing on a physical Galaxy A31. The avatar is a lightweight Canvas illustration, not a Live2D model or a finished sprite animation set. Its current animation is idle bobbing/blinking with simple expression changes.
+## Device verification
 
-Provider fallback is sequential and request-error based; it does not have reliable provider-side quota telemetry, automatic quota prediction, per-key cooldown scheduling, streaming, or provider health dashboards. Free cloud tiers have changing limits and are not unlimited. If every cloud provider is unavailable, the app uses short scripted offline responses; it does not include a local large language model.
+CI compilation and APK packaging are not the same as physical-device validation. Miko 3.0 still requires installation and smoke testing on a Samsung Galaxy A31 running Android 12, especially:
+- Floating overlay permission, summon/hide, saved position and double-tap quick chat.
+- Chat history, screen capture, voice input and attachments.
+- Natural voice model download, initialization, English/Japanese playback and Android fallback.
+- Notifications, Quick Settings tile, assistant entry point and battery behaviour.
 
-Phone commands are deliberately limited to Android intents and the document-tree picker. They do not provide arbitrary control of other apps or settings. A folder picker asks the user to select and grant access; it does not silently open arbitrary folders.
+Do not mark the app device-verified until those checks have been completed on the phone.
 
-Android may stop background services under battery restrictions. The foreground notification includes a stop action. The app requires the user to grant overlay permission explicitly. Use only API keys you own and keep them private.
+## Privacy and permissions
 
-
-### Notes
-Miko includes a local notes space. Notes are stored on-device and can be created, edited, searched and deleted. Use the Notes button on the home screen or say “open notes”.
-
-### Local timed reminders
-Miko can schedule a one-off local notification with commands such as “remind me to stretch in 20 minutes”. Android may delay inexact alarms under battery-saving conditions. Notifications must be allowed for the reminder to appear. These reminders are not cloud-synced and are not guaranteed to survive a force-stop or device reboot.
+Miko's local conversation, tasks, notes and settings are stored on-device. Cloud providers are optional and are not called until configured. Overlay, microphone, camera, notification and other Android permissions are requested only for the feature that needs them. Calls, messages, purchases, deletion and sharing remain under the user's direct control.
