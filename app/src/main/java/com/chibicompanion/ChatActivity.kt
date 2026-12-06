@@ -184,7 +184,7 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
         renderTranscript(showThinking = true)
         val sequence=++replySequence
         worker.execute {
-            val answer = conversation.replyTo(message).text
+            val answer = conversation.replyTo(this, message).text
             runOnUiThread {
                 if(isFinishing || isDestroyed) return@runOnUiThread
                 avatar.setMood(moodForText(message, answer))
