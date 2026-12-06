@@ -31,11 +31,11 @@ class MikoVoiceSettingsActivity : Activity() {
         root.addView(CompanionUi.eyebrow(this,"FEMALE VOICE"))
         val speaker=Spinner(this)
         speaker.adapter=ArrayAdapter(this,android.R.layout.simple_spinner_dropdown_item,(5..9).map { "Miko voice ${it-4}" })
-        speaker.setSelection(MikoSupertonicVoice.selectedSpeaker(this)-5)
+        speaker.setSelection(MikoSupertonicVoice.selectedSpeaker(this))
         speaker.onItemSelectedListener=object: android.widget.AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(parent:android.widget.AdapterView<*>?) {}
             override fun onItemSelected(parent:android.widget.AdapterView<*>?,view:android.view.View?,position:Int,id:Long) {
-                MikoSupertonicVoice.setSpeaker(this@MikoVoiceSettingsActivity,position+5)
+                MikoSupertonicVoice.setSpeaker(this@MikoVoiceSettingsActivity,position)
             }
         }
         root.addView(speaker)
