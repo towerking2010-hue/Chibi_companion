@@ -36,7 +36,7 @@ class MikoSettingsHubActivity : Activity() {
         companionSummary = addSetting(root, "Floating companion", companionDescription()) {
             toggleFloating()
         }
-        addSetting(root, "AI connections & privacy", "Manage optional providers, memory and trusted actions") {
+        addSetting(root, "Advanced settings", "Provider keys, memory, trusted actions and technical controls") {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
         addSetting(root, "More preferences", "Expressions, behaviour, assets and advanced controls") {
