@@ -15,8 +15,8 @@ class MikoConversationRepository(context: Context) {
         ChatHistory.add(appContext, "user", message)
     }
 
-    fun replyTo(message: String): MikoReply {
-        val reply = MikoOrchestrator.reply(appContext, message)
+    fun replyTo(actionContext: Context, message: String): MikoReply {
+        val reply = MikoOrchestrator.reply(actionContext, message)
         ChatHistory.add(appContext, "assistant", reply.text)
         MikoBondStore.recordConversation(appContext)
         return reply
