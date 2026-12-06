@@ -23,7 +23,6 @@ class MikoMediaActivity:Activity() {
   playButton=CompanionUi.button(this,"▶  Play") { togglePlayback() }; root.addView(playButton)
   root.addView(CompanionUi.button(this,"■  Stop") { releasePlayer(); playButton.text="▶  Play" })
   root.addView(CompanionUi.text(this,"Miko plays local audio you select. Playback stops when you leave this screen.",11f,CompanionUi.muted))
-  root.addView(CompanionUi.button(this,"Back to Miko") { finish() })
   setContentView(MikoHubNavigation.attach(this,root,"tools"))
  }
  private fun chooseAudio() {

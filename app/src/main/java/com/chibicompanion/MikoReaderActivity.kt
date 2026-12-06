@@ -34,7 +34,6 @@ class MikoReaderActivity:Activity() {
   previous=CompanionUi.button(this,"← Previous") { showPage(page-1) }
   next=CompanionUi.button(this,"Next →") { showPage(page+1) }
   controls.addView(previous,LinearLayout.LayoutParams(0,-2,1f)); controls.addView(next,LinearLayout.LayoutParams(0,-2,1f)); root.addView(controls)
-  root.addView(CompanionUi.button(this,"Back to Miko") { finish() })
   setContentView(MikoHubNavigation.attach(this,root,"tools"))
  }
  private fun openPicker() {
