@@ -211,8 +211,16 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
             onFallback = {
                 runOnUiThread {
                     if (!isFinishing && !isDestroyed && ::tts.isInitialized) {
+                        Toast.makeText(this, "Using Android voice. Install Miko's offline voice in Settings → Voice.", Toast.LENGTH_LONG).show()
                         CompanionVoice.configure(this, tts, text)
                         tts.speak(SpeechText.forTts(text), TextToSpeech.QUEUE_FLUSH, null, utteranceId)
+                    }
+                }
+            },
+            onEngineError = { reason ->
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        Toast.makeText(this, "Miko's offline voice failed: $reason", Toast.LENGTH_LONG).show()
                     }
                 }
             },
