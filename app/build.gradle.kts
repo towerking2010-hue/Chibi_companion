@@ -10,9 +10,24 @@ android {
     defaultConfig {
         applicationId = "com.chibicompanion"
         minSdk = 26
-        targetSdk = 32
-        versionCode = 2
-        versionName = "0.2.0"
+        targetSdk = 35
+        versionCode = 30
+        versionName = "2.2.0"
+    }
+
+    // Separate APKs avoid shipping native libraries for the wrong device ABI.
+    flavorDimensions += "deviceAbi"
+    productFlavors {
+        create("arm64") {
+            dimension = "deviceAbi"
+            ndk { abiFilters += listOf("arm64-v8a") }
+            versionNameSuffix = "-arm64"
+        }
+        create("legacy32") {
+            dimension = "deviceAbi"
+            ndk { abiFilters += listOf("armeabi-v7a") }
+            versionNameSuffix = "-armv7"
+        }
     }
 
     signingConfigs {
@@ -42,4 +57,10 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+}
+
+dependencies {
+    implementation(files("libs/sherpa-onnx.aar"))
+    implementation("org.apache.commons:commons-compress:1.27.1")
+    implementation("commons-io:commons-io:2.16.1")
 }

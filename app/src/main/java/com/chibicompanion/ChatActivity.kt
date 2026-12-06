@@ -1,267 +1,315 @@
 package com.chibicompanion
 
 import android.app.Activity
-import android.app.AlertDialog
+import android.animation.ValueAnimator
 import android.Manifest
+import android.content.Intent
+import android.graphics.Color
 import android.content.pm.PackageManager
+import android.os.Bundle
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.RecognitionListener
-import android.content.Intent
-import android.provider.Settings
-import android.text.InputType
-import android.os.Bundle
 import android.speech.tts.TextToSpeech
-import android.graphics.Color
+import android.speech.tts.UtteranceProgressListener
 import android.view.Gravity
 import android.view.View
 import android.widget.*
-import java.util.Locale
 import java.util.concurrent.Executors
 
 class ChatActivity : Activity(), TextToSpeech.OnInitListener {
-    private lateinit var log: TextView
-    private lateinit var entry: EditText
-    private var speechRecognizer: SpeechRecognizer? = null
+    private lateinit var transcriptList: LinearLayout
+    private lateinit var transcriptScroll: ScrollView
+    private lateinit var input: EditText
     private lateinit var tts: TextToSpeech
+    private var recognizer: SpeechRecognizer? = null
     private val worker = Executors.newSingleThreadExecutor()
+    private var replySequence = 0
+    private var screenVisionInProgress = false
+    private lateinit var avatar: MikoSpriteView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = CompanionUi.bg
-        window.navigationBarColor = CompanionUi.bg
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-        tts = TextToSpeech(this, this)
-
-        val root = CompanionUi.column(this, 18).apply { setBackgroundColor(CompanionUi.bg) }
-        val heading = CompanionUi.column(this)
-        heading.addView(CompanionUi.text(this, "YOUR LITTLE CHAT SPACE", 10f, CompanionUi.pink, true))
-        heading.addView(CompanionUi.text(this, "Let's talk ♡", 26f, CompanionUi.ink, true))
-        heading.addView(CompanionUi.text(this, "She may act tough, but she's happy you're here.", 12f, CompanionUi.muted))
-        root.addView(heading)
-        root.addView(CompanionUi.spacer(this, 14))
-
-        val chatCard = CompanionUi.column(this, 15).apply { background = CompanionUi.panel(this@ChatActivity, Color.WHITE, 24) }
-        log = CompanionUi.text(this, "Ayaya… you finally came to see me? ♡\n\nAdd an AI provider below when you're ready for cloud conversations.", 15f)
-        log.setLineSpacing(CompanionUi.dp(this,3).toFloat(), 1f)
-        chatCard.addView(ScrollView(this).apply { isFillViewport = true; addView(log) }, LinearLayout.LayoutParams(-1,0,1f))
-        root.addView(chatCard, LinearLayout.LayoutParams(-1,0,1f))
-        root.addView(CompanionUi.spacer(this, 12))
-
-        entry = EditText(this).apply {
-            hint = "Say something to her…"
-            textSize = 15f
-            setTextColor(CompanionUi.ink)
-            setHintTextColor(CompanionUi.muted)
-            background = CompanionUi.panel(this@ChatActivity, Color.WHITE, 18)
-            setPadding(CompanionUi.dp(this@ChatActivity,16), CompanionUi.dp(this@ChatActivity,13), CompanionUi.dp(this@ChatActivity,16), CompanionUi.dp(this@ChatActivity,13))
+        CompanionUi.applySystemBars(this)
+        tts=TextToSpeech(this,this)
+        val root=LinearLayout(this).apply {
+            orientation=LinearLayout.VERTICAL
+            setPadding(CompanionUi.dp(this@ChatActivity,18),CompanionUi.dp(this@ChatActivity,16),CompanionUi.dp(this@ChatActivity,18),CompanionUi.dp(this@ChatActivity,14))
+            setBackgroundColor(CompanionUi.bg)
         }
-        root.addView(entry)
-        root.addView(CompanionUi.spacer(this, 6))
-        root.addView(CompanionUi.button(this, "🎙  Tap to talk") { startVoiceInput() })
-        root.addView(CompanionUi.spacer(this, 8))
-        root.addView(CompanionUi.button(this, "Send message  ➜", true) {
-            val message = entry.text.toString().trim()
-            if (message.isNotEmpty()) {
-                log.append("\n\nYou: $message\n\nHer: thinking…")
-                ChatHistory.add(this@ChatActivity, "You", message)
-                entry.text.clear()
-                worker.execute {
-                    val explicitMemory = CompanionMemory.handleExplicitRequest(this@ChatActivity, message)
-                    val asksAboutScreen = message.contains("screen", true) || message.contains("what am I looking at", true) || message.contains("what is on", true)
-                    val prompt = if (asksAboutScreen) message + "\n\nSCREEN CONTEXT (user requested this):\n" + ScreenContext.describe() else message
-                    val answer = explicitMemory ?: PhoneActions.tryHandle(this@ChatActivity, message) ?: runCatching { AiClient.reply(this@ChatActivity, prompt) }
-                        .getOrElse { OfflineCompanion.reply(message) }
-                    ChatHistory.add(this@ChatActivity, "Her", answer)
-                    runOnUiThread {
-                        log.text = log.text.toString().replace("Her: thinking…", "Her: $answer")
-                        tts.speak(answer, TextToSpeech.QUEUE_FLUSH, null, "reply")
+        val header=LinearLayout(this).apply {
+            gravity=Gravity.CENTER_VERTICAL
+            background=CompanionUi.panel(this@ChatActivity,CompanionUi.white,18)
+            setPadding(CompanionUi.dp(this@ChatActivity,12),CompanionUi.dp(this@ChatActivity,8),
+                CompanionUi.dp(this@ChatActivity,8),CompanionUi.dp(this@ChatActivity,8))
+        }
+        val titles=CompanionUi.column(this)
+        titles.addView(CompanionUi.eyebrow(this,"Your companion"))
+        titles.addView(CompanionUi.heading(this,"Chat with Miko ♡",22f))
+        header.addView(titles,LinearLayout.LayoutParams(0,-2,1f))
+        header.addView(CompanionUi.button(this,"Clear") {
+            MikoSheet.show(this, "CHAT", "Start fresh?", "This clears the saved conversation from this phone. You can keep chatting with Miko afterwards.", actionLabel = "Clear conversation") {
+                ChatHistory.clear(this)
+                renderTranscript()
+            }
+        })
+        header.addView(CompanionUi.button(this,"Done") { finish() })
+        header.addView(CompanionUi.button(this,"♫") { startActivity(Intent(this,MikoVoiceSettingsActivity::class.java)) }, LinearLayout.LayoutParams(CompanionUi.dp(this,48),CompanionUi.dp(this,48)))
+        header.addView(CompanionUi.button(this,"⚙") { startActivity(Intent(this,SettingsActivity::class.java)) }, LinearLayout.LayoutParams(CompanionUi.dp(this,48),CompanionUi.dp(this,48)))
+        root.addView(header)
+        avatar = MikoSpriteView(this)
+        root.addView(avatar, LinearLayout.LayoutParams(-1, CompanionUi.dp(this,170)).apply {
+            topMargin=CompanionUi.dp(this@ChatActivity,8)
+        })
+        val transcriptCard=CompanionUi.column(this,16).apply {
+            background=CompanionUi.panel(this@ChatActivity,CompanionUi.white,24)
+            elevation=CompanionUi.dp(this@ChatActivity,2).toFloat()
+        }
+        transcriptList = CompanionUi.column(this, 4)
+        transcriptScroll = ScrollView(this).apply {
+            isFillViewport = true
+            clipToPadding = false
+            setPadding(0, 0, 0, CompanionUi.dp(this@ChatActivity, 8))
+            addView(transcriptList)
+        }
+        transcriptCard.addView(transcriptScroll,LinearLayout.LayoutParams(-1,0,1f))
+        val cardLp=LinearLayout.LayoutParams(-1,0,1f); cardLp.topMargin=CompanionUi.dp(this,12); cardLp.bottomMargin=CompanionUi.dp(this,10)
+        root.addView(transcriptCard,cardLp)
+        val composer=LinearLayout(this).apply { gravity=Gravity.CENTER_VERTICAL; orientation=LinearLayout.HORIZONTAL }
+        input=EditText(this).apply {
+            hint="Message or give a command…"; textSize=14f; maxLines=3
+            setTextColor(CompanionUi.ink); setHintTextColor(CompanionUi.muted)
+            background=CompanionUi.panel(this@ChatActivity,CompanionUi.surfaceRaised,18)
+            minHeight=CompanionUi.dp(this@ChatActivity,50)
+            setPadding(CompanionUi.dp(this@ChatActivity,14),CompanionUi.dp(this@ChatActivity,12),CompanionUi.dp(this@ChatActivity,14),CompanionUi.dp(this@ChatActivity,12))
+        }
+        composer.addView(input,LinearLayout.LayoutParams(0,-2,1f))
+        composer.addView(CompanionUi.button(this,"▣") { startScreenCapture() },LinearLayout.LayoutParams(CompanionUi.dp(this,50),CompanionUi.dp(this,52)).apply { leftMargin=CompanionUi.dp(this@ChatActivity,6) })
+        composer.addView(CompanionUi.button(this,"🎙") { startVoiceInput() },LinearLayout.LayoutParams(CompanionUi.dp(this,50),CompanionUi.dp(this,52)).apply { leftMargin=CompanionUi.dp(this@ChatActivity,6) })
+        composer.addView(CompanionUi.button(this,"➤",true) { sendMessage() },LinearLayout.LayoutParams(CompanionUi.dp(this,54),CompanionUi.dp(this,52)).apply { leftMargin=CompanionUi.dp(this@ChatActivity,6) })
+        root.addView(composer)
+        root.addView(CompanionUi.text(this,"Voice uses your phone's speech services. Cloud AI is optional; offline replies are basic.",10f,CompanionUi.muted).apply {
+            gravity=Gravity.CENTER; setPadding(0,CompanionUi.dp(this@ChatActivity,8),0,0)
+        })
+        setContentView(MikoHubNavigation.attach(this, root, "chat"))
+        for (index in 0 until root.childCount) {
+            val child = root.getChildAt(index)
+            child.alpha = 0f
+            child.translationY = CompanionUi.dp(this, 10).toFloat()
+            child.animate().alpha(1f).translationY(0f)
+                .setStartDelay((index * 45L).coerceAtMost(220L))
+                .setDuration(260)
+                .setInterpolator(android.view.animation.DecelerateInterpolator())
+                .start()
+        }
+        renderTranscript()
+        intent.getStringExtra(EXTRA_PROMPT)?.let { prompt ->
+            input.setText(prompt); input.setSelection(input.text.length)
+            if (prompt.endsWith(" ")) input.requestFocus() else input.post { sendMessage() }
+        }
+    }
+
+    private fun renderTranscript(showThinking: Boolean = false, animateLastMiko: Boolean = false) {
+        if (!::transcriptList.isInitialized) return
+        transcriptList.removeAllViews()
+        val entries = ChatHistory.messages(this)
+        if (entries.isEmpty()) {
+            addMessageBubble("Miko", "Hiii! I'm here. What can I help you with? ✦")
+        } else {
+            entries.forEachIndexed { index, entry ->
+                val role = if (entry.role == "user") "You" else "Miko"
+                addMessageBubble(role, entry.content,
+                    animateText = animateLastMiko && index == entries.lastIndex && entry.role == "assistant")
+            }
+        }
+        if (showThinking) addMessageBubble("Miko", "Thinking…", isThinking = true)
+        transcriptScroll.post { transcriptScroll.fullScroll(View.FOCUS_DOWN) }
+    }
+
+    private fun addMessageBubble(role: String, message: String, isThinking: Boolean = false, animateText: Boolean = false) {
+        val fromUser = role.equals("You", true)
+        val line = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = if (fromUser) Gravity.END else Gravity.START
+            setPadding(0, CompanionUi.dp(this@ChatActivity, 4), 0, CompanionUi.dp(this@ChatActivity, 4))
+        }
+        val bubble = CompanionUi.column(this, 12).apply {
+            background = if (fromUser) CompanionUi.panel(this@ChatActivity, Color.rgb(28, 39, 78), 18)
+                else CompanionUi.gradient(this@ChatActivity, Color.rgb(27, 78, 150), Color.rgb(88, 45, 150), 18)
+        }
+        bubble.addView(CompanionUi.eyebrow(this, if (fromUser) "YOU" else "MIKO"))
+        val messageView = CompanionUi.text(this, if (animateText) "" else message, 14f, CompanionUi.ink, isThinking).apply {
+            maxWidth = CompanionUi.dp(this@ChatActivity, 292)
+        }
+        bubble.addView(messageView)
+        if (animateText) {
+            messageView.post {
+                ValueAnimator.ofInt(0, message.length).apply {
+                    duration = (message.length * 14L).coerceIn(240L, 1700L)
+                    addUpdateListener { value ->
+                        val count = value.animatedValue as Int
+                        messageView.text = message.substring(0, count)
+                    }
+                    start()
+                }
+            }
+        }
+        line.addView(bubble, LinearLayout.LayoutParams(-2, -2))
+        line.alpha = 0f
+        line.translationY = CompanionUi.dp(this, 12).toFloat()
+        line.scaleX = .98f
+        line.scaleY = .98f
+        transcriptList.addView(line, LinearLayout.LayoutParams(-1, -2))
+        line.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
+            .setDuration(if (isThinking) 180 else 240)
+            .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+    }
+
+    private fun moodForText(userText: String, reply: String): String {
+        val user = userText.lowercase()
+        val answer = reply.lowercase()
+        return when {
+            "dance" in user -> "little dance"
+            "wave" in user || "say hello" in user || user.trim() in setOf("hello", "hi", "hey") -> "wave"
+            listOf("haha", "lol", "that's funny", "😂", "🤣").any { it in answer } -> "laughing"
+            listOf("sorry", "sad", "unfortunately", "that sounds hard").any { it in answer } -> "sad"
+            listOf("wow", "surprise", "astonishing", "amazing news").any { it in answer } -> "astonished"
+            listOf("tired", "sleepy", "good night").any { it in user } -> "sleepy"
+            listOf("thinking", "let me think", "consider").any { it in answer } -> "thinking"
+            listOf("angry", "annoyed", "irritating").any { it in answer } -> "annoyed"
+            listOf("blush", "shy", "embarrass").any { it in answer } -> "blush"
+            answer.isNotBlank() -> "happy"
+            else -> "idle"
+        }
+    }
+
+    private fun sendMessage() {
+        val message=input.text.toString().trim()
+        if(message.isEmpty()) return
+        input.text.clear()
+        avatar.setMood("thinking")
+        ChatHistory.add(this,"You",message)
+        renderTranscript(showThinking = true)
+        val sequence=++replySequence
+        worker.execute {
+            val answer = MikoOrchestrator.reply(this, message).text
+            ChatHistory.add(this,"Miko",answer)
+            MikoBondStore.recordConversation(this)
+            runOnUiThread {
+                if(isFinishing || isDestroyed) return@runOnUiThread
+                avatar.setMood(moodForText(message, answer))
+                renderTranscript(animateLastMiko = true)
+                if(::tts.isInitialized) speakReply(answer, "miko-"+sequence)
+            }
+        }
+    }
+
+    private fun speakReply(text: String, utteranceId: String) {
+        MikoSupertonicVoice.speak(
+            context = this,
+            text = text,
+            onFallback = {
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed && ::tts.isInitialized) {
+                        CompanionVoice.configure(this, tts, text)
+                        tts.speak(SpeechText.forTts(text), TextToSpeech.QUEUE_FLUSH, null, utteranceId)
                     }
                 }
+            },
+            onStart = {
+                runOnUiThread { if (!isFinishing && !isDestroyed && ::avatar.isInitialized) avatar.startTalking() }
+            },
+            onDone = {
+                runOnUiThread { if (!isFinishing && !isDestroyed && ::avatar.isInitialized) avatar.stopTalking() }
             }
-        })
-        root.addView(CompanionUi.spacer(this, 12))
-
-        val settingsCard = CompanionUi.column(this, 14).apply { background = CompanionUi.panel(this@ChatActivity, Color.rgb(245,242,250), 22) }
-        settingsCard.addView(CompanionUi.text(this, "VOICE & AI CONNECTIONS  ✦", 12f, CompanionUi.ink, true))
-        settingsCard.addView(CompanionUi.spacer(this, 6))
-        settingsCard.addView(CompanionUi.button(this, "Choose companion voice ♡") { showVoicePicker() })
-        settingsCard.addView(CompanionUi.spacer(this, 6))
-        settingsCard.addView(CompanionUi.button(this, "Install more voice options") {
-            runCatching { startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) }
-                .onFailure { toast("Open your phone's Text-to-speech settings to install voices") }
-        })
-        val provider = EditText(this).apply { hint = "Provider: gemini, groq, openrouter, or custom"; setSingleLine(); textSize=13f }
-        val key = EditText(this).apply {
-            hint = "API key (encrypted on this device)"
-            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
-            setSingleLine(); textSize=13f
-        }
-        val model = EditText(this).apply { hint = "Model (optional)"; setSingleLine(); textSize=13f }
-        val endpoint = EditText(this).apply { hint = "Custom HTTPS endpoint (custom only)"; setSingleLine(); textSize=13f }
-        listOf(provider,key,model,endpoint).forEach {
-            it.setPadding(CompanionUi.dp(this,12), CompanionUi.dp(this,10), CompanionUi.dp(this,12), CompanionUi.dp(this,10))
-            it.background = CompanionUi.panel(this, Color.WHITE, 14)
-            val lp = LinearLayout.LayoutParams(-1, -2); lp.topMargin = CompanionUi.dp(this,6); settingsCard.addView(it,lp)
-        }
-        val providerList = CompanionUi.text(this, "", 11f, CompanionUi.muted)
-        fun refreshProviders() {
-            val list = ProviderStore.all(this)
-            providerList.text = if (list.isEmpty()) "No providers saved. Add one to enable cloud AI." else
-                "Fallback order:\n" + list.mapIndexed { i,v -> "${i+1}. ${v.name} — ${v.model.ifBlank { "default model" }}" }.joinToString("\n")
-        }
-        settingsCard.addView(CompanionUi.spacer(this,6)); settingsCard.addView(providerList)
-        settingsCard.addView(CompanionUi.spacer(this,8))
-        settingsCard.addView(CompanionUi.button(this, "Save provider", true) {
-            val p = provider.text.toString().trim().lowercase()
-            val k = key.text.toString().trim()
-            val url = endpoint.text.toString().trim()
-            if (p !in listOf("gemini","groq","openrouter","custom") || k.isBlank() || (p=="custom" && !url.startsWith("https://"))) {
-                toast("Choose a supported provider, enter a key, and use HTTPS for custom providers")
-            } else {
-                ProviderStore.add(this@ChatActivity,p,k,model.text.toString().trim(),url)
-                toast("Provider saved ♡"); key.text.clear(); refreshProviders()
-            }
-        })
-        settingsCard.addView(CompanionUi.spacer(this,6))
-        settingsCard.addView(CompanionUi.button(this, "Clear saved providers") {
-            ProviderStore.clear(this@ChatActivity); refreshProviders(); toast("Saved provider keys cleared")
-        })
-        refreshProviders()
-        val settingsScroll = ScrollView(this).apply { addView(settingsCard) }
-        root.addView(settingsScroll, LinearLayout.LayoutParams(-1, CompanionUi.dp(this,280)))
-        val assistantCard = CompanionUi.column(this, 12).apply {
-            background = CompanionUi.panel(this@ChatActivity, Color.rgb(241,239,252), 22)
-        }
-        assistantCard.addView(CompanionUi.text(this, "PHONE AWARENESS & MEMORY  ✦", 12f, CompanionUi.ink, true))
-        assistantCard.addView(CompanionUi.text(this, "Optional permissions stay under your control.", 11f, CompanionUi.muted))
-        assistantCard.addView(CompanionUi.button(this, "Enable / manage Screen Awareness") {
-            AssistantPreferences.setScreenAwarenessEnabled(this@ChatActivity, true)
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-        })
-        assistantCard.addView(CompanionUi.text(this, "To inspect another app, double-tap your floating chibi and choose 'Look at the app behind me'.", 11f, CompanionUi.muted))
-        assistantCard.addView(CompanionUi.text(this, "For visual screen analysis, use the floating chibi button: Look at the app behind me.", 11f, CompanionUi.muted))
-        assistantCard.addView(CompanionUi.button(this, "View and manage my memories") { showMemoryManager() })
-        assistantCard.addView(CompanionUi.button(this, "Proactive behavior: " + AssistantPreferences.proactiveMode(this).uppercase()) {
-            val modes = arrayOf("Quiet — only respond when I interact", "Optional — occasional helpful check-ins", "Active — proactively suggest useful actions")
-            val values = arrayOf(AssistantPreferences.QUIET, AssistantPreferences.OPTIONAL, AssistantPreferences.ACTIVE)
-            val selected = values.indexOf(AssistantPreferences.proactiveMode(this))
-            AlertDialog.Builder(this@ChatActivity).setTitle("How proactive should she be?")
-                .setSingleChoiceItems(modes, selected) { dialog, which ->
-                    AssistantPreferences.setProactiveMode(this@ChatActivity, values[which])
-                    dialog.dismiss()
-                    toast("Assistant behavior updated")
-                }.setNegativeButton("Cancel", null).show()
-        })
-        settingsCard.addView(assistantCard)
-        setContentView(root)
+        )
     }
 
+    private fun startScreenCapture() {
+        if (screenVisionInProgress) return
+        startActivity(Intent(this, ScreenCaptureActivity::class.java)
+            .putExtra(ScreenCaptureActivity.EXTRA_NOTIFY_SERVICE, false))
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val screenshot = ScreenCaptureStore.latestJpeg ?: return
+        ScreenCaptureStore.latestJpeg = null
+        if (screenVisionInProgress) return
+        screenVisionInProgress = true
+        ChatHistory.add(this, "You", "[Shared a screen capture]")
+        renderTranscript(showThinking = true)
+        worker.execute {
+            val answer = runCatching {
+                AiClient.replyWithImage(this, "Describe what is visible on my phone screen and help me understand it. Do not claim to tap or control anything.", screenshot)
+            }.getOrElse {
+                "I captured the screen, but I couldn't analyse it. Connect a vision-capable provider such as Gemini and try again."
+            }
+            screenshot.fill(0)
+            ChatHistory.add(this, "Miko", answer)
+            runOnUiThread {
+                screenVisionInProgress = false
+                if (!isFinishing && !isDestroyed) {
+                    avatar.setMood("thinking")
+                    renderTranscript(animateLastMiko = true)
+                    if (::tts.isInitialized) speakReply(answer, "miko-screen")
+                }
+            }
+        }
+    }
 
     private fun startVoiceInput() {
-        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-            toast("Speech recognition is not available on this phone")
-            return
+        if(!SpeechRecognizer.isRecognitionAvailable(this)){ toast("Speech recognition isn't available on this phone"); return }
+        if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO),VOICE_PERMISSION); return
         }
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), VOICE_PERMISSION_REQUEST)
-            return
-        }
-        val recognizer = SpeechRecognizer.createSpeechRecognizer(this)
-        speechRecognizer?.destroy()
-        speechRecognizer = recognizer
-        recognizer.setRecognitionListener(object : RecognitionListener {
-            override fun onReadyForSpeech(params: Bundle?) { toast("Listening… speak naturally") }
-            override fun onBeginningOfSpeech() {}
-            override fun onRmsChanged(rmsdB: Float) {}
-            override fun onBufferReceived(buffer: ByteArray?) {}
-            override fun onEndOfSpeech() { toast("Finishing…") }
-            override fun onError(error: Int) { toast("I couldn't hear that clearly. Try again.") }
-            override fun onResults(results: Bundle?) {
-                val words = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
-                if (!words.isNullOrBlank()) entry.setText(words)
-            }
-            override fun onPartialResults(partialResults: Bundle?) {}
-            override fun onEvent(eventType: Int, params: Bundle?) {}
-        })
-        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-        }
-        recognizer.startListening(intent)
-    }
-
-    @Deprecated("Android permission callback")
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == VOICE_PERMISSION_REQUEST && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
-            startVoiceInput()
-        } else if (requestCode == VOICE_PERMISSION_REQUEST) {
-            toast("Microphone permission is needed for voice input")
-        }
-    }
-
-    private fun isScreenServiceEnabled(): Boolean {
-        val expected = android.content.ComponentName(this, CompanionAccessibilityService::class.java).flattenToString()
-        val enabled = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
-        return enabled.split(':').any { it.equals(expected, true) }
-    }
-
-    private fun showMemoryManager() {
-        val items = CompanionMemory.all(this)
-        val labels = (items.map { "✦  $it" } + "＋  Add a memory").toTypedArray()
-        AlertDialog.Builder(this).setTitle("Her memories — stored on this phone")
-            .setItems(labels) { _, which ->
-                if (which == items.size) {
-                    val field = EditText(this).apply { hint = "Something you want her to remember"; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES }
-                    AlertDialog.Builder(this).setTitle("Add a memory").setView(field)
-                        .setPositiveButton("Save") { _, _ ->
-                            if (CompanionMemory.add(this, field.text.toString())) toast("Memory saved securely ♡")
-                            else toast("Please enter a little more detail")
-                        }.setNegativeButton("Cancel", null).show()
-                } else {
-                    AlertDialog.Builder(this).setTitle("Delete this memory?")
-                        .setMessage(items[which]).setPositiveButton("Delete") { _, _ ->
-                            CompanionMemory.remove(this, which); toast("Memory deleted")
-                        }.setNegativeButton("Keep", null).show()
+        recognizer?.destroy()
+        recognizer=SpeechRecognizer.createSpeechRecognizer(this).also { r ->
+            r.setRecognitionListener(object:RecognitionListener {
+                override fun onReadyForSpeech(params:Bundle?){toast("Listening…")}
+                override fun onBeginningOfSpeech(){}
+                override fun onRmsChanged(rmsdB:Float){}
+                override fun onBufferReceived(buffer:ByteArray?){}
+                override fun onEndOfSpeech(){}
+                override fun onError(error:Int){toast("I couldn't hear that clearly. Try again.")}
+                override fun onResults(results:Bundle?){
+                    val words=results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+                    if(!words.isNullOrBlank()) { input.setText(words); sendMessage() }
                 }
-            }.setNeutralButton("Clear all") { _, _ ->
-                AlertDialog.Builder(this).setTitle("Clear all memories?")
-                    .setMessage("This cannot be undone.")
-                    .setPositiveButton("Clear") { _, _ -> CompanionMemory.clear(this); toast("All memories cleared") }
-                    .setNegativeButton("Cancel", null).show()
-            }.setNegativeButton("Close", null).show()
-    }
-
-    private fun showVoicePicker() {
-        val voices = CompanionVoice.options(tts)
-        if (voices.isEmpty()) {
-            AlertDialog.Builder(this).setTitle("No extra voices found")
-                .setMessage("Your phone's text-to-speech engine has not exposed any English voices. Use 'Install more voice options' and download a voice pack, then return here.")
-                .setPositiveButton("OK", null).show()
-            return
-        }
-        val selected = CompanionVoice.selectedName(this)
-        val labels = voices.map { CompanionVoice.label(it) }.toTypedArray()
-        val checked = voices.indexOfFirst { it.name == selected }
-        AlertDialog.Builder(this)
-            .setTitle("Choose her voice")
-            .setSingleChoiceItems(labels, checked) { dialog, which ->
-                CompanionVoice.select(this, tts, voices[which])
-                toast("Voice updated ♡")
-                dialog.dismiss()
+                override fun onPartialResults(partialResults:Bundle?){}
+                override fun onEvent(eventType:Int,params:Bundle?){}
+            })
+            val intent=Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS,true)
             }
-            .setNegativeButton("Cancel", null)
-            .show()
+            r.startListening(intent)
+        }
     }
 
-    override fun onInit(status: Int) {
-        if (status == TextToSpeech.SUCCESS) CompanionVoice.configure(this, tts)
+    override fun onRequestPermissionsResult(requestCode:Int,permissions:Array<out String>,grantResults:IntArray){
+        super.onRequestPermissionsResult(requestCode,permissions,grantResults)
+        if(requestCode==VOICE_PERMISSION && grantResults.firstOrNull()==PackageManager.PERMISSION_GRANTED) startVoiceInput()
+        else if(requestCode==VOICE_PERMISSION) toast("Microphone permission is needed for voice input")
     }
-    companion object { private const val VOICE_PERMISSION_REQUEST = 702 }
-
-    private fun toast(s: String) = Toast.makeText(this,s,Toast.LENGTH_SHORT).show()
-    override fun onDestroy() {
-        worker.shutdownNow(); speechRecognizer?.destroy(); tts.stop(); tts.shutdown(); super.onDestroy()
+    override fun onInit(status:Int) {
+        if(status==TextToSpeech.SUCCESS) {
+            CompanionVoice.configure(this,tts)
+            tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(utteranceId: String?) { runOnUiThread { if (::avatar.isInitialized) avatar.startTalking() } }
+                override fun onDone(utteranceId: String?) { runOnUiThread { if (::avatar.isInitialized) avatar.stopTalking() } }
+                override fun onError(utteranceId: String?) { runOnUiThread { if (::avatar.isInitialized) avatar.stopTalking() } }
+            })
+        }
+    }
+    private fun toast(s:String)=Toast.makeText(this,s,Toast.LENGTH_SHORT).show()
+    override fun onDestroy(){
+        worker.shutdownNow(); recognizer?.destroy()
+        if(::tts.isInitialized){tts.stop();tts.shutdown()}
+        super.onDestroy()
+    }
+    companion object {
+        const val EXTRA_PROMPT="com.chibicompanion.EXTRA_PROMPT"
+        private const val VOICE_PERMISSION=702
     }
 }

@@ -1,4 +1,7 @@
 <resources>
-    <string name="app_name">Chibi Companion</string>
-    <string name="accessibility_service_description">Lets Chibi Companion read accessible labels on the current screen when you explicitly enable Screen Awareness. Editable and password fields are excluded.</string>
+    <string name="app_name">Miko</string>
+    <string name="assist_description">Summon Miko, your personal AI companion</string>
+    <string name="screen_awareness_description">Miko checks only the screen positions of visible controls and text blocks to move her avatar away from important areas. She does not read the text or capture screen contents.</string>
+    <string name="shortcut_summon_miko">Summon Miko</string>
+    <string name="shortcut_summon_miko_long">Bring your floating chibi companion back</string>
 </resources>
