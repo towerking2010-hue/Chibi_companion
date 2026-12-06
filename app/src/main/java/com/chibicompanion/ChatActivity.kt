@@ -54,6 +54,7 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
             }
         })
         header.addView(CompanionUi.button(this,"Done") { finish() })
+        header.addView(CompanionUi.button(this,"♫") { startActivity(Intent(this,MikoVoiceSettingsActivity::class.java)) }, LinearLayout.LayoutParams(CompanionUi.dp(this,48),CompanionUi.dp(this,48)))
         header.addView(CompanionUi.button(this,"⚙") { startActivity(Intent(this,SettingsActivity::class.java)) }, LinearLayout.LayoutParams(CompanionUi.dp(this,48),CompanionUi.dp(this,48)))
         root.addView(header)
         avatar = MikoSpriteView(this)
@@ -199,8 +200,14 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
                 avatar.setMood(moodForText(message, answer))
                 renderTranscript(animateLastMiko = true)
                 if(::tts.isInitialized) {
-                    CompanionVoice.configure(this,tts,answer)
-                    tts.speak(SpeechText.forTts(answer),TextToSpeech.QUEUE_FLUSH,null,"miko-"+sequence)
+                    MikoSupertonicVoice.speak(this, answer) {
+                        runOnUiThread {
+                            if (!isFinishing && !isDestroyed && ::tts.isInitialized) {
+                                CompanionVoice.configure(this,tts,answer)
+                                tts.speak(SpeechText.forTts(answer),TextToSpeech.QUEUE_FLUSH,null,"miko-"+sequence)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -233,7 +240,10 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
                 if (!isFinishing && !isDestroyed) {
                     avatar.setMood("thinking")
                     renderTranscript(animateLastMiko = true)
-                    if (::tts.isInitialized) tts.speak(SpeechText.forTts(answer), TextToSpeech.QUEUE_FLUSH, null, "miko-screen")
+                    if (::tts.isInitialized) MikoSupertonicVoice.speak(this, answer) {
+                        runOnUiThread { if (!isFinishing && !isDestroyed && ::tts.isInitialized)
+                            tts.speak(SpeechText.forTts(answer), TextToSpeech.QUEUE_FLUSH, null, "miko-screen") }
+                    }
                 }
             }
         }
