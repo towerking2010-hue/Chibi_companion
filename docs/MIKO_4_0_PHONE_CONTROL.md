@@ -1,0 +1,44 @@
+# Miko 4.0 — Phone Control
+
+Miko 4.0 adds a user-enabled Android Accessibility Service so the assistant can interact with supported controls in other installed apps.
+
+## Setup
+
+1. Install Miko 4.0 and open it.
+2. Open Settings → Miko Control.
+3. Choose **Open Android Accessibility settings**.
+4. Find **Miko Control** in the installed services list and enable it.
+5. Review Android's warning and confirm only if you want Miko to operate other apps.
+6. Return to Miko. The Miko Control screen reports whether Android has enabled the service.
+
+This is a separate permission from the floating overlay permission.
+
+## Supported commands
+
+- `open WhatsApp` — launches an installed app (the existing launcher intent route).
+- `what's on my screen` — reads visible, exposed labels from the foreground app's accessibility tree.
+- `tap Chats` / `click Search` — taps a visible control whose label matches.
+- `type hello there` — enters text into the currently focused, non-password text field. It does not submit the form.
+- `scroll down` / `scroll up` — scrolls the active screen.
+- `go back`, `go home`, `open notifications`, `open quick settings` — invokes the corresponding Android global action.
+
+For labels that look consequential (for example Send, Delete, Pay, Purchase, Call, Share, or Publish), Miko asks for a second confirmation. Say `confirm tap` only after checking the current screen, or `cancel action` to cancel. The confirmation expires after 45 seconds.
+
+## Boundaries and privacy
+
+- Android requires the owner to enable the Accessibility Service manually. Miko cannot silently grant itself this permission.
+- The service reads the current accessibility tree only when a screen-reading or control command is requested; it does not maintain a transcript of screen events or upload screen contents.
+- Password fields are excluded from Miko's text-entry target and screen summary.
+- Some apps expose little or no accessibility information. Protected, secure, DRM, banking, custom-drawn, and certain system screens may block reading or interaction.
+- This is not unrestricted remote control. Android, individual apps, and the device manufacturer retain control over protected operations.
+- Miko does not silently send messages, make calls, purchase items, publish posts, or delete data. Review consequential actions in the app before confirming.
+- The first implementation is command-driven. It provides screen-label matching and direct actions, not an autonomous visual agent that can reliably complete every arbitrary multi-app workflow.
+
+## Device acceptance
+
+CI compilation is not device verification. Test on the Samsung Galaxy A31 / Android 12:
+- Enable and disable Miko Control in Android Accessibility settings.
+- Try a visible button tap, text entry, scrolling, Back/Home, and notification shade.
+- Test at least two apps from different developers, including one newly installed app.
+- Confirm password fields are not targeted and sensitive buttons request confirmation.
+- Confirm Miko remains stoppable and the floating companion still works.
