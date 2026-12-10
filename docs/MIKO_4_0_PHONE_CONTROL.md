@@ -6,9 +6,9 @@ Miko 4.0 adds a user-enabled Android Accessibility Service so the assistant can 
 
 1. Install Miko 4.0 and open it.
 2. Open Settings → Miko Control.
-3. Choose **Open Android Accessibility settings**.
-4. Find **Miko Control** in the installed services list and enable it.
-5. Review Android's warning and confirm only if you want Miko to operate other apps.
+3. Choose **Review disclosure & enable Miko Control**.
+4. Read the in-app screen-access disclosure. Choose **Not now** to decline, or **Agree & continue** to proceed.
+5. Android Accessibility settings opens. Find **Miko Control** and enable it only if you agree to the described access.
 6. Return to Miko. The Miko Control screen reports whether Android has enabled the service.
 
 This is a separate permission from the floating overlay permission.
@@ -51,3 +51,14 @@ Miko does not need to be selected as the phone's default Digital Assistant app. 
 When the selected phrase is detected, Miko opens the floating quick-chat panel directly through the overlay service. The listener then re-arms for the next wake phrase. This requires microphone permission and Android's Display over other apps permission. If overlay access is unavailable or Android blocks the service start, the notification provides a manual Talk to Miko fallback. Wake-word matching runs locally; it does not upload microphone audio to a cloud wake-word service.
 
 The Android assistant role, ASSIST intent activity, and VoiceInteractionService registration are not part of the setup anymore. Wake phrase activation is independent of Google's or Samsung's default assistant selection.
+
+
+## Accessibility disclosure and Play policy notes
+
+Miko is a general-purpose companion, not an accessibility tool whose primary purpose is assisting people with disabilities. The service therefore does not declare `android:isAccessibilityTool="true"`. Before opening Android Accessibility settings, Miko displays a separate in-app disclosure and requires the user to choose **Agree & continue**. **Not now** leaves the service disabled and the user can revisit the disclosure later.
+
+When a user requests a screen-reading or control task, Android exposes visible text, labels and control structure to Miko. The accessibility service and bounded task executor process that screen information on-device; they do not send it to an AI provider or keep a screen-history log. Password fields are excluded from Miko's extraction and text-entry paths, but other private information may be visible. Users are warned not to use the feature on banking, payment, authentication or other sensitive screens.
+
+Miko's cross-app actions are command-driven and bounded. The current multi-step workflow is a fixed YouTube search-and-select script; it is not a general autonomous agent that plans arbitrary actions. The user enables the Android service manually and remains able to disable it in system settings.
+
+Google Play distribution still requires the developer to complete any applicable AccessibilityService declaration, Data safety and privacy-policy requirements, and provide the review demonstration requested by Play Console. This code change does not itself constitute Google approval or a Play Protect reclassification.
