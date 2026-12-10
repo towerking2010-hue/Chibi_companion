@@ -31,6 +31,14 @@ class MikoAccessibilityService : AccessibilityService() {
         return (clickable ?: target).performAction(AccessibilityNodeInfo.ACTION_CLICK)
     }
 
+    fun tapFirstResultTitle(query: String): Boolean {
+        val root = rootInActiveWindow ?: return false
+        val target = findResultNode(root, query) ?: return false
+        var clickable: AccessibilityNodeInfo? = target
+        while (clickable != null && !clickable.isClickable) clickable = clickable.parent
+        return (clickable ?: target).performAction(AccessibilityNodeInfo.ACTION_CLICK)
+    }
+
     fun enterText(value: String): Boolean {
         val root = rootInActiveWindow ?: return false
         val field = findFocusedEditable(root) ?: return false
@@ -81,6 +89,18 @@ class MikoAccessibilityService : AccessibilityService() {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         startActivity(launch)
         return true
+    }
+
+    private fun findResultNode(node: AccessibilityNodeInfo, query: String): AccessibilityNodeInfo? {
+        val label = listOfNotNull(node.text?.toString(), node.contentDescription?.toString()).joinToString(" ").trim()
+        if (node.isVisibleToUser && !node.isEditable && !node.isPassword && label.contains(query, true) &&
+            (node.isClickable || node.parent?.isClickable == true)) return node
+        for (i in 0 until node.childCount) {
+            val child = node.getChild(i) ?: continue
+            val found = findResultNode(child, query)
+            if (found != null) return found
+        }
+        return null
     }
 
     private fun findMatchingNode(node: AccessibilityNodeInfo, query: String): AccessibilityNodeInfo? {
@@ -147,6 +167,7 @@ class MikoAccessibilityService : AccessibilityService() {
         }
         fun tap(query: String) = onServiceThread(false) { it.tapVisibleText(query) }
         fun type(value: String) = onServiceThread(false) { it.enterText(value) }
+        fun tapResultTitle(query: String) = onServiceThread(false) { it.tapFirstResultTitle(query) }
         fun scroll(direction: String) = onServiceThread(false) { it.scroll(direction) }
         fun back() = onServiceThread(false) { it.goBack() }
         fun home() = onServiceThread(false) { it.goHome() }
