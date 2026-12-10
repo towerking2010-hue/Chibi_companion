@@ -43,3 +43,11 @@ CI compilation is not device verification. Test on the Samsung Galaxy A31 / Andr
 - Test at least two apps from different developers, including one newly installed app.
 - Confirm password fields are not targeted and sensitive buttons request confirmation.
 - Confirm Miko remains stoppable and the floating companion still works.
+
+## Hands-free wake phrase (without Android default assistant)
+
+Miko does not need to be selected as the phone's default Digital Assistant app. In Miko → Settings → Voice, the user can enable an on-device wake phrase and choose either **Hey Miko** (recommended) or **Miko** (shorter, with a higher chance of accidental activation). The microphone foreground-service notification remains visible while wake-word detection is enabled.
+
+When the selected phrase is detected, Miko opens the floating quick-chat panel directly through the overlay service. The listener then re-arms for the next wake phrase. This requires microphone permission and Android's Display over other apps permission. If overlay access is unavailable or Android blocks the service start, the notification provides a manual Talk to Miko fallback. Wake-word matching runs locally; it does not upload microphone audio to a cloud wake-word service.
+
+The Android assistant role, ASSIST intent activity, and VoiceInteractionService registration are not part of the setup anymore. Wake phrase activation is independent of Google's or Samsung's default assistant selection.
