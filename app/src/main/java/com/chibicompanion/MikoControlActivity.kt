@@ -1,6 +1,7 @@
 package com.chibicompanion
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
@@ -42,8 +43,8 @@ class MikoControlActivity : Activity() {
                 "You must enable the service yourself in Android Settings. Miko reads screen content only when asked; this feature does not upload screen contents by itself. Banking, password, protected and some system screens may block access. Review sensitive actions before confirming them.",
                 13f, CompanionUi.muted))
         })
-        root.addView(CompanionUi.button(this, "Open Android Accessibility settings", true) {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        root.addView(CompanionUi.button(this, "Review disclosure & enable Miko Control", true) {
+            showAccessibilityDisclosure()
         }, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 54)))
         root.addView(CompanionUi.button(this, "Back to Miko", false) { finish() },
             LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 50)))
@@ -52,6 +53,21 @@ class MikoControlActivity : Activity() {
         refreshStatus()
     }
     override fun onResume() { super.onResume(); if (::status.isInitialized) refreshStatus() }
+    private fun showAccessibilityDisclosure() {
+        AlertDialog.Builder(this)
+            .setTitle("Miko Control: screen access")
+            .setMessage(
+                "When you ask Miko to inspect or control another app, Android makes visible screen text, labels and control structure available to Miko. Miko uses this information on your device to find the control or information needed for the specific command you gave. The accessibility service and supported task runner do not upload this screen information to an AI provider or keep a screen-history log.\n\n" +
+                "Miko skips password fields, but other private or sensitive information may still be visible to Android's accessibility system. Do not use Miko Control on banking, payment, authentication or other screens containing information you do not want processed.\n\n" +
+                "If you agree, Android Settings will open so you can enable Miko Control yourself. You can decline now and enable it later from this screen."
+            )
+            .setPositiveButton("Agree & continue") { _, _ ->
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
+            .setNegativeButton("Not now", null)
+            .show()
+    }
+
     private fun refreshStatus() {
         status.text = if (MikoAccessibilityService.isEnabled(this))
             "Control is enabled · Miko can interact with supported screens"
