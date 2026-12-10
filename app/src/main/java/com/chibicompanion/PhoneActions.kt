@@ -73,14 +73,6 @@ object PhoneActions {
             if (!MikoAccessibilityService.isEnabled(ctx)) return "Enable Miko Control in Settings → Miko Control to open Quick Settings."
             return if (MikoAccessibilityService.quickSettings()) "Opening Quick Settings." else "Android didn't open Quick Settings."
         }
-        if (lower.startsWith("open app ") || lower.startsWith("launch app ")) {
-            val name = if (lower.startsWith("open app ")) q.substring("open app ".length).trim()
-                else q.substring("launch app ".length).trim()
-            if (name.isBlank()) return "Which app should I open?"
-            if (!MikoAccessibilityService.isEnabled(ctx)) return "Enable Miko Control in Settings → Miko Control before I launch apps by name."
-            return if (MikoAccessibilityService.launchApp(name)) "Opening $name."
-                else "I couldn't find an installed app named '$name'."
-        }
         if (lower in listOf("show notes", "my notes", "open notes", "show my notes", "notes")) {
             ctx.startActivity(Intent(ctx, NotesActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             return "Here are your private notes. Keep all your brilliant ideas in one place! ♡"
@@ -346,7 +338,7 @@ object PhoneActions {
             ctx.startActivity(i); return "There! I opened a search for $term. Don't get distracted, okay?"
         }
         if (lower.startsWith("open ") || lower.startsWith("launch ")) {
-            val requested = q.substringAfter(' ').trim()
+            val requested = q.substringAfter(' ').trim().removePrefix("app ").trim()
             if (requested.isBlank()) return "Which app should I open?"
             val names = requested.split(Regex("\\s*(?:,|&|\\band\\b|\\bthen\\b)\\s*", RegexOption.IGNORE_CASE))
                 .map { it.trim() }.filter { it.isNotBlank() }
