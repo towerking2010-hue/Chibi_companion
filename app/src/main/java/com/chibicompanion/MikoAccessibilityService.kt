@@ -85,7 +85,7 @@ class MikoAccessibilityService : AccessibilityService() {
 
     private fun findMatchingNode(node: AccessibilityNodeInfo, query: String): AccessibilityNodeInfo? {
         val label = listOfNotNull(node.text?.toString(), node.contentDescription?.toString()).joinToString(" ").trim()
-        if (label.contains(query, true) && (node.isClickable || node.isFocusable || node.parent?.isClickable == true)) return node
+        if (node.isVisibleToUser && label.contains(query, true) && (node.isClickable || node.isFocusable || node.parent?.isClickable == true)) return node
         for (i in 0 until node.childCount) {
             val child = node.getChild(i) ?: continue
             val found = findMatchingNode(child, query)
@@ -95,7 +95,7 @@ class MikoAccessibilityService : AccessibilityService() {
     }
 
     private fun findFocusedEditable(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
-        if (node.isFocused && node.isEditable) return node
+        if (node.isFocused && node.isEditable && !node.isPassword) return node
         for (i in 0 until node.childCount) {
             val child = node.getChild(i) ?: continue
             val found = findFocusedEditable(child)
