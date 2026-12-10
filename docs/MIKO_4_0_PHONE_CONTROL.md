@@ -15,7 +15,8 @@ This is a separate permission from the floating overlay permission.
 
 ## Supported commands
 
-- `open WhatsApp` — launches an installed app (the existing launcher intent route).\n- `open YouTube and search for Counting Stars and play the first or second result` — runs the bounded YouTube workflow: opens YouTube, opens Search, enters the query, activates the visible keyboard Search/Go/Enter action, checks that the query appears in the results, then selects the first visible clickable matching title. It stops when a step cannot be verified. The selected result normally begins playback automatically; Miko does not claim that audio playback was heard or independently verified.
+- `open WhatsApp` — launches an installed app (the existing launcher intent route).
+- `open YouTube and search for Counting Stars and play the first or second result` — runs the bounded YouTube workflow: opens YouTube, opens Search, enters the query, activates the visible keyboard Search/Go/Enter action, checks that the query appears in the results, then selects the first visible clickable matching title. It stops when a step cannot be verified. The selected result normally begins playback automatically; Miko does not claim that audio playback was heard or independently verified.
 - `what's on my screen` — reads visible, exposed labels from the foreground app's accessibility tree.
 - `tap Chats` / `click Search` — taps a visible control whose label matches.
 - `type hello there` — enters text into the currently focused, non-password text field. It does not submit the form.
