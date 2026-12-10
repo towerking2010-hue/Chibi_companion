@@ -9,7 +9,7 @@ import android.os.Looper
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
-import android.graphics.Path
+import android.graphics.Path\nimport android.graphics.Rect
 import android.os.Bundle
 import android.provider.Settings
 import android.text.TextUtils
@@ -40,7 +40,11 @@ class MikoAccessibilityService : AccessibilityService() {
     }
 
     fun submitFocusedText(): Boolean {
-        return tapVisibleText("Search") || tapVisibleText("Go") || tapVisibleText("Enter")
+        val root = rootInActiveWindow ?: return false
+        val target = findKeyboardActionNode(root) ?: return false
+        var clickable: AccessibilityNodeInfo? = target
+        while (clickable != null && !clickable.isClickable) clickable = clickable.parent
+        return (clickable ?: target).performAction(AccessibilityNodeInfo.ACTION_CLICK)
     }
 
     fun enterText(value: String): Boolean {
@@ -93,6 +97,22 @@ class MikoAccessibilityService : AccessibilityService() {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         startActivity(launch)
         return true
+    }
+
+    private fun findKeyboardActionNode(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+        val label = listOfNotNull(node.text?.toString(), node.contentDescription?.toString()).joinToString(" ").trim()
+        val bounds = Rect()
+        node.getBoundsInScreen(bounds)
+        val lowerScreen = bounds.centerY() >= resources.displayMetrics.heightPixels * 0.52f
+        if (node.isVisibleToUser && lowerScreen && !node.isPassword &&
+            (label.equals("Search", true) || label.equals("Go", true) || label.equals("Enter", true)) &&
+            (node.isClickable || node.parent?.isClickable == true)) return node
+        for (i in 0 until node.childCount) {
+            val child = node.getChild(i) ?: continue
+            val found = findKeyboardActionNode(child)
+            if (found != null) return found
+        }
+        return null
     }
 
     private fun findResultNode(node: AccessibilityNodeInfo, query: String): AccessibilityNodeInfo? {
