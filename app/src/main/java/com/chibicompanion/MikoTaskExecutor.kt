@@ -56,8 +56,8 @@ object MikoTaskExecutor {
                 return "I opened YouTube Search, but couldn't enter the search text. Tap the search field and try again."
             }
             waitForUi(350)
-            if (!tap("Search", 2)) {
-                return "I entered '$query', but couldn't activate the keyboard's Search action. The search has not been submitted."
+            if (!MikoAccessibilityService.submit()) {
+                return "I entered '$query', but Android did not expose a Search action for the focused field. The search has not been submitted."
             }
             waitForUi(1800)
             current = screen()
