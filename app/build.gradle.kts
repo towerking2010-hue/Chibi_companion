@@ -11,8 +11,8 @@ android {
         applicationId = "com.chibicompanion"
         minSdk = 26
         targetSdk = 35
-        versionCode = 31
-        versionName = "3.0.0"
+        versionCode = 32
+        versionName = "4.0.0"
     }
 
     // Separate APKs avoid shipping native libraries for the wrong device ABI.
