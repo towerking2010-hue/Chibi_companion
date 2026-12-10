@@ -1,7 +1,6 @@
 package com.chibicompanion
 
 import android.app.Activity
-import android.app.role.RoleManager
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
@@ -28,9 +27,7 @@ class MainActivity : Activity() {
     private val importAnimationsRequest = 803
 
     private var waitingForOverlayPermission = false
-    private var waitingForAssistantSettings = false
     private var pendingOpenChat = false
-    private lateinit var setupButton: TextView
     private lateinit var floatingToggleButton: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -231,18 +228,12 @@ class MainActivity : Activity() {
             "Use the launcher shortcut for a fast summon, or keep her Quick Settings tile available while using your phone.",
             12f, CompanionUi.muted))
         presenceCard.addView(CompanionUi.button(this, "Set up summon & Quick Settings") { showSummonOptions() })
+        presenceCard.addView(CompanionUi.button(this, "Set up Hey Miko voice activation") {
+            startActivity(Intent(this, MikoVoiceSettingsActivity::class.java))
+        })
         presenceCard.addView(CompanionUi.button(this, "Import Miko's three mouth images") { pickMikoImages() })
         presenceCard.addView(CompanionUi.button(this, "Import Miko's 11 animations") { pickMikoAnimations() })
         root.addView(presenceCard)
-
-        val setupCard = CompanionUi.card(this, 18, Color.rgb(16, 26, 58))
-        setupCard.addView(CompanionUi.eyebrow(this, "OPTIONAL"))
-        setupCard.addView(CompanionUi.text(this,
-            "Choose Miko as your phone's digital assistant if your Android version and device support it. The floating shortcut works separately.",
-            12f, CompanionUi.muted))
-        setupButton = CompanionUi.button(this, "Set up phone assistant") { beginMikoSetup() }
-        setupCard.addView(setupButton)
-        root.addView(setupCard)
 
         root.addView(CompanionUi.text(this, "Private by default  ·  No paid AI calls unless you configure a provider",
             10f, CompanionUi.muted).apply { gravity = Gravity.CENTER; setPadding(0, CompanionUi.dp(this@MainActivity, 8), 0, 0) })
@@ -263,7 +254,6 @@ class MainActivity : Activity() {
                 .setInterpolator(android.view.animation.DecelerateInterpolator())
                 .start()
         }
-        refreshSetupButton()
         refreshFloatingButton()
         if (intent?.action == ACTION_SUMMON_MIKO) {
             window.decorView.post { summonMikoFromShortcut() }
@@ -417,54 +407,11 @@ class MainActivity : Activity() {
         else -> "evening"
     }
 
-    private fun isMikoDefaultAssistant(): Boolean =
-        Build.VERSION.SDK_INT >= 29 && getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_ASSISTANT)
-
-    private fun refreshSetupButton() {
-        if (::setupButton.isInitialized) setupButton.text =
-            if (isMikoDefaultAssistant()) "✓  Miko is your assistant" else "Set up phone assistant"
-    }
-
     private fun refreshFloatingButton() {
         if (::floatingToggleButton.isInitialized) {
             val running = MikoPresenceStore.isVisible(this)
             floatingToggleButton.text = if (running) "♡  Hide floating Miko" else "♡  Summon Miko"
         }
-    }
-
-    private fun beginMikoSetup() {
-        if (Build.VERSION.SDK_INT >= 29 && isMikoDefaultAssistant()) {
-            continueMikoSetup()
-            return
-        }
-        if (Build.VERSION.SDK_INT >= 29) {
-            val roleManager = getSystemService(RoleManager::class.java)
-            if (roleManager.isRoleAvailable(RoleManager.ROLE_ASSISTANT)) {
-                waitingForAssistantSettings = true
-                startActivityForResult(roleManager.createRequestRoleIntent(RoleManager.ROLE_ASSISTANT), 904)
-                return
-            }
-        }
-        waitingForAssistantSettings = true
-        try {
-            startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS))
-        } catch (_: Exception) {
-            waitingForAssistantSettings = false
-            try { startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
-            catch (_: Exception) {
-                Toast.makeText(this, "Open Settings → Apps → Choose default apps → Digital assistant app.", Toast.LENGTH_LONG).show()
-            }
-        }
-    }
-
-    private fun continueMikoSetup() {
-        refreshSetupButton()
-        if (!Settings.canDrawOverlays(this)) {
-            waitingForOverlayPermission = true
-            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
-            return
-        }
-        startMikoFloating()
     }
 
     private fun toggleFloatingCompanion() {
@@ -503,7 +450,7 @@ class MainActivity : Activity() {
         refreshFloatingButton()
     }
 
-    @Deprecated("Deprecated by Android; retained for compatibility with assistant setup and ZIP import")
+    @Deprecated("Retained for compatibility with ZIP import")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == importSpritesRequest) {
@@ -514,20 +461,12 @@ class MainActivity : Activity() {
             if (resultCode == RESULT_OK && data?.data != null) importMikoAnimations(data.data!!)
             return
         }
-        if (requestCode == 904) {
-            if (isMikoDefaultAssistant()) continueMikoSetup()
-            else Toast.makeText(this, "Miko wasn't selected. You can try again anytime.", Toast.LENGTH_LONG).show()
-        }
     }
 
     override fun onResume() {
         super.onResume()
         refreshSetupButton()
         refreshFloatingButton()
-        if (waitingForAssistantSettings) {
-            waitingForAssistantSettings = false
-            if (isMikoDefaultAssistant()) continueMikoSetup()
-        }
         if (waitingForOverlayPermission) {
             waitingForOverlayPermission = false
             if (Settings.canDrawOverlays(this)) {
