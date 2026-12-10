@@ -15,6 +15,7 @@ import android.media.MediaRecorder
 import android.os.Build
 import android.os.IBinder
 import android.os.Process
+import android.provider.Settings
 import android.util.Log
 import com.k2fsa.sherpa.onnx.FeatureConfig
 import com.k2fsa.sherpa.onnx.KeywordSpotter
@@ -28,14 +29,19 @@ object MikoWakeWordPreferences {
     private const val FILE = "miko_wake_word"
     private const val ENABLED = "enabled"
     private const val LAST_ERROR = "last_error"
-    fun lastError(context: android.content.Context) = context.getSharedPreferences(FILE, 0).getString(LAST_ERROR, "") ?: ""
-    fun setLastError(context: android.content.Context, value: String) { context.getSharedPreferences(FILE, 0).edit().putString(LAST_ERROR, value).apply() }
-    fun isEnabled(context: android.content.Context) =
-        context.getSharedPreferences(FILE, 0).getBoolean(ENABLED, false)
+    private const val WAKE_PHRASE = "wake_phrase"
+    private fun prefs(context: android.content.Context) = context.getSharedPreferences(FILE, 0)
+    fun lastError(context: android.content.Context) = prefs(context).getString(LAST_ERROR, "") ?: ""
+    fun setLastError(context: android.content.Context, value: String) { prefs(context).edit().putString(LAST_ERROR, value).apply() }
+    fun isEnabled(context: android.content.Context) = prefs(context).getBoolean(ENABLED, false)
     fun isNativeWakeWordSupported() = android.os.Process.is64Bit()
-    fun setEnabled(context: android.content.Context, enabled: Boolean) {
-        context.getSharedPreferences(FILE, 0).edit().putBoolean(ENABLED, enabled).apply()
+    fun setEnabled(context: android.content.Context, enabled: Boolean) { prefs(context).edit().putBoolean(ENABLED, enabled).apply() }
+    fun wakePhrase(context: android.content.Context) = prefs(context).getString(WAKE_PHRASE, "HEY MIKO") ?: "HEY MIKO"
+    fun setWakePhrase(context: android.content.Context, phrase: String) {
+        prefs(context).edit().putString(WAKE_PHRASE, if (phrase.equals("MIKO", true)) "MIKO" else "HEY MIKO").apply()
     }
+    fun wakePhraseLabel(context: android.content.Context) = if (wakePhrase(context) == "MIKO") "Miko" else "Hey Miko"
+    fun keywordAsset(context: android.content.Context) = if (wakePhrase(context) == "MIKO") "keywords_miko.txt" else "keywords_hey_miko.txt"
 }
 
 class MikoWakeWordService : Service() {
@@ -84,7 +90,7 @@ class MikoWakeWordService : Service() {
             }
             ACTION_RESUME -> {
                 if (MikoWakeWordPreferences.isEnabled(this)) {
-                    showListeningNotification("Listening for “Hey Miko” · on-device")
+                    showListeningNotification("Listening for “${MikoWakeWordPreferences.wakePhraseLabel(this)}” · on-device")
                     startListeningIfNeeded()
                 }
                 return START_STICKY
@@ -96,7 +102,7 @@ class MikoWakeWordService : Service() {
                     return START_NOT_STICKY
                 }
                 MikoWakeWordPreferences.setEnabled(this, true)
-                showListeningNotification("Listening for “Hey Miko” · on-device")
+                showListeningNotification("Listening for “${MikoWakeWordPreferences.wakePhraseLabel(this)}” · on-device")
                 startListeningIfNeeded()
                 return START_STICKY
             }
@@ -185,7 +191,7 @@ class MikoWakeWordService : Service() {
                 config = KeywordSpotterConfig(
                     featConfig = FeatureConfig(sampleRate = SAMPLE_RATE, featureDim = 80),
                     modelConfig = model,
-                    keywordsFile = "$modelDir/keywords.txt",
+                    keywordsFile = "$modelDir/${MikoWakeWordPreferences.keywordAsset(this)}",
                     keywordsScore = 1.7f,
                     keywordsThreshold = 0.30f,
                     maxActivePaths = 4
@@ -249,9 +255,22 @@ class MikoWakeWordService : Service() {
     private fun onWakePhraseDetected() {
         listening.set(false)
         MikoWakeWordPreferences.setLastError(this, "")
-        showListeningNotification("Hey Miko detected · opening your assistant")
-        val opened = MikoVoiceInteractionService.showWakeWordSession(this)
-        if (!opened) showListeningNotification("Hey Miko detected · set Miko as default assistant or tap Talk to Miko")
+        val opened = if (Settings.canDrawOverlays(this)) runCatching {
+            val intent = Intent(this, FloatingCompanionService::class.java).setAction("OPEN_CHAT")
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent)
+            true
+        }.getOrDefault(false) else false
+
+        showListeningNotification(
+            if (opened) "Miko opened · tap the mic or type your request"
+            else "Miko heard you · enable display over other apps or tap Talk to Miko"
+        )
+        android.os.Handler(mainLooper).postDelayed({
+            if (MikoWakeWordPreferences.isEnabled(this)) {
+                showListeningNotification("Listening for “${MikoWakeWordPreferences.wakePhraseLabel(this)}” · on-device")
+                startListeningIfNeeded()
+            }
+        }, 1800L)
     }
 
     override fun onDestroy() {
