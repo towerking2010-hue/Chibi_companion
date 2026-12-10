@@ -10,7 +10,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 import android.graphics.Path
-import android.os.Bundle\nimport android.os.Build
+import android.os.Bundle
 import android.provider.Settings
 import android.text.TextUtils
 import android.view.accessibility.AccessibilityEvent
@@ -40,10 +40,7 @@ class MikoAccessibilityService : AccessibilityService() {
     }
 
     fun submitFocusedText(): Boolean {
-        if (Build.VERSION.SDK_INT < 30) return false
-        val root = rootInActiveWindow ?: return false
-        val field = findFocusedEditable(root) ?: return false
-        return field.performAction(AccessibilityNodeInfo.ACTION_IME_ENTER)
+        return tapVisibleText("Search") || tapVisibleText("Go") || tapVisibleText("Enter")
     }
 
     fun enterText(value: String): Boolean {
@@ -173,7 +170,8 @@ class MikoAccessibilityService : AccessibilityService() {
             return result.get()
         }
         fun tap(query: String) = onServiceThread(false) { it.tapVisibleText(query) }
-        fun type(value: String) = onServiceThread(false) { it.enterText(value) }\n        fun submit() = onServiceThread(false) { it.submitFocusedText() }
+        fun type(value: String) = onServiceThread(false) { it.enterText(value) }
+        fun submit() = onServiceThread(false) { it.submitFocusedText() }
         fun tapResultTitle(query: String) = onServiceThread(false) { it.tapFirstResultTitle(query) }
         fun scroll(direction: String) = onServiceThread(false) { it.scroll(direction) }
         fun back() = onServiceThread(false) { it.goBack() }
