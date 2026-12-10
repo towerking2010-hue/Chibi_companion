@@ -15,7 +15,7 @@ This is a separate permission from the floating overlay permission.
 
 ## Supported commands
 
-- `open WhatsApp` — launches an installed app (the existing launcher intent route).
+- `open WhatsApp` — launches an installed app (the existing launcher intent route).\n- `open YouTube and search for Counting Stars and play the first or second result` — runs the bounded YouTube workflow: opens YouTube, opens Search, enters the query, activates the visible keyboard Search/Go/Enter action, checks that the query appears in the results, then selects the first visible clickable matching title. It stops when a step cannot be verified. The selected result normally begins playback automatically; Miko does not claim that audio playback was heard or independently verified.
 - `what's on my screen` — reads visible, exposed labels from the foreground app's accessibility tree.
 - `tap Chats` / `click Search` — taps a visible control whose label matches.
 - `type hello there` — enters text into the currently focused, non-password text field. It does not submit the form.
@@ -32,7 +32,7 @@ For labels that look consequential (for example Send, Delete, Pay, Purchase, Cal
 - Some apps expose little or no accessibility information. Protected, secure, DRM, banking, custom-drawn, and certain system screens may block reading or interaction.
 - This is not unrestricted remote control. Android, individual apps, and the device manufacturer retain control over protected operations.
 - Miko does not silently send messages, make calls, purchase items, publish posts, or delete data. Review consequential actions in the app before confirming.
-- The first implementation is command-driven. It provides screen-label matching and direct actions, not an autonomous visual agent that can reliably complete every arbitrary multi-app workflow.
+- The first implementation is command-driven. It includes one bounded multi-step workflow for YouTube search and result selection; other apps use screen-label matching and direct actions, not a general autonomous agent that can reliably complete every arbitrary multi-app workflow.
 
 ## Device acceptance
 
