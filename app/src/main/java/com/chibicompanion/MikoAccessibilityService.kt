@@ -9,7 +9,8 @@ import android.os.Looper
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
-import android.graphics.Path\nimport android.graphics.Rect
+import android.graphics.Path
+import android.graphics.Rect
 import android.os.Bundle
 import android.provider.Settings
 import android.text.TextUtils
