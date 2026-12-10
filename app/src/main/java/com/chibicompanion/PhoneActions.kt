@@ -9,6 +9,70 @@ object PhoneActions {
         return try {
         val q=raw.trim()
         val lower=q.lowercase()
+        if (lower == "cancel action") {
+            ctx.getSharedPreferences("miko_control", Context.MODE_PRIVATE).edit().remove("pending_tap").remove("pending_tap_at").apply()
+            return "Okay, I cancelled that action."
+        }
+        if (lower == "confirm tap") {
+            if (!MikoAccessibilityService.isEnabled(ctx)) return "Enable Miko Control in Settings first."
+            val prefs = ctx.getSharedPreferences("miko_control", Context.MODE_PRIVATE)
+            val pending = prefs.getString("pending_tap", null) ?: return "There isn't an action waiting for confirmation."
+            val created = prefs.getLong("pending_tap_at", 0L)
+            prefs.edit().remove("pending_tap").remove("pending_tap_at").apply()
+            if (System.currentTimeMillis() - created > 45_000L) return "That confirmation expired. Ask me to tap it again."
+            return if (MikoAccessibilityService.tap(pending)) "Done. I tapped '$pending'." else "I couldn't find '$pending' on the current screen."
+        }
+        if (lower in setOf("what's on my screen", "what is on my screen", "read my screen", "inspect my screen", "describe this screen", "what can you see")) {
+            if (MikoAccessibilityService.isEnabled(ctx)) return MikoAccessibilityService.screenSummary()
+        }
+        if (lower.startsWith("tap ") || lower.startsWith("click ") || lower.startsWith("press button ")) {
+            val target = when {
+                lower.startsWith("tap ") -> q.substring(4).trim()
+                lower.startsWith("click ") -> q.substring(6).trim()
+                else -> q.substring("press button ".length).trim()
+            }.removePrefix("the ").trim()
+            if (target.isBlank()) return "Tell me the label of the button or item to tap."
+            if (!MikoAccessibilityService.isEnabled(ctx)) return "To control other apps, enable Miko Control in Settings → Miko Control first."
+            val sensitive = Regex("\\b(send|submit|pay|purchase|buy|delete|remove|transfer|confirm|call|order|post|publish|share|install|uninstall)\\b", RegexOption.IGNORE_CASE).containsMatchIn(target)
+            if (sensitive) {
+                ctx.getSharedPreferences("miko_control", Context.MODE_PRIVATE).edit()
+                    .putString("pending_tap", target).putLong("pending_tap_at", System.currentTimeMillis()).apply()
+                return "That button may send, change, or remove something. If you've checked the screen and want me to tap '$target', say 'confirm tap'. Say 'cancel action' to stop."
+            }
+            return if (MikoAccessibilityService.tap(target)) "Done. I tapped '$target'." else "I couldn't find a tappable item labelled '$target' on this screen."
+        }
+        if (lower.startsWith("type ") || lower.startsWith("enter text ") || lower.startsWith("write ")) {
+            val value = when {
+                lower.startsWith("type ") -> q.substring(5)
+                lower.startsWith("enter text ") -> q.substring("enter text ".length)
+                else -> q.substring(6)
+            }.trim()
+            if (value.isBlank()) return "Tell me what text to enter."
+            if (!MikoAccessibilityService.isEnabled(ctx)) return "Enable Miko Control in Settings → Miko Control before I can type in other apps."
+            return if (MikoAccessibilityService.type(value)) "I entered that text in the focused field. I haven't submitted it."
+                else "I couldn't find a focused text field. Tap the field first, then ask me to type."
+        }
+        if (lower in setOf("scroll down", "swipe down", "scroll up", "swipe up")) {
+            if (!MikoAccessibilityService.isEnabled(ctx)) return "Enable Miko Control in Settings → Miko Control to scroll in other apps."
+            val direction = if (lower.endsWith("up")) "up" else "down"
+            return if (MikoAccessibilityService.scroll(direction)) "Scrolled $direction."
+                else "I couldn't scroll this screen."
+        }
+        if (lower in setOf("go back", "press back", "back")) {
+            if (!MikoAccessibilityService.isEnabled(ctx)) return "Enable Miko Control in Settings → Miko Control to use Back from Miko."
+            return if (MikoAccessibilityService.back()) "Going back." else "Android didn't accept the Back action."
+        }
+        if (lower in setOf("go home", "home screen", "press home", "go to home screen")) {
+            if (MikoAccessibilityService.isEnabled(ctx)) return if (MikoAccessibilityService.home()) "Taking you home." else "Android didn't accept the Home action."
+        }
+        if (lower in setOf("open notifications", "show notifications")) {
+            if (!MikoAccessibilityService.isEnabled(ctx)) return "Enable Miko Control in Settings → Miko Control to open notifications."
+            return if (MikoAccessibilityService.notifications()) "Opening notifications." else "Android didn't open notifications."
+        }
+        if (lower in setOf("open quick settings", "show quick settings")) {
+            if (!MikoAccessibilityService.isEnabled(ctx)) return "Enable Miko Control in Settings → Miko Control to open Quick Settings."
+            return if (MikoAccessibilityService.quickSettings()) "Opening Quick Settings." else "Android didn't open Quick Settings."
+        }
         if (lower in listOf("show notes", "my notes", "open notes", "show my notes", "notes")) {
             ctx.startActivity(Intent(ctx, NotesActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             return "Here are your private notes. Keep all your brilliant ideas in one place! ♡"
@@ -274,7 +338,7 @@ object PhoneActions {
             ctx.startActivity(i); return "There! I opened a search for $term. Don't get distracted, okay?"
         }
         if (lower.startsWith("open ") || lower.startsWith("launch ")) {
-            val requested = q.substringAfter(' ').trim()
+            val requested = q.substringAfter(' ').trim().removePrefix("app ").trim()
             if (requested.isBlank()) return "Which app should I open?"
             val names = requested.split(Regex("\\s*(?:,|&|\\band\\b|\\bthen\\b)\\s*", RegexOption.IGNORE_CASE))
                 .map { it.trim() }.filter { it.isNotBlank() }

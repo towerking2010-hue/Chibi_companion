@@ -16,6 +16,7 @@ import android.widget.Toast
 class MikoSettingsHubActivity : Activity() {
     private var voiceSummary: android.widget.TextView? = null
     private var companionSummary: android.widget.TextView? = null
+    private var controlSummary: android.widget.TextView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,6 +36,9 @@ class MikoSettingsHubActivity : Activity() {
         }
         companionSummary = addSetting(root, "Floating companion", companionDescription()) {
             toggleFloating()
+        }
+        controlSummary = addSetting(root, "Miko Control", controlDescription()) {
+            startActivity(Intent(this, MikoControlActivity::class.java))
         }
         addSetting(root, "Advanced settings", "Provider keys, memory, trusted actions and technical controls") {
             startActivity(Intent(this, SettingsActivity::class.java))
@@ -62,11 +66,14 @@ class MikoSettingsHubActivity : Activity() {
         "Natural offline voice installed" else "Set up Miko's natural voice"
     private fun companionDescription() = if (MikoPresenceStore.isVisible(this))
         "Miko is visible above your apps" else "Show Miko over other apps"
+    private fun controlDescription() = if (MikoAccessibilityService.isEnabled(this))
+        "Cross-app controls are enabled" else "Set up permission to operate supported apps"
 
     override fun onResume() {
         super.onResume()
         voiceSummary?.text = voiceDescription()
         companionSummary?.text = companionDescription()
+        controlSummary?.text = controlDescription()
     }
 
     private fun toggleFloating() {

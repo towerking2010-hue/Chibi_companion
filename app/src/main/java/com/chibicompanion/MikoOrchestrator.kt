@@ -23,6 +23,10 @@ data class MikoReply(
  */
 object MikoOrchestrator {
     fun reply(context: Context, message: String): MikoReply {
+        MikoTaskExecutor.tryRun(context, message)?.let {
+            return MikoReply(it, MikoReplySource.PHONE_ACTION)
+        }
+
         CompanionMemory.handleExplicitRequest(context, message)?.let {
             return MikoReply(it, MikoReplySource.MEMORY)
         }

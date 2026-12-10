@@ -53,12 +53,15 @@ jobs:
           cp "/tmp/miko-kws/${MODEL_DIR}/bpe.model" app/src/main/assets/kws/bpe.model
           # Generate the exact custom wake phrase in the model's required BPE token format.
           python3 -m pip install --disable-pip-version-check "sherpa-onnx==1.13.8" sentencepiece click pypinyin
-          printf 'HEY MIKO\n' > /tmp/miko-kws/keywords_raw.txt
-          sherpa-onnx-cli text2token \
-            --tokens "/tmp/miko-kws/${MODEL_DIR}/tokens.txt" \
-            --tokens-type bpe \
-            --bpe-model "/tmp/miko-kws/${MODEL_DIR}/bpe.model" \
-            /tmp/miko-kws/keywords_raw.txt app/src/main/assets/kws/keywords.txt
+          printf 'HEY MIKO\n' > /tmp/miko-kws/keywords_hey_miko_raw.txt
+          printf 'MIKO\n' > /tmp/miko-kws/keywords_miko_raw.txt
+          for phrase in hey_miko miko; do
+            sherpa-onnx-cli text2token \
+              --tokens "/tmp/miko-kws/${MODEL_DIR}/tokens.txt" \
+              --tokens-type bpe \
+              --bpe-model "/tmp/miko-kws/${MODEL_DIR}/bpe.model" \
+              "/tmp/miko-kws/keywords_${phrase}_raw.txt" "app/src/main/assets/kws/keywords_${phrase}.txt"
+          done
       - uses: gradle/gradle-build-action@v3
         with:
           gradle-version: '8.9'
