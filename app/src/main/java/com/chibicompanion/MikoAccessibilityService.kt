@@ -4,6 +4,11 @@ import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.content.Context
 import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 import android.graphics.Path
 import android.os.Bundle
 import android.provider.Settings
@@ -67,11 +72,13 @@ class MikoAccessibilityService : AccessibilityService() {
     }
 
     fun launchAppByName(name: String): Boolean {
-        val app = packageManager.getInstalledApplications(0).firstOrNull { info ->
-            packageManager.getApplicationLabel(info).toString().let { it.equals(name.trim(), true) || it.contains(name.trim(), true) }
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val app = packageManager.queryIntentActivities(launcher, 0).firstOrNull { info ->
+            info.loadLabel(packageManager).toString().let { it.equals(name.trim(), true) || it.contains(name.trim(), true) }
         } ?: return false
-        val launch = packageManager.getLaunchIntentForPackage(app.packageName) ?: return false
-        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val launch = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            .setClassName(app.activityInfo.packageName, app.activityInfo.name)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         startActivity(launch)
         return true
     }
@@ -126,14 +133,26 @@ class MikoAccessibilityService : AccessibilityService() {
             val enabled = Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
             return TextUtils.SimpleStringSplitter(':').run { setString(enabled); any { it.equals(expected, true) } }
         }
-        fun tap(query: String) = active?.tapVisibleText(query) ?: false
-        fun type(value: String) = active?.enterText(value) ?: false
-        fun scroll(direction: String) = active?.scroll(direction) ?: false
-        fun back() = active?.goBack() ?: false
-        fun home() = active?.goHome() ?: false
-        fun notifications() = active?.showNotifications() ?: false
-        fun quickSettings() = active?.showQuickSettings() ?: false
-        fun screenSummary() = active?.describeCurrentScreen() ?: "Enable Miko Control in Android Accessibility settings first."
-        fun launchApp(name: String) = active?.launchAppByName(name) ?: false
+        private fun <T> onServiceThread(fallback: T, block: (MikoAccessibilityService) -> T): T {
+            val service = active ?: return fallback
+            if (Looper.myLooper() == Looper.getMainLooper()) return runCatching { block(service) }.getOrDefault(fallback)
+            val result = AtomicReference<T>(fallback)
+            val latch = CountDownLatch(1)
+            Handler(Looper.getMainLooper()).post {
+                result.set(runCatching { block(service) }.getOrDefault(fallback))
+                latch.countDown()
+            }
+            latch.await(2, TimeUnit.SECONDS)
+            return result.get()
+        }
+        fun tap(query: String) = onServiceThread(false) { it.tapVisibleText(query) }
+        fun type(value: String) = onServiceThread(false) { it.enterText(value) }
+        fun scroll(direction: String) = onServiceThread(false) { it.scroll(direction) }
+        fun back() = onServiceThread(false) { it.goBack() }
+        fun home() = onServiceThread(false) { it.goHome() }
+        fun notifications() = onServiceThread(false) { it.showNotifications() }
+        fun quickSettings() = onServiceThread(false) { it.showQuickSettings() }
+        fun screenSummary() = onServiceThread("Enable Miko Control in Android Accessibility settings first.") { it.describeCurrentScreen() }
+        fun launchApp(name: String) = onServiceThread(false) { it.launchAppByName(name) }
     }
 }
