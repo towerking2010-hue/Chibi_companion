@@ -426,7 +426,6 @@ class MainActivity : Activity() {
             }
             startMikoFloating()
         }
-        refreshSetupButton()
         refreshFloatingButton()
     }
 
@@ -446,7 +445,6 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent)
         MikoPresenceStore.setVisible(this, true)
         Toast.makeText(this, "Miko is ready ♡", Toast.LENGTH_SHORT).show()
-        refreshSetupButton()
         refreshFloatingButton()
     }
 
@@ -465,7 +463,6 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        refreshSetupButton()
         refreshFloatingButton()
         if (waitingForOverlayPermission) {
             waitingForOverlayPermission = false
