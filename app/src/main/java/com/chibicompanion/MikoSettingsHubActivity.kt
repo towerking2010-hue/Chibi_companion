@@ -6,7 +6,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.view.Gravity
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -14,9 +13,8 @@ import android.widget.Toast
 
 /** Small settings index. Detailed/rare controls stay behind Advanced settings. */
 class MikoSettingsHubActivity : Activity() {
-    private var voiceSummary: android.widget.TextView? = null
-    private var companionSummary: android.widget.TextView? = null
-    private var controlSummary: android.widget.TextView? = null
+    private var voiceSummary: TextView? = null
+    private var companionSummary: TextView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,14 +28,11 @@ class MikoSettingsHubActivity : Activity() {
         root.addView(CompanionUi.eyebrow(this, "MIKO"))
         root.addView(CompanionUi.heading(this, "Settings", 28f))
         root.addView(CompanionUi.text(this, "Keep the essentials close. Everything else stays out of your way.", 13f, CompanionUi.muted))
-
         voiceSummary = addSetting(root, "Voice", voiceDescription()) {
             startActivity(Intent(this, MikoVoiceSettingsActivity::class.java))
         }
-        companionSummary = addSetting(root, "Floating companion", companionDescription()) {
-            toggleFloating()
-        }
-        controlSummary = addSetting(root, "Miko Control", controlDescription()) {
+        companionSummary = addSetting(root, "Floating companion", companionDescription()) { toggleFloating() }
+        addSetting(root, "Phone control", "Not included in this permission-minimized sideload edition") {
             startActivity(Intent(this, MikoControlActivity::class.java))
         }
         addSetting(root, "Advanced settings", "Provider keys, memory, trusted actions and technical controls") {
@@ -66,14 +61,11 @@ class MikoSettingsHubActivity : Activity() {
         "Natural offline voice installed" else "Set up Miko's natural voice"
     private fun companionDescription() = if (MikoPresenceStore.isVisible(this))
         "Miko is visible above your apps" else "Show Miko over other apps"
-    private fun controlDescription() = if (MikoAccessibilityService.isEnabled(this))
-        "Cross-app controls are enabled" else "Set up permission to operate supported apps"
 
     override fun onResume() {
         super.onResume()
         voiceSummary?.text = voiceDescription()
         companionSummary?.text = companionDescription()
-        controlSummary?.text = controlDescription()
     }
 
     private fun toggleFloating() {
