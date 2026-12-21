@@ -34,16 +34,16 @@ class MikoToolsActivity : Activity() {
             setBackgroundColor(CompanionUi.bg)
         }
         content.addView(CompanionUi.eyebrow(this, "MIKO"))
-        content.addView(CompanionUi.heading(this, "Library", 28f))
-        content.addView(CompanionUi.text(this, "Your everyday spaces, gathered in one place.", 13f, CompanionUi.muted))
+        content.addView(CompanionUi.heading(this, "Studio", 30f))
+        content.addView(CompanionUi.text(this, "A few places to make, explore and unwind.", 13f, CompanionUi.muted))
         content.addView(deviceStatus())
 
-        section(content, "ORGANISE")
+        section(content, "GET THINGS DONE")
         featureRow(content,
             Triple("Tasks", "Plans and reminders", { startActivity(Intent(this, TasksActivity::class.java)) }),
             Triple("Notes", "Private notes", { startActivity(Intent(this, NotesActivity::class.java)) }))
 
-        section(content, "YOUR CONTENT")
+        section(content, "YOUR COLLECTION")
         featureRow(content,
             Triple("Files", "Folders you choose", { startActivity(Intent(this, MikoFilesActivity::class.java)) }),
             Triple("Downloads", "Saved web files", { startActivity(Intent(this, MikoDownloadsActivity::class.java)) }))
@@ -51,7 +51,7 @@ class MikoToolsActivity : Activity() {
             Triple("Gallery", "Pictures you select", { startActivity(Intent(this, MikoGalleryActivity::class.java)) }),
             Triple("PDF reader", "Read selected documents", { startActivity(Intent(this, MikoReaderActivity::class.java)) }))
 
-        section(content, "EXPLORE & UNWIND")
+        section(content, "PLAY & EXPLORE")
         featureRow(content,
             Triple("Web", "Search and read online", { startActivity(Intent(this, ExploreActivity::class.java)) }),
             Triple("Games", "Play with Miko", { startActivity(Intent(this, MikoGamesActivity::class.java)) }))
@@ -59,7 +59,7 @@ class MikoToolsActivity : Activity() {
             Triple("Miko's room", "Spend a little time together", { startActivity(Intent(this, MikoRoomActivity::class.java)) }),
             Triple("Local media", "Play audio from your phone", { startActivity(Intent(this, MikoMediaActivity::class.java)) }))
 
-        section(content, "PHONE")
+        section(content, "DEVICE")
         featureRow(content,
             Triple("Device controls", "Flashlight, volume and settings", { showDeviceControls() }),
             Triple("Contacts & messages", "Open Android's safe compose screens", { showCommunicationOptions() }))
