@@ -3,12 +3,14 @@ package com.chibicompanion
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 
-/** Four destinations only: Home, Chat, Library and Settings. */
+/** Miko 5.0's compact floating dock. Four destinations, icon-led and thumb friendly. */
 object MikoHubNavigation {
     fun attach(activity: Activity, content: View, selected: String): View {
         val shell = LinearLayout(activity).apply {
@@ -16,32 +18,44 @@ object MikoHubNavigation {
             setBackgroundColor(CompanionUi.bg)
         }
         shell.addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
-        val bar = LinearLayout(activity).apply {
+        val dockWrap = LinearLayout(activity).apply {
+            gravity = Gravity.CENTER
+            setPadding(CompanionUi.dp(activity, 22), CompanionUi.dp(activity, 5),
+                CompanionUi.dp(activity, 22), CompanionUi.dp(activity, 10))
+            setBackgroundColor(Color.TRANSPARENT)
+        }
+        val dock = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setBackgroundColor(CompanionUi.surface)
-            setPadding(CompanionUi.dp(activity, 8), CompanionUi.dp(activity, 5),
-                CompanionUi.dp(activity, 8), CompanionUi.dp(activity, 5))
+            background = GradientDrawable().apply {
+                setColor(Color.WHITE)
+                cornerRadius = CompanionUi.dp(activity, 25).toFloat()
+                setStroke(CompanionUi.dp(activity, 1), CompanionUi.stroke)
+            }
+            elevation = CompanionUi.dp(activity, 9).toFloat()
+            setPadding(CompanionUi.dp(activity, 7), CompanionUi.dp(activity, 6),
+                CompanionUi.dp(activity, 7), CompanionUi.dp(activity, 6))
         }
-        listOf(
-            Pair("home", "Home"),
-            Pair("chat", "Chat"),
-            Pair("library", "Library"),
-            Pair("settings", "Settings")
-        ).forEach { (key, label) ->
+        val destinations = listOf(
+            Triple("home", "⌂", "Home"),
+            Triple("chat", "✧", "Talk"),
+            Triple("library", "▦", "Discover"),
+            Triple("settings", "⚙", "You")
+        )
+        destinations.forEach { (key, glyph, label) ->
             val active = key == selected || (key == "library" && selected in setOf("tools", "arcade", "explore"))
-            val item = TextView(activity).apply {
-                text = label
+            val item = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                textSize = 11f
-                setTypeface(android.graphics.Typeface.DEFAULT, if (active) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
-                setTextColor(if (active) CompanionUi.accent else CompanionUi.muted)
-                minHeight = CompanionUi.dp(activity, 48)
-                setPadding(CompanionUi.dp(activity, 6), CompanionUi.dp(activity, 8), CompanionUi.dp(activity, 6), CompanionUi.dp(activity, 8))
-                background = if (active) CompanionUi.panel(activity, CompanionUi.surfaceRaised, 14) else null
+                setPadding(CompanionUi.dp(activity, 4), CompanionUi.dp(activity, 4),
+                    CompanionUi.dp(activity, 4), CompanionUi.dp(activity, 4))
                 isClickable = true
                 isFocusable = true
                 contentDescription = label
+                background = if (active) GradientDrawable().apply {
+                    setColor(Color.rgb(241, 237, 253))
+                    cornerRadius = CompanionUi.dp(activity, 18).toFloat()
+                } else null
                 setOnClickListener {
                     if (active) return@setOnClickListener
                     val target = when (key) {
@@ -54,9 +68,24 @@ object MikoHubNavigation {
                     activity.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
                 }
             }
-            bar.addView(item, LinearLayout.LayoutParams(0, -1, 1f))
+            item.addView(TextView(activity).apply {
+                text = glyph
+                textSize = 21f
+                gravity = Gravity.CENTER
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                setTextColor(if (active) CompanionUi.accent else CompanionUi.muted)
+            }, LinearLayout.LayoutParams(CompanionUi.dp(activity, 52), CompanionUi.dp(activity, 27)))
+            item.addView(TextView(activity).apply {
+                text = label
+                textSize = 9f
+                gravity = Gravity.CENTER
+                setTextColor(if (active) CompanionUi.accent else CompanionUi.muted)
+                typeface = Typeface.create("sans-serif-medium", if (active) Typeface.BOLD else Typeface.NORMAL)
+            })
+            dock.addView(item, LinearLayout.LayoutParams(0, -2, 1f))
         }
-        shell.addView(bar, LinearLayout.LayoutParams(-1, CompanionUi.dp(activity, 58)))
+        dockWrap.addView(dock, LinearLayout.LayoutParams(-1, -2))
+        shell.addView(dockWrap, LinearLayout.LayoutParams(-1, -2))
         return shell
     }
 }
