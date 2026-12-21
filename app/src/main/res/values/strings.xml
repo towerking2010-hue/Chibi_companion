@@ -3,6 +3,4 @@
     <string name="screen_awareness_description">Miko checks only the screen positions of visible controls and text blocks to move her avatar away from important areas. She does not read the text or capture screen contents.</string>
     <string name="shortcut_summon_miko">Summon Miko</string>
     <string name="shortcut_summon_miko_long">Bring your floating chibi companion back</string>
-    <string name="miko_accessibility_description">Miko Control reads visible screen labels and operates controls only to carry out a command you explicitly give. Password fields are excluded. Screen content is processed on this device and is not automatically uploaded.</string>
-    <string name="miko_accessibility_summary">Optional, user-enabled cross-app control. Miko accesses the active screen only for a user-requested action; password fields are excluded.</string>
 </resources>
