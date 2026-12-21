@@ -53,6 +53,9 @@ class MikoSettingsHubActivity : Activity() {
         companionSummary = setting(root, "Keep her nearby", companionDescription(), "♡") { toggleFloating() }
 
         section(root, "YOUR SPACE")
+        setting(root, "Miko's expressions", "Choose her greeting and preview her moods", "❀") {
+            startActivity(Intent(this, MikoCharacterActivity::class.java))
+        }
         setting(root, "Conversations & memory", "Manage your chat history and what Miko remembers", "✧") {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
