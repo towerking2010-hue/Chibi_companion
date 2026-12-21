@@ -56,7 +56,7 @@ class MikoChallengeActivity:Activity() {
     MikoGameAudio.effect("win")
    }
   }
-  val task=Runnable { if(stage==1) { stage=2; started=System.currentTimeMillis(); status.text="TAP NOW!"; action.text="TAP!"; action.setTextColor(Color.WHITE); action.background=CompanionUi.gradient(this,Color.rgb(22,150,100),Color.rgb(30,205,150),16) } }
+  val task=Runnable { if(stage==1) { stage=2; started=System.currentTimeMillis(); status.text="TAP NOW!"; action.text="TAP!"; action.setTextColor(Color.WHITE); action.background=CompanionUi.gradient(this,Color.rgb(91,165,137),Color.rgb(130,207,180),16) } }
   reactionTask=task
   handler.postDelayed(task,Random.nextLong(1300L,3600L))
  }
