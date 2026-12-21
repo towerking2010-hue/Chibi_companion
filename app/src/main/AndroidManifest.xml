@@ -9,7 +9,7 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-permission android:name="android.permission.CAMERA"/>
     <queries><intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent></queries>
-    <application android:allowBackup="false" android:label="Miko" android:icon="@drawable/miko_launcher_art" android:theme="@style/MikoTheme">
+    <application android:allowBackup="false" android:label="Miko" android:icon="@drawable/miko_launcher_icon" android:theme="@style/MikoTheme">
         <activity android:name=".ScreenCaptureActivity" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
         <activity android:name=".TasksActivity" android:exported="false"/>
         <activity android:name=".MikoGamesActivity" android:exported="false"/>
