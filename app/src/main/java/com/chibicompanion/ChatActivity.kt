@@ -66,26 +66,35 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
         transcriptCard.addView(transcriptScroll,LinearLayout.LayoutParams(-1,0,1f))
         val cardLp=LinearLayout.LayoutParams(-1,0,1f); cardLp.topMargin=CompanionUi.dp(this,12); cardLp.bottomMargin=CompanionUi.dp(this,10)
         root.addView(transcriptCard,cardLp)
-        val composer=LinearLayout(this).apply { gravity=Gravity.CENTER_VERTICAL; orientation=LinearLayout.HORIZONTAL }
-        input=EditText(this).apply {
-            hint="Say something to Miko…"; textSize=14f; maxLines=4
-            setTextColor(CompanionUi.ink); setHintTextColor(CompanionUi.muted)
-            background=CompanionUi.panel(this@ChatActivity,CompanionUi.surfaceRaised,18)
-            minHeight=CompanionUi.dp(this@ChatActivity,50)
-            setPadding(CompanionUi.dp(this@ChatActivity,14),CompanionUi.dp(this@ChatActivity,12),CompanionUi.dp(this@ChatActivity,14),CompanionUi.dp(this@ChatActivity,12))
+        val composer = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            orientation = LinearLayout.HORIZONTAL
+            background = CompanionUi.panel(this@ChatActivity, CompanionUi.white, 24)
+            setPadding(CompanionUi.dp(this@ChatActivity, 6), CompanionUi.dp(this@ChatActivity, 6),
+                CompanionUi.dp(this@ChatActivity, 6), CompanionUi.dp(this@ChatActivity, 6))
+            elevation = CompanionUi.dp(this@ChatActivity, 3).toFloat()
         }
-        composer.addView(CompanionUi.button(this, "+") { showAttachmentActions() },
-            LinearLayout.LayoutParams(CompanionUi.dp(this, 46), CompanionUi.dp(this, 50)).apply {
-                marginEnd = CompanionUi.dp(this@ChatActivity, 6)
-            })
+        input = EditText(this).apply {
+            hint = "Write to Miko…"
+            textSize = 14f
+            maxLines = 4
+            setTextColor(CompanionUi.ink)
+            setHintTextColor(CompanionUi.muted)
+            background = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
+            minHeight = CompanionUi.dp(this@ChatActivity, 46)
+            setPadding(CompanionUi.dp(this@ChatActivity, 10), CompanionUi.dp(this@ChatActivity, 10),
+                CompanionUi.dp(this@ChatActivity, 4), CompanionUi.dp(this@ChatActivity, 10))
+        }
+        composer.addView(CompanionUi.button(this, "＋") { showAttachmentActions() },
+            LinearLayout.LayoutParams(CompanionUi.dp(this, 42), CompanionUi.dp(this, 44)))
         composer.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
-        composer.addView(CompanionUi.button(this, "Voice") { startVoiceInput() },
-            LinearLayout.LayoutParams(CompanionUi.dp(this, 54), CompanionUi.dp(this, 50)).apply {
-                marginStart = CompanionUi.dp(this@ChatActivity, 6)
+        composer.addView(CompanionUi.button(this, "◖") { startVoiceInput() },
+            LinearLayout.LayoutParams(CompanionUi.dp(this, 42), CompanionUi.dp(this, 44)).apply {
+                marginStart = CompanionUi.dp(this@ChatActivity, 4)
             })
-        composer.addView(CompanionUi.button(this, "Send", true) { sendMessage() },
-            LinearLayout.LayoutParams(CompanionUi.dp(this, 58), CompanionUi.dp(this, 50)).apply {
-                marginStart = CompanionUi.dp(this@ChatActivity, 6)
+        composer.addView(CompanionUi.button(this, "↑", true) { sendMessage() },
+            LinearLayout.LayoutParams(CompanionUi.dp(this, 46), CompanionUi.dp(this, 46)).apply {
+                marginStart = CompanionUi.dp(this@ChatActivity, 4)
             })
         root.addView(composer)
         setContentView(MikoHubNavigation.attach(this, root, "chat"))
