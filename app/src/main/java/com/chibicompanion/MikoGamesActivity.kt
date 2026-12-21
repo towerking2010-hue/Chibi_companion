@@ -65,7 +65,7 @@ class MikoGamesActivity : Activity() {
                 text = if (isWin) "✦  ✨  ♡  ✨  ✦" else "♡  …  ♡"
                 textSize = 25f
                 gravity = Gravity.CENTER
-                setTextColor(if (isWin) Color.rgb(130, 190, 255) else CompanionUi.muted)
+                setTextColor(if (isWin) Color.rgb(108, 91, 214) else CompanionUi.muted)
                 alpha = 0f
                 scaleX = .65f; scaleY = .65f
             }
@@ -182,7 +182,7 @@ class MikoGamesActivity : Activity() {
             board.forEachIndexed { index, mark ->
                 val cell = tttCells[index]
                 cell.text = mark.ifBlank { " " }
-                cell.setBackgroundColor(if (mark == "X") Color.rgb(39, 87, 158) else if (mark == "O") Color.rgb(95, 61, 145) else CompanionUi.surfaceRaised)
+                cell.setBackgroundColor(if (mark == "X") Color.rgb(108, 91, 214) else if (mark == "O") Color.rgb(185, 169, 246) else CompanionUi.surfaceRaised)
                 cell.isEnabled = mark.isEmpty() && winner() == null && board.any { it.isEmpty() }
                 if (mark.isNotEmpty()) { cell.scaleX = .82f; cell.scaleY = .82f; cell.animate().scaleX(1f).scaleY(1f).setDuration(160).setInterpolator(OvershootInterpolator()).start() }
             }
@@ -285,7 +285,7 @@ class MikoGamesActivity : Activity() {
             memoryCards.forEachIndexed { index, value ->
                 val visible = index in memoryOpen || index in memoryMatched
                 memoryCells[index].text = if (visible) listOf("", "✦", "♡", "☾", "❀", "★", "♬")[value] else "?"
-                memoryCells[index].setBackgroundColor(if (index in memoryMatched) Color.rgb(42, 105, 91) else CompanionUi.surfaceRaised)
+                memoryCells[index].setBackgroundColor(if (index in memoryMatched) Color.rgb(91, 165, 137) else CompanionUi.surfaceRaised)
                 memoryCells[index].isEnabled = !visible && memoryOpen.size < 2
             }
             return
