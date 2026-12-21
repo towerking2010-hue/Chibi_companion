@@ -27,7 +27,7 @@ class MikoReaderActivity:Activity() {
   root.addView(CompanionUi.heading(this,"Read with Miko",23f))
   root.addView(CompanionUi.button(this,"Choose a PDF",true) { openPicker() })
   status=CompanionUi.text(this,"Choose a PDF to read it inside Miko.",12f,CompanionUi.muted); root.addView(status)
-  image=ImageView(this).apply { adjustViewBounds=true; scaleType=ImageView.ScaleType.FIT_CENTER; setBackgroundColor(Color.rgb(245,245,250)) }
+  image=ImageView(this).apply { adjustViewBounds=true; scaleType=ImageView.ScaleType.FIT_CENTER; setBackgroundColor(Color.rgb(242,238,250)) }
   val scroll=ScrollView(this).apply { isFillViewport=true; addView(image) }
   root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
   val controls=CompanionUi.row(this)
