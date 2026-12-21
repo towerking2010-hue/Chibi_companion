@@ -2,7 +2,6 @@ package com.chibicompanion
 
 import android.app.Activity
 import android.content.Intent
-import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -12,15 +11,11 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/**
- * Miko 3.0 home: one clear focal point and a small set of everyday actions.
- * Existing feature activities remain available through the Library destination.
- */
+/** Miko 5.0: a living companion space, not a dashboard. */
 class MikoHomeActivity : Activity() {
     private lateinit var presenceAction: TextView
     private var voiceSetupHint: TextView? = null
@@ -38,80 +33,130 @@ class MikoHomeActivity : Activity() {
         val scroll = ScrollView(this).apply {
             isFillViewport = true
             clipToPadding = false
+            overScrollMode = View.OVER_SCROLL_NEVER
         }
         val page = CompanionUi.column(this).apply {
             setPadding(CompanionUi.dp(this@MikoHomeActivity, 22), CompanionUi.dp(this@MikoHomeActivity, 18),
-                CompanionUi.dp(this@MikoHomeActivity, 22), CompanionUi.dp(this@MikoHomeActivity, 24))
+                CompanionUi.dp(this@MikoHomeActivity, 22), CompanionUi.dp(this@MikoHomeActivity, 22))
         }
 
         val top = CompanionUi.row(this)
-        val brand = CompanionUi.column(this, 0)
-        brand.addView(CompanionUi.eyebrow(this, "YOUR COMPANION"))
-        brand.addView(CompanionUi.heading(this, "Miko", 27f))
+        val brandMark = TextView(this).apply {
+            text = "✦"
+            textSize = 27f
+            gravity = Gravity.CENTER
+            setTextColor(android.graphics.Color.WHITE)
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(0xFF7461DB.toInt(), 0xFFB6A2F2.toInt())).apply {
+                cornerRadius = CompanionUi.dp(this@MikoHomeActivity, 16).toFloat()
+            }
+        }
+        top.addView(brandMark, LinearLayout.LayoutParams(CompanionUi.dp(this, 46), CompanionUi.dp(this, 46)))
+        val brand = CompanionUi.column(this, 0).apply {
+            setPadding(CompanionUi.dp(this@MikoHomeActivity, 11), 0, 0, 0)
+            addView(CompanionUi.heading(this@MikoHomeActivity, "miko", 25f))
+            addView(CompanionUi.eyebrow(this@MikoHomeActivity, "YOUR LITTLE UNIVERSE"))
+        }
         top.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
+        val profile = TextView(this).apply {
+            text = "⋯"
+            textSize = 25f
+            gravity = Gravity.CENTER
+            setTextColor(CompanionUi.ink)
+            background = CompanionUi.panel(this@MikoHomeActivity, CompanionUi.white, 16)
+            isClickable = true
+            setOnClickListener { startActivity(Intent(this@MikoHomeActivity, MikoSettingsHubActivity::class.java)) }
+        }
+        top.addView(profile, LinearLayout.LayoutParams(CompanionUi.dp(this, 44), CompanionUi.dp(this, 44)))
         page.addView(top)
 
-        val date = SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date())
+        val date = SimpleDateFormat("EEEE  ·  d MMMM", Locale.getDefault()).format(Date())
         page.addView(CompanionUi.text(this, date, 12f, CompanionUi.muted).apply {
-            setPadding(0, CompanionUi.dp(this@MikoHomeActivity, 4), 0, CompanionUi.dp(this@MikoHomeActivity, 12))
+            setPadding(CompanionUi.dp(this@MikoHomeActivity, 2), CompanionUi.dp(this@MikoHomeActivity, 18), 0,
+                CompanionUi.dp(this@MikoHomeActivity, 12))
         })
 
-        val hero = CompanionUi.column(this, 12).apply {
+        val stage = CompanionUi.column(this, 0).apply {
             gravity = Gravity.CENTER
-            background = CompanionUi.panel(this@MikoHomeActivity, CompanionUi.surface, 28)
-            setPadding(CompanionUi.dp(this@MikoHomeActivity, 12), CompanionUi.dp(this@MikoHomeActivity, 12),
+            background = CompanionUi.gradient(this@MikoHomeActivity, 0xFFF0EAFE.toInt(), 0xFFE8F7FC.toInt(), 32)
+            setPadding(CompanionUi.dp(this@MikoHomeActivity, 12), CompanionUi.dp(this@MikoHomeActivity, 10),
                 CompanionUi.dp(this@MikoHomeActivity, 12), CompanionUi.dp(this@MikoHomeActivity, 20))
         }
-        val avatar = MikoSpriteView(this)
-        hero.addView(avatar, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 300)))
-        hero.addView(CompanionUi.heading(this, MikoRoomStore.greeting(), 21f).apply { gravity = Gravity.CENTER })
-        hero.addView(CompanionUi.text(this, "A little space to talk, think and spend time together.", 13f, CompanionUi.muted).apply {
+        val status = CompanionUi.row(this).apply {
             gravity = Gravity.CENTER
-        })
-        page.addView(hero)
-
-        val chat = CompanionUi.button(this, "Talk to Miko", true) {
-            startActivity(Intent(this, ChatActivity::class.java))
+            addView(TextView(this@MikoHomeActivity).apply {
+                text = "●  "
+                textSize = 9f
+                setTextColor(CompanionUi.success)
+            })
+            addView(CompanionUi.eyebrow(this@MikoHomeActivity, "MIKO IS HERE"))
         }
-        page.addView(chat, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 56)).apply {
+        stage.addView(status)
+        val avatar = MikoSpriteView(this)
+        stage.addView(avatar, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 270)))
+        stage.addView(CompanionUi.heading(this, MikoRoomStore.greeting(), 20f).apply {
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+            setPadding(CompanionUi.dp(this@MikoHomeActivity, 8), 0, CompanionUi.dp(this@MikoHomeActivity, 8), 0)
+        })
+        stage.addView(CompanionUi.text(this, "Your tiny co-pilot for thoughts, plans and little wins.", 12f, CompanionUi.muted).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, CompanionUi.dp(this@MikoHomeActivity, 8), 0, 0)
+        })
+        page.addView(stage)
+
+        page.addView(CompanionUi.button(this, "✧   Spend a moment with Miko", true) {
+            startActivity(Intent(this, ChatActivity::class.java))
+        }, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 58)).apply {
             topMargin = CompanionUi.dp(this@MikoHomeActivity, 16)
         })
 
         presenceAction = CompanionUi.button(this, "", false) { toggleFloating() }
-        page.addView(presenceAction, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 52)).apply {
+        page.addView(presenceAction, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 48)).apply {
             topMargin = CompanionUi.dp(this@MikoHomeActivity, 8)
         })
         if (!MikoSupertonicVoice.isDownloaded(this)) {
-            voiceSetupHint = CompanionUi.text(this, "Miko's natural voice isn't installed yet · Set it up", 12f, CompanionUi.accent).apply {
+            voiceSetupHint = CompanionUi.text(this, "Give Miko her natural voice  →", 12f, CompanionUi.accent, true).apply {
                 gravity = Gravity.CENTER
-                setPadding(0, CompanionUi.dp(this@MikoHomeActivity, 10), 0, 0)
+                setPadding(0, CompanionUi.dp(this@MikoHomeActivity, 12), 0, 0)
                 isClickable = true
-                isFocusable = true
                 setOnClickListener { startActivity(Intent(this@MikoHomeActivity, MikoVoiceSettingsActivity::class.java)) }
             }
             page.addView(voiceSetupHint)
         }
 
-        page.addView(CompanionUi.eyebrow(this, "QUICK ACCESS").apply {
-            setPadding(2, CompanionUi.dp(this@MikoHomeActivity, 22), 0, CompanionUi.dp(this@MikoHomeActivity, 8))
+        page.addView(CompanionUi.row(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(CompanionUi.dp(this@MikoHomeActivity, 2), CompanionUi.dp(this@MikoHomeActivity, 24), 0,
+                CompanionUi.dp(this@MikoHomeActivity, 10))
+            addView(CompanionUi.heading(this@MikoHomeActivity, "A little something", 18f),
+                LinearLayout.LayoutParams(0, -2, 1f))
+            addView(CompanionUi.eyebrow(this@MikoHomeActivity, "YOUR SPACE"))
         })
-        val quick = CompanionUi.row(this)
-        quick.addView(actionTile("Tasks", "Your plans") { startActivity(Intent(this, TasksActivity::class.java)) },
-            LinearLayout.LayoutParams(0, CompanionUi.dp(this, 92), 1f).apply { marginEnd = CompanionUi.dp(this@MikoHomeActivity, 6) })
-        quick.addView(actionTile("Notes", "Things to remember") { startActivity(Intent(this, NotesActivity::class.java)) },
-            LinearLayout.LayoutParams(0, CompanionUi.dp(this, 92), 1f).apply { marginStart = CompanionUi.dp(this@MikoHomeActivity, 6) })
-        page.addView(quick)
+        val shortcuts = CompanionUi.row(this)
+        shortcuts.addView(featureTile("☼", "Plans", "Tasks & reminders") {
+            startActivity(Intent(this, TasksActivity::class.java))
+        }, LinearLayout.LayoutParams(0, CompanionUi.dp(this, 112), 1f).apply {
+            marginEnd = CompanionUi.dp(this@MikoHomeActivity, 7)
+        })
+        shortcuts.addView(featureTile("✎", "Keepsakes", "Notes & ideas") {
+            startActivity(Intent(this, NotesActivity::class.java))
+        }, LinearLayout.LayoutParams(0, CompanionUi.dp(this, 112), 1f).apply {
+            marginStart = CompanionUi.dp(this@MikoHomeActivity, 7)
+        })
+        page.addView(shortcuts)
 
-        page.addView(CompanionUi.text(this, "Your conversations and personal data stay on this device unless you choose a cloud provider.",
+        val privacy = CompanionUi.text(this,
+            "Your space stays yours. Conversations are stored locally; cloud AI is used only through the provider you configure.",
             11f, CompanionUi.muted).apply {
             gravity = Gravity.CENTER
-            setPadding(CompanionUi.dp(this@MikoHomeActivity, 8), CompanionUi.dp(this@MikoHomeActivity, 16),
-                CompanionUi.dp(this@MikoHomeActivity, 8), 0)
-        })
-
+            setPadding(CompanionUi.dp(this@MikoHomeActivity, 8), CompanionUi.dp(this@MikoHomeActivity, 20),
+                CompanionUi.dp(this@MikoHomeActivity, 8), CompanionUi.dp(this@MikoHomeActivity, 4))
+        }
+        page.addView(privacy)
         scroll.addView(page)
         setContentView(MikoHubNavigation.attach(this, scroll, "home"))
-
         CompanionUi.animateEntrance(page)
         refreshPresence()
         if (intent?.action == "com.chibicompanion.action.SUMMON_MIKO") {
@@ -119,15 +164,19 @@ class MikoHomeActivity : Activity() {
         }
     }
 
-    private fun actionTile(title: String, subtitle: String, action: () -> Unit) =
+    private fun featureTile(glyph: String, title: String, subtitle: String, action: () -> Unit) =
         CompanionUi.column(this, 13).apply {
             gravity = Gravity.CENTER_VERTICAL
-            background = CompanionUi.panel(this@MikoHomeActivity, CompanionUi.surface, 18)
+            background = CompanionUi.panel(this@MikoHomeActivity, CompanionUi.white, 22)
+            elevation = CompanionUi.dp(this@MikoHomeActivity, 2).toFloat()
+            setPadding(CompanionUi.dp(this@MikoHomeActivity, 15), CompanionUi.dp(this@MikoHomeActivity, 14),
+                CompanionUi.dp(this@MikoHomeActivity, 15), CompanionUi.dp(this@MikoHomeActivity, 14))
             isClickable = true
             isFocusable = true
             setOnClickListener { action() }
-            addView(CompanionUi.text(this@MikoHomeActivity, title, 15f, CompanionUi.ink, true))
-            addView(CompanionUi.text(this@MikoHomeActivity, subtitle, 11f, CompanionUi.muted))
+            addView(CompanionUi.text(this@MikoHomeActivity, glyph, 22f, CompanionUi.accent, true))
+            addView(CompanionUi.text(this@MikoHomeActivity, title, 14f, CompanionUi.ink, true))
+            addView(CompanionUi.text(this@MikoHomeActivity, subtitle, 10f, CompanionUi.muted))
         }
 
     private fun toggleFloating() {
@@ -150,7 +199,7 @@ class MikoHomeActivity : Activity() {
 
     private fun refreshPresence() {
         if (::presenceAction.isInitialized) {
-            presenceAction.text = if (MikoPresenceStore.isVisible(this)) "Hide floating Miko" else "Keep Miko above other apps"
+            presenceAction.text = if (MikoPresenceStore.isVisible(this)) "Hide floating Miko" else "Keep Miko close  ·  floating mode"
         }
     }
 
