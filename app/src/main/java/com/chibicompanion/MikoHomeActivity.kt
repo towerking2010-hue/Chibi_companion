@@ -20,6 +20,7 @@ class MikoHomeActivity : Activity() {
     private lateinit var presenceAction: TextView
     private var voiceSetupHint: TextView? = null
     private var waitingForOverlay = false
+    private var homeAvatar: MikoSpriteView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -94,6 +95,7 @@ class MikoHomeActivity : Activity() {
         }
         stage.addView(status)
         val avatar = MikoSpriteView(this)
+        homeAvatar = avatar
         avatar.setMood(MikoCharacterPreferences.homeMood(this))
         avatar.contentDescription = "Miko. Tap to choose her greeting expression."
         avatar.setOnClickListener { startActivity(Intent(this, MikoCharacterActivity::class.java)) }
@@ -209,6 +211,7 @@ class MikoHomeActivity : Activity() {
     override fun onResume() {
         super.onResume()
         refreshPresence()
+        homeAvatar?.setMood(MikoCharacterPreferences.homeMood(this))
         voiceSetupHint?.visibility = if (MikoSupertonicVoice.isDownloaded(this)) View.GONE else View.VISIBLE
         if (waitingForOverlay) {
             waitingForOverlay = false
