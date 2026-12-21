@@ -39,7 +39,7 @@ object MikoHubNavigation {
         val destinations = listOf(
             Triple("home", "⌂", "Home"),
             Triple("chat", "✧", "Talk"),
-            Triple("library", "▦", "Discover"),
+            Triple("library", "▦", "Studio"),
             Triple("settings", "⚙", "You")
         )
         destinations.forEach { (key, glyph, label) ->
