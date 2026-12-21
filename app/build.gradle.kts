@@ -10,8 +10,8 @@ android {
         applicationId = "com.chibicompanion"
         minSdk = 26
         targetSdk = 35
-        versionCode = 35
-        versionName = "4.0.3"
+        versionCode = 40
+        versionName = "5.0.0"
     }
     flavorDimensions += "deviceAbi"
     productFlavors {
