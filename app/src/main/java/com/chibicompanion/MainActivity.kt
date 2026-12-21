@@ -66,7 +66,7 @@ class MainActivity : Activity() {
 
         val hero = CompanionUi.column(this, 14).apply {
             gravity = Gravity.CENTER
-            background = CompanionUi.gradient(this@MainActivity, Color.rgb(18, 48, 112), Color.rgb(74, 35, 142), 30)
+            background = CompanionUi.gradient(this@MainActivity, Color.rgb(240, 234, 254), Color.rgb(226, 245, 250), 30)
             setPadding(CompanionUi.dp(this@MainActivity, 14), CompanionUi.dp(this@MainActivity, 12),
                 CompanionUi.dp(this@MainActivity, 14), CompanionUi.dp(this@MainActivity, 18))
             elevation = CompanionUi.dp(this@MainActivity, 2).toFloat()
@@ -75,7 +75,7 @@ class MainActivity : Activity() {
         heroTop.addView(CompanionUi.eyebrow(this, "YOUR LITTLE WORLD"))
         heroTop.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         val status = CompanionUi.text(this, "●  HERE WITH YOU", 10f, CompanionUi.success, true).apply {
-            background = CompanionUi.panel(this@MainActivity, Color.rgb(22, 29, 61), 20)
+            background = CompanionUi.panel(this@MainActivity, Color.rgb(255, 255, 255), 20)
             setPadding(CompanionUi.dp(this@MainActivity, 10), CompanionUi.dp(this@MainActivity, 7),
                 CompanionUi.dp(this@MainActivity, 10), CompanionUi.dp(this@MainActivity, 7))
         }
@@ -212,7 +212,7 @@ class MainActivity : Activity() {
 
 
         val gamesTile = CompanionUi.card(this, 18, CompanionUi.surfaceRaised).apply {
-            background = CompanionUi.gradient(this@MainActivity, Color.rgb(24, 57, 119), Color.rgb(91, 43, 143), 22)
+            background = CompanionUi.gradient(this@MainActivity, Color.rgb(108, 91, 214), Color.rgb(185, 169, 246), 22)
             isClickable = true; isFocusable = true
             setOnClickListener { startActivity(Intent(this@MainActivity, MikoGamesActivity::class.java)) }
             addView(CompanionUi.eyebrow(this@MainActivity, "TAKE A LITTLE BREAK"))
