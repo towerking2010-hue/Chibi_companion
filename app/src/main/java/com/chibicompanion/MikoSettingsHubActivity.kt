@@ -59,9 +59,6 @@ class MikoSettingsHubActivity : Activity() {
         setting(root, "Conversations & memory", "Manage your chat history and what Miko remembers", "✧") {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
-        setting(root, "Phone control", "Not part of this permission-minimized edition", "⌁") {
-            startActivity(Intent(this, MikoControlActivity::class.java))
-        }
 
         section(root, "MORE TO EXPLORE")
         setting(root, "Tools & experiments", "Your extra features, collected in one place", "▦") {
