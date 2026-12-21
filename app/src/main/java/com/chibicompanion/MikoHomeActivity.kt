@@ -94,6 +94,9 @@ class MikoHomeActivity : Activity() {
         }
         stage.addView(status)
         val avatar = MikoSpriteView(this)
+        avatar.setMood(MikoCharacterPreferences.homeMood(this))
+        avatar.contentDescription = "Miko. Tap to choose her greeting expression."
+        avatar.setOnClickListener { startActivity(Intent(this, MikoCharacterActivity::class.java)) }
         stage.addView(avatar, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 270)))
         stage.addView(CompanionUi.heading(this, MikoRoomStore.greeting(), 20f).apply {
             gravity = Gravity.CENTER
