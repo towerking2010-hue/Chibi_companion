@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.app.Activity
+import android.app.UiModeManager
 import android.content.res.Configuration
 
 /** Shared Aurora design tokens. Palette is refreshed from the user's persistent appearance choice. */
@@ -159,7 +160,20 @@ object CompanionUi {
         }
     }
 
+    fun applyPlatformNightMode(context: Context) {
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            val manager = context.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
+            val mode = when (selectedMode(context)) {
+                MODE_DARK -> UiModeManager.MODE_NIGHT_YES
+                MODE_LIGHT -> UiModeManager.MODE_NIGHT_NO
+                else -> UiModeManager.MODE_NIGHT_AUTO
+            }
+            if (manager?.nightMode != mode) manager?.setApplicationNightMode(mode)
+        }
+    }
+
     fun applySystemBars(activity: Activity) {
+        applyPlatformNightMode(activity)
         refreshPalette(activity)
         activity.window.statusBarColor = bg
         activity.window.navigationBarColor = bg
