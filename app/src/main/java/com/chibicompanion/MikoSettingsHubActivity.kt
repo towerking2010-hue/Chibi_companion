@@ -13,6 +13,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import android.app.AlertDialog
 
 /** Miko 5.0 settings: human language, clear controls, no technical clutter up front. */
 class MikoSettingsHubActivity : Activity() {
@@ -34,7 +35,7 @@ class MikoSettingsHubActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             addView(TextView(this@MikoSettingsHubActivity).apply {
-                text = "✦"; textSize = 34f; gravity = Gravity.CENTER
+                text = "♡"; textSize = 34f; gravity = Gravity.CENTER
                 setTextColor(CompanionUi.accent)
             }, LinearLayout.LayoutParams(CompanionUi.dp(this@MikoSettingsHubActivity, 56), CompanionUi.dp(this@MikoSettingsHubActivity, 56)))
             val copy = CompanionUi.column(this@MikoSettingsHubActivity, 0).apply {
@@ -45,6 +46,9 @@ class MikoSettingsHubActivity : Activity() {
             addView(copy)
         }
         root.addView(identity, LinearLayout.LayoutParams(-1, -2).apply { topMargin = CompanionUi.dp(this@MikoSettingsHubActivity, 18) })
+
+        section(root, "APPEARANCE")
+        setting(root, "App theme", themeDescription(), "☾") { chooseTheme() }
 
         section(root, "PRESENCE")
         voiceSummary = setting(root, "Her voice", voiceDescription(), "♫") {
@@ -111,6 +115,29 @@ class MikoSettingsHubActivity : Activity() {
         row.addView(CompanionUi.text(this, "›", 25f, CompanionUi.muted))
         root.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = CompanionUi.dp(this@MikoSettingsHubActivity, 8) })
         return copy.getChildAt(1) as TextView
+    }
+
+    private fun themeDescription(): String = when (CompanionUi.selectedMode(this)) {
+        CompanionUi.MODE_LIGHT -> "Light · soft aurora paper"
+        CompanionUi.MODE_DARK -> "Dark · midnight lavender"
+        else -> "System default · follows your phone"
+    }
+
+    private fun chooseTheme() {
+        val modes = arrayOf("System default", "Light", "Dark")
+        val values = arrayOf(CompanionUi.MODE_SYSTEM, CompanionUi.MODE_LIGHT, CompanionUi.MODE_DARK)
+        val current = CompanionUi.selectedMode(this)
+        val selected = values.indexOf(current).coerceAtLeast(0)
+        AlertDialog.Builder(this)
+            .setTitle("Choose Miko's atmosphere")
+            .setSingleChoiceItems(modes, selected) { dialog, which ->
+                getSharedPreferences(CompanionUi.PREFS, MODE_PRIVATE).edit()
+                    .putString(CompanionUi.KEY_MODE, values[which]).apply()
+                dialog.dismiss()
+                recreate()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun voiceDescription() = if (MikoSupertonicVoice.isDownloaded(this))
