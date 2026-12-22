@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="MikoTheme" parent="@android:style/Theme.Material.DayNight.NoActionBar">
+    <style name="MikoTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:colorAccent">#6C5BD6</item>
         <item name="android:colorControlActivated">#6C5BD6</item>
         <item name="android:colorControlHighlight">#33B9A9F6</item>
@@ -22,7 +22,7 @@
         <item name="android:activityCloseEnterAnimation">@anim/miko_enter</item>
         <item name="android:activityCloseExitAnimation">@anim/miko_exit</item>
     </style>
-    <style name="MikoAlertDialogTheme" parent="@android:style/Theme.Material.DayNight.Dialog.Alert">
+    <style name="MikoAlertDialogTheme" parent="@android:style/Theme.Material.Light.Dialog.Alert">
         <item name="android:colorAccent">#6C5BD6</item>
         <item name="android:colorControlActivated">#6C5BD6</item>
         <item name="android:colorBackground">#FFFFFF</item>
