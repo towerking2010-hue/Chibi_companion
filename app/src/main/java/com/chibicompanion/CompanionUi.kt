@@ -9,21 +9,63 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.app.Activity
+import android.content.res.Configuration
 
-/** Miko 5.0: luminous paper, periwinkle ink and soft aurora accents. */
+/** Shared Aurora design tokens. Palette is refreshed from the user's persistent appearance choice. */
 object CompanionUi {
-    val ink = Color.rgb(43, 37, 66)
-    val muted = Color.rgb(126, 117, 151)
+    var ink = Color.rgb(43, 37, 66); private set
+    var muted = Color.rgb(126, 117, 151); private set
     val pink = Color.rgb(244, 169, 203)
     val lavender = Color.rgb(185, 169, 246)
     val cyan = Color.rgb(130, 207, 226)
-    val accent = Color.rgb(108, 91, 214)
-    val bg = Color.rgb(249, 247, 253)
-    val white = Color.rgb(255, 255, 255)
-    val surface = Color.rgb(255, 255, 255)
-    val surfaceRaised = Color.rgb(242, 238, 250)
-    val stroke = Color.rgb(231, 224, 243)
+    var accent = Color.rgb(108, 91, 214); private set
+    var bg = Color.rgb(249, 247, 253); private set
+    var white = Color.WHITE; private set
+    var surface = Color.WHITE; private set
+    var surfaceRaised = Color.rgb(242, 238, 250); private set
+    var stroke = Color.rgb(231, 224, 243); private set
     val success = Color.rgb(91, 165, 137)
+
+    const val PREFS = "miko_appearance"
+    const val KEY_MODE = "theme_mode"
+    const val MODE_SYSTEM = "system"
+    const val MODE_LIGHT = "light"
+    const val MODE_DARK = "dark"
+
+    fun selectedMode(c: Context): String =
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_MODE, MODE_SYSTEM) ?: MODE_SYSTEM
+
+    fun isDark(c: Context): Boolean {
+        val mode = selectedMode(c)
+        return when (mode) {
+            MODE_DARK -> true
+            MODE_LIGHT -> false
+            else -> (c.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        }
+    }
+
+    fun refreshPalette(c: Context) {
+        if (isDark(c)) {
+            ink = Color.rgb(245, 240, 255)
+            muted = Color.rgb(183, 174, 207)
+            accent = Color.rgb(190, 174, 255)
+            bg = Color.rgb(19, 17, 34)
+            white = Color.rgb(35, 31, 55)
+            surface = Color.rgb(35, 31, 55)
+            surfaceRaised = Color.rgb(49, 43, 73)
+            stroke = Color.rgb(70, 61, 96)
+        } else {
+            ink = Color.rgb(43, 37, 66)
+            muted = Color.rgb(126, 117, 151)
+            accent = Color.rgb(108, 91, 214)
+            bg = Color.rgb(249, 247, 253)
+            white = Color.WHITE
+            surface = Color.WHITE
+            surfaceRaised = Color.rgb(242, 238, 250)
+            stroke = Color.rgb(231, 224, 243)
+        }
+    }
 
     fun dp(c: Context, v: Int) = (v * c.resources.displayMetrics.density).toInt()
 
@@ -117,10 +159,11 @@ object CompanionUi {
         }
     }
 
-    fun applySystemBars(activity: android.app.Activity) {
+    fun applySystemBars(activity: Activity) {
+        refreshPalette(activity)
         activity.window.statusBarColor = bg
         activity.window.navigationBarColor = bg
-        activity.window.decorView.systemUiVisibility =
-            android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        activity.window.decorView.systemUiVisibility = if (isDark(activity)) 0 else
+            (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR)
     }
 }
