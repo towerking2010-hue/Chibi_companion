@@ -28,7 +28,7 @@ object MikoHubNavigation {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             background = GradientDrawable().apply {
-                setColor(Color.WHITE)
+                setColor(CompanionUi.white)
                 cornerRadius = CompanionUi.dp(activity, 25).toFloat()
                 setStroke(CompanionUi.dp(activity, 1), CompanionUi.stroke)
             }
@@ -53,7 +53,7 @@ object MikoHubNavigation {
                 isFocusable = true
                 contentDescription = label
                 background = if (active) GradientDrawable().apply {
-                    setColor(Color.rgb(241, 237, 253))
+                    setColor(CompanionUi.surfaceRaised)
                     cornerRadius = CompanionUi.dp(activity, 18).toFloat()
                 } else null
                 setOnClickListener {
