@@ -31,7 +31,7 @@ class MikoSettingsHubActivity : Activity() {
         root.addView(CompanionUi.eyebrow(this, "MAKE HER YOURS"))
         root.addView(CompanionUi.heading(this, "Your Miko", 30f))
         root.addView(CompanionUi.text(this, "A few little switches to make your space feel right.", 13f, CompanionUi.muted))
-        val identity = CompanionUi.card(this, 16, Color.rgb(242, 237, 253)).apply {
+        val identity = CompanionUi.card(this, 16, CompanionUi.surfaceRaised).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             addView(TextView(this@MikoSettingsHubActivity).apply {
@@ -134,6 +134,7 @@ class MikoSettingsHubActivity : Activity() {
                 getSharedPreferences(CompanionUi.PREFS, MODE_PRIVATE).edit()
                     .putString(CompanionUi.KEY_MODE, values[which]).apply()
                 dialog.dismiss()
+                CompanionUi.applyPlatformNightMode(this)
                 recreate()
             }
             .setNegativeButton("Cancel", null)
