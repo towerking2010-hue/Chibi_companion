@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="MikoTheme" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:colorAccent">#9DBEE0</item>
-        <item name="android:colorControlActivated">#9DBEE0</item>
-        <item name="android:colorControlHighlight">#33445E88</item>
-        <item name="android:colorBackground">#0B111D</item>
-        <item name="android:windowBackground">#0B111D</item>
-        <item name="android:textColorPrimary">#EEF3FB</item>
-        <item name="android:textColorSecondary">#9DACC2</item>
-        <item name="android:textColorHint">#7F91AA</item>
-        <item name="android:editTextColor">#EEF3FB</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:navigationBarColor">#0B111D</item>
-        <item name="android:statusBarColor">#0B111D</item>
+    <style name="MikoTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#6C5BD6</item>
+        <item name="android:colorControlActivated">#6C5BD6</item>
+        <item name="android:colorControlHighlight">#33B9A9F6</item>
+        <item name="android:colorBackground">#F9F7FD</item>
+        <item name="android:windowBackground">#F9F7FD</item>
+        <item name="android:textColorPrimary">#2B2542</item>
+        <item name="android:textColorSecondary">#7E7597</item>
+        <item name="android:textColorHint">#958BAA</item>
+        <item name="android:editTextColor">#2B2542</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#F9F7FD</item>
+        <item name="android:statusBarColor">#F9F7FD</item>
         <item name="android:alertDialogTheme">@style/MikoAlertDialogTheme</item>
         <item name="android:windowAnimationStyle">@style/MikoWindowAnimations</item>
     </style>
@@ -22,17 +22,17 @@
         <item name="android:activityCloseEnterAnimation">@anim/miko_enter</item>
         <item name="android:activityCloseExitAnimation">@anim/miko_exit</item>
     </style>
-    <style name="MikoAlertDialogTheme" parent="@android:style/Theme.Material.Dialog.Alert">
-        <item name="android:colorAccent">#9DBEE0</item>
-        <item name="android:colorControlActivated">#9DBEE0</item>
-        <item name="android:colorBackground">#172131</item>
-        <item name="android:windowBackground">#172131</item>
+    <style name="MikoAlertDialogTheme" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#6C5BD6</item>
+        <item name="android:colorControlActivated">#6C5BD6</item>
+        <item name="android:colorBackground">#FFFFFF</item>
+        <item name="android:windowBackground">#FFFFFF</item>
         <item name="android:windowMinWidthMajor">88%</item>
         <item name="android:windowMinWidthMinor">88%</item>
-        <item name="android:backgroundDimAmount">0.62</item>
-        <item name="android:textColorPrimary">#EEF3FB</item>
-        <item name="android:textColorSecondary">#9DACC2</item>
-        <item name="android:textColorHint">#7F91AA</item>
-        <item name="android:editTextColor">#EEF3FB</item>
+        <item name="android:backgroundDimAmount">0.42</item>
+        <item name="android:textColorPrimary">#2B2542</item>
+        <item name="android:textColorSecondary">#7E7597</item>
+        <item name="android:textColorHint">#958BAA</item>
+        <item name="android:editTextColor">#2B2542</item>
     </style>
 </resources>

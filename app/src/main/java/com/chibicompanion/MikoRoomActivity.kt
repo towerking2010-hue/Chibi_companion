@@ -7,21 +7,21 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 class MikoRoomActivity:Activity() {
  private val themes=listOf(
-  intArrayOf(Color.rgb(13,30,65),Color.rgb(37,67,125)),
-  intArrayOf(Color.rgb(50,29,83),Color.rgb(107,54,119)),
-  intArrayOf(Color.rgb(20,59,73),Color.rgb(36,110,112)),
-  intArrayOf(Color.rgb(72,43,37),Color.rgb(145,91,62))
+  intArrayOf(Color.rgb(218,211,255),Color.rgb(184,220,245)),
+  intArrayOf(Color.rgb(243,216,240),Color.rgb(214,194,249)),
+  intArrayOf(Color.rgb(205,237,241),Color.rgb(172,218,224)),
+  intArrayOf(Color.rgb(251,225,211),Color.rgb(241,199,188))
  )
  override fun onCreate(savedInstanceState:Bundle?) { super.onCreate(savedInstanceState); CompanionUi.applySystemBars(this); render() }
  private fun render() {
   val content=CompanionUi.column(this,16).apply { setPadding(CompanionUi.dp(this@MikoRoomActivity,18),CompanionUi.dp(this@MikoRoomActivity,18),CompanionUi.dp(this@MikoRoomActivity,18),CompanionUi.dp(this@MikoRoomActivity,26)); setBackgroundColor(CompanionUi.bg) }
   content.addView(CompanionUi.eyebrow(this,"MIKO'S LITTLE WORLD"))
-  content.addView(CompanionUi.heading(this,"Welcome to our room ♡",25f))
+  content.addView(CompanionUi.heading(this,"Miko’s little world",25f))
   content.addView(CompanionUi.text(this,MikoRoomStore.greeting(),13f,CompanionUi.muted))
   val theme=MikoRoomStore.theme(this)
   val room=CompanionUi.column(this,12).apply { gravity=Gravity.CENTER; background=CompanionUi.gradient(this@MikoRoomActivity,themes[theme][0],themes[theme][1],28); setPadding(CompanionUi.dp(this@MikoRoomActivity,12),CompanionUi.dp(this@MikoRoomActivity,12),CompanionUi.dp(this@MikoRoomActivity,12),CompanionUi.dp(this@MikoRoomActivity,16)) }
-  room.addView(CompanionUi.text(this,if(java.time.LocalTime.now().hour in 6..17) "☀  Daylight" else "☾  Night sky",12f,Color.WHITE,true))
-  room.addView(CompanionUi.text(this,MikoRoomStore.weatherLabel(this),12f,Color.WHITE))
+  room.addView(CompanionUi.text(this,if(java.time.LocalTime.now().hour in 6..17) "☀  Daylight" else "☾  Night sky",12f,CompanionUi.ink,true))
+  room.addView(CompanionUi.text(this,MikoRoomStore.weatherLabel(this),12f,CompanionUi.ink))
   room.addView(CompanionUi.text(this,when(MikoRoomStore.decor(this)){"heart_cushion"->"♡  Heart cushion";"moon_plush"->"✦  Moon plush";else->"✧  Star lamp"},12f,Color.WHITE))
   val avatar=MikoSpriteView(this).apply { setMood(MikoRoomStore.mood(this@MikoRoomActivity)) }
   room.addView(avatar,LinearLayout.LayoutParams(-1,CompanionUi.dp(this,300)))

@@ -246,7 +246,7 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
             setPadding(CompanionUi.dp(this@FloatingCompanionService, 10), CompanionUi.dp(this@FloatingCompanionService, 8),
                 CompanionUi.dp(this@FloatingCompanionService, 10), CompanionUi.dp(this@FloatingCompanionService, 8))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(18, 25, 55), Color.rgb(28, 39, 78))).apply {
+                intArrayOf(Color.rgb(245, 240, 255), Color.rgb(230, 244, 250))).apply {
                 cornerRadius = CompanionUi.dp(this@FloatingCompanionService, 24).toFloat()
                 setStroke(CompanionUi.dp(this@FloatingCompanionService, 1), CompanionUi.stroke)
             }
@@ -524,7 +524,7 @@ class FloatingCompanionService : Service(), TextToSpeech.OnInitListener {
             setPadding(CompanionUi.dp(this@FloatingCompanionService, 14), CompanionUi.dp(this@FloatingCompanionService, 10),
                 CompanionUi.dp(this@FloatingCompanionService, 14), CompanionUi.dp(this@FloatingCompanionService, 12))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(27, 45, 88), Color.rgb(39, 37, 82))).apply {
+                intArrayOf(Color.rgb(242, 235, 253), Color.rgb(226, 241, 249))).apply {
                 cornerRadius = CompanionUi.dp(this@FloatingCompanionService, 22).toFloat()
                 setStroke(CompanionUi.dp(this@FloatingCompanionService, 1), CompanionUi.stroke)
             }

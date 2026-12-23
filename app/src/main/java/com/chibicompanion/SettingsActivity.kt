@@ -61,7 +61,7 @@ class SettingsActivity : Activity(), android.speech.tts.TextToSpeech.OnInitListe
                     MikoWakeWordPreferences.lastError(this).isNotBlank() -> "Wake-word error: ${MikoWakeWordPreferences.lastError(this)}"
                     MikoWakeWordPreferences.isEnabled(this) -> "Status: enabled · on-device listener"
                     else -> "Status: off"
-                }, 12f, if (MikoWakeWordPreferences.lastError(this).isNotBlank()) Color.rgb(255, 145, 145) else CompanionUi.success), 8)
+                }, 12f, if (MikoWakeWordPreferences.lastError(this).isNotBlank()) Color.rgb(190, 75, 105) else CompanionUi.success), 8)
         } else {
             wakeWord.addView(CompanionUi.text(this,
                 "This compatibility build is designed for 32-bit Android devices. The offline Hey Miko engine needs 64-bit native libraries, so it is disabled here. Tap the microphone in chat to use normal voice input.",

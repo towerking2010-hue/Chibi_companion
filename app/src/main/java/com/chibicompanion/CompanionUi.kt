@@ -9,21 +9,64 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.app.Activity
+import android.app.UiModeManager
+import android.content.res.Configuration
 
-/** Miko 3.0 visual tokens: quiet midnight, soft silver and restrained blue accents. */
+/** Shared Aurora design tokens. Palette is refreshed from the user's persistent appearance choice. */
 object CompanionUi {
-    val ink = Color.rgb(238, 243, 251)
-    val muted = Color.rgb(157, 172, 194)
-    val pink = Color.rgb(203, 164, 190)
-    val lavender = Color.rgb(151, 170, 210)
-    val cyan = Color.rgb(157, 190, 224)
-    val accent = Color.rgb(177, 204, 239)
-    val bg = Color.rgb(11, 17, 29)
-    val white = Color.rgb(23, 33, 49)
-    val surface = Color.rgb(19, 29, 44)
-    val surfaceRaised = Color.rgb(29, 42, 61)
-    val stroke = Color.rgb(45, 62, 84)
-    val success = Color.rgb(145, 198, 174)
+    var ink = Color.rgb(43, 37, 66); private set
+    var muted = Color.rgb(126, 117, 151); private set
+    val pink = Color.rgb(244, 169, 203)
+    val lavender = Color.rgb(185, 169, 246)
+    val cyan = Color.rgb(130, 207, 226)
+    var accent = Color.rgb(108, 91, 214); private set
+    var bg = Color.rgb(249, 247, 253); private set
+    var white = Color.WHITE; private set
+    var surface = Color.WHITE; private set
+    var surfaceRaised = Color.rgb(242, 238, 250); private set
+    var stroke = Color.rgb(231, 224, 243); private set
+    val success = Color.rgb(91, 165, 137)
+
+    const val PREFS = "miko_appearance"
+    const val KEY_MODE = "theme_mode"
+    const val MODE_SYSTEM = "system"
+    const val MODE_LIGHT = "light"
+    const val MODE_DARK = "dark"
+
+    fun selectedMode(c: Context): String =
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_MODE, MODE_SYSTEM) ?: MODE_SYSTEM
+
+    fun isDark(c: Context): Boolean {
+        val mode = selectedMode(c)
+        return when (mode) {
+            MODE_DARK -> true
+            MODE_LIGHT -> false
+            else -> (c.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        }
+    }
+
+    fun refreshPalette(c: Context) {
+        if (isDark(c)) {
+            ink = Color.rgb(245, 240, 255)
+            muted = Color.rgb(183, 174, 207)
+            accent = Color.rgb(190, 174, 255)
+            bg = Color.rgb(19, 17, 34)
+            white = Color.rgb(35, 31, 55)
+            surface = Color.rgb(35, 31, 55)
+            surfaceRaised = Color.rgb(49, 43, 73)
+            stroke = Color.rgb(70, 61, 96)
+        } else {
+            ink = Color.rgb(43, 37, 66)
+            muted = Color.rgb(126, 117, 151)
+            accent = Color.rgb(108, 91, 214)
+            bg = Color.rgb(249, 247, 253)
+            white = Color.WHITE
+            surface = Color.WHITE
+            surfaceRaised = Color.rgb(242, 238, 250)
+            stroke = Color.rgb(231, 224, 243)
+        }
+    }
 
     fun dp(c: Context, v: Int) = (v * c.resources.displayMetrics.density).toInt()
 
@@ -51,26 +94,28 @@ object CompanionUi {
         }
 
     fun eyebrow(c: Context, value: String): TextView =
-        text(c, value.uppercase(), 10f, cyan, true).apply { letterSpacing = .08f }
+        text(c, value.uppercase(), 9f, accent, true).apply { letterSpacing = .14f }
 
     fun heading(c: Context, value: String, size: Float = 25f): TextView =
         text(c, value, size, ink, true)
 
     fun button(c: Context, value: String, primary: Boolean = false, onClick: () -> Unit): TextView =
-        text(c, value, 14f, if (primary) Color.rgb(12, 22, 36) else ink, true).apply {
+        text(c, value, 14f, if (primary) Color.WHITE else ink, true).apply {
             gravity = Gravity.CENTER
             minHeight = dp(c, 52)
-            background = if (primary) panel(c, accent, 16) else panel(c, surfaceRaised, 16)
+            background = if (primary) GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(111, 94, 221), Color.rgb(153, 129, 235))).apply {
+                    cornerRadius = dp(c, 18).toFloat()
+                } else panel(c, surfaceRaised, 18)
             setPadding(dp(c, 18), dp(c, 14), dp(c, 18), dp(c, 14))
-            letterSpacing = .005f
+            letterSpacing = .01f
             isClickable = true
             isFocusable = true
-            elevation = 0f
             setOnTouchListener { view, event ->
                 when (event.action) {
-                    android.view.MotionEvent.ACTION_DOWN -> view.animate().alpha(.88f).setDuration(80).start()
+                    android.view.MotionEvent.ACTION_DOWN -> view.animate().alpha(.88f).scaleX(.985f).scaleY(.985f).setDuration(80).start()
                     android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL ->
-                        view.animate().alpha(1f).setDuration(120).start()
+                        view.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(120).start()
                 }
                 false
             }
@@ -79,8 +124,8 @@ object CompanionUi {
 
     fun card(c: Context, padding: Int = 16, color: Int = surface): LinearLayout =
         column(c, padding).apply {
-            background = panel(c, color, 22)
-            elevation = 0f
+            background = panel(c, color, 24)
+            elevation = dp(c, 2).toFloat()
             setPadding(dp(c, padding + 2), dp(c, padding + 2), dp(c, padding + 2), dp(c, padding + 2))
         }
 
@@ -100,24 +145,39 @@ object CompanionUi {
     fun animateEntrance(root: View) {
         root.alpha = 0f
         root.translationY = dp(root.context, 8).toFloat()
-        root.animate().alpha(1f).translationY(0f).setDuration(240L)
+        root.animate().alpha(1f).translationY(0f).setDuration(260L)
             .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
         if (root is ViewGroup) {
             for (index in 0 until root.childCount) {
                 val child = root.getChildAt(index)
                 child.alpha = 0f
-                child.translationY = dp(root.context, 10).toFloat()
+                child.translationY = dp(root.context, 12).toFloat()
                 child.animate().alpha(1f).translationY(0f)
-                    .setStartDelay((index * 28L).coerceAtMost(180L))
-                    .setDuration(220L)
+                    .setStartDelay((index * 36L).coerceAtMost(240L))
+                    .setDuration(260L)
                     .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
             }
         }
     }
 
-    fun applySystemBars(activity: android.app.Activity) {
+    fun applyPlatformNightMode(context: Context) {
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            val manager = context.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
+            val mode = when (selectedMode(context)) {
+                MODE_DARK -> UiModeManager.MODE_NIGHT_YES
+                MODE_LIGHT -> UiModeManager.MODE_NIGHT_NO
+                else -> UiModeManager.MODE_NIGHT_AUTO
+            }
+            if (manager?.nightMode != mode) manager?.setApplicationNightMode(mode)
+        }
+    }
+
+    fun applySystemBars(activity: Activity) {
+        applyPlatformNightMode(activity)
+        refreshPalette(activity)
         activity.window.statusBarColor = bg
         activity.window.navigationBarColor = bg
-        activity.window.decorView.systemUiVisibility = 0
+        activity.window.decorView.systemUiVisibility = if (isDark(activity)) 0 else
+            (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR)
     }
 }
