@@ -25,6 +25,23 @@ class MikoControlActivity : Activity() {
         }
         root.addView(CompanionUi.eyebrow(this, "MIKO CONTROL"))
         root.addView(CompanionUi.heading(this, "Use Miko across your phone", 26f))
+        if (!BuildConfig.PHONE_CONTROL_ENABLED) {
+            root.addView(CompanionUi.text(this,
+                "This is the Miko Core build. It keeps chat, Space, the floating companion, voice, camera hand-off, reminders and ordinary app launching, but does not include cross-app Accessibility controls.",
+                14f, CompanionUi.muted))
+            root.addView(CompanionUi.column(this, 10).apply {
+                background = CompanionUi.panel(this@MikoControlActivity, CompanionUi.surface, 18)
+                addView(CompanionUi.text(this@MikoControlActivity, "Why this version is separate", 15f, CompanionUi.ink, true))
+                addView(CompanionUi.text(this@MikoControlActivity,
+                    "Google Play Protect can block apps downloaded directly from a browser when they declare Accessibility, because that capability is frequently abused in financial scams. Core does not declare that service. This avoids that specific sensitive-permission block, but cannot guarantee that every Play Protect warning will disappear.",
+                    13f, CompanionUi.muted))
+            })
+            root.addView(CompanionUi.button(this, "Back to Miko", false) { finish() },
+                LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 50)))
+            scroll.addView(root)
+            setContentView(MikoHubNavigation.attach(this, scroll, "settings"))
+            return
+        }
         root.addView(CompanionUi.text(this,
             "With your permission, Miko can read visible interface labels and operate controls in other apps—even apps installed later.",
             14f, CompanionUi.muted))
@@ -86,7 +103,8 @@ class MikoControlActivity : Activity() {
         AlertDialog.Builder(this)
             .setTitle("Miko Control: screen access")
             .setMessage(
-                "When you ask Miko to inspect or control another app, Android makes visible screen text, labels and control structure available to Miko. Miko uses this information on your device to find the control or information needed for the specific command you gave. The accessibility service and supported task runner do not upload this screen information to an AI provider or keep a screen-history log.\n\n" +
+                "When you ask Miko to inspect or control another app, Android makes visible screen text, labels and control structure available to Miko. Miko uses this information on your phone for the specific command. Accessibility labels are not sent to an AI provider or saved in a screen-history log.\n\n" +
+                "Screen sharing is separate: if you choose Share Screen, Android shows its own consent prompt. After you approve, Miko captures one frame and sends that image to the AI provider you configured for analysis. You can cancel instead.\n\n" +
                 "Miko skips password fields, but other private or sensitive information may still be visible to Android's accessibility system. Do not use Miko Control on banking, payment, authentication or other screens containing information you do not want processed.\n\n" +
                 "If you agree, Android Settings will open so you can enable Miko Control yourself. You can decline now and enable it later from this screen."
             )

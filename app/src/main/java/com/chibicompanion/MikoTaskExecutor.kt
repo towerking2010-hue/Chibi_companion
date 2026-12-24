@@ -26,6 +26,18 @@ object MikoTaskExecutor {
             return PhoneActions.tryHandle(context, request)
         }
 
+        if (!BuildConfig.PHONE_CONTROL_ENABLED) {
+            val wantsPhoneControl = Regex(
+                """(?is)^(?:what'?s on my screen|describe my screen|read this screen|scroll (?:up|down)|go back|go home|open notifications|open quick settings|tap .+|click .+|type .+)$"""
+            ).matches(request) || (
+                request.contains("youtube", true) && request.contains("search", true) && request.contains("play", true)
+            )
+            if (wantsPhoneControl) {
+                return "Cross-app phone control isn't included in this Miko Core build. You can still open installed apps by name and use Miko's other features."
+            }
+            return null
+        }
+
         if (!MikoAccessibilityService.isEnabled(context)) {
             val wantsPhoneControl = Regex(
                 """(?is)^(?:what'?s on my screen|describe my screen|read this screen|scroll (?:up|down)|go back|go home|open notifications|open quick settings|tap .+|click .+|type .+)$"""

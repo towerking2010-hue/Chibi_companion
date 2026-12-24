@@ -68,14 +68,18 @@ class MikoSettingsHubActivity : Activity() {
         setting(root, "Tools & experiments", "Your extra features, collected in one place", "▦") {
             startActivity(Intent(this, MikoToolsActivity::class.java))
         }
-        setting(root, "Phone control & screen awareness", "Let Miko understand visible screens and help operate your phone", "⌕") {
+        setting(root, "Phone control & screen awareness",
+            if (BuildConfig.PHONE_CONTROL_ENABLED) "Let Miko understand visible screens and help operate your phone"
+            else "Not included in this Core build · app launching still works", "⌕") {
             startActivity(Intent(this, MikoControlActivity::class.java))
         }
         setting(root, "Voice & language", "Speech input, output and offline voice setup", "◖") {
             startActivity(Intent(this, MikoVoiceSettingsActivity::class.java))
         }
         root.addView(CompanionUi.text(this,
-            "Phone control is optional. Android asks you to enable it manually, and you can switch it off any time.",
+            if (BuildConfig.PHONE_CONTROL_ENABLED)
+                "Phone control is optional. Android asks you to enable it manually, and you can switch it off any time."
+            else "This Core build does not declare an Accessibility Service. The separate Phone Control build adds that optional capability.",
             11f, CompanionUi.muted).apply {
             gravity = Gravity.CENTER
             setPadding(CompanionUi.dp(this@MikoSettingsHubActivity, 8), CompanionUi.dp(this@MikoSettingsHubActivity, 22),

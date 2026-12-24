@@ -49,3 +49,23 @@ Commands are deterministic and bounded. Miko does not infer arbitrary screen coo
 - No guaranteed control of every app; Android and individual apps can restrict accessibility.
 - No physical Galaxy A31 / Android 12 validation until the owner tests the APK.
 - The exact supplied circular Miko logo still needs its source image asset integrated into Android launcher resources.
+
+
+## Distribution variants and Play Protect
+
+The Android build now produces two capability variants for each ABI:
+
+- **Core** — does not declare or register the Miko Accessibility Service. Chat, Space, floating companion, voice, camera hand-off, reminders and ordinary app launching remain available. Cross-app screen reading, tapping, typing, scrolling and global navigation are not included.
+- **Phone Control** — includes the optional Accessibility Service and the full command-driven phone-control features described above.
+
+Both variants keep the same application ID and release signing key, so they are update-compatible but cannot be installed side by side. Installing one over the other is an update, not a separate app.
+
+Google documents a Play Protect protection that can automatically block apps installed directly from browsers, messaging apps or file managers when they declare sensitive capabilities such as Accessibility. This is distinct from a malware classification. Core omits that declaration; this avoids that particular permission-based block, but does not guarantee that Google will never show another warning. Keep Play Protect enabled. Do not bypass a harmful-app warning.
+
+## Additional safety defaults
+
+- Trusted Actions now defaults to **OFF**. The owner must explicitly enable it before Miko can tap or type into another app.
+- Accessibility-tree labels are processed locally for the specific user command and are not sent to an AI provider.
+- Screen sharing is separate: Android asks for one-time MediaProjection consent; after approval, a single captured frame is sent to the configured vision provider for analysis.
+- Provider API keys are encrypted using Android Keystore-backed AES-GCM storage. Network calls use HTTPS for built-in and custom providers.
+- The source manifest declares no SMS, call-log, contacts, or notification-listener permissions. The Accessibility service is isolated to the Phone Control variant.

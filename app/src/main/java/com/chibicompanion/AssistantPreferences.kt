@@ -17,9 +17,9 @@ object AssistantPreferences {
         ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putString("proactive_mode", safe).apply()
     }
 
-    /** Trusted autonomy is enabled by default to match the user's Miko 2.0 choice. */
+    /** Cross-app trusted actions require an explicit opt-in. */
     fun trustedActionsEnabled(ctx: Context): Boolean =
-        ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).getBoolean(TRUSTED_ACTIONS_ENABLED, true)
+        ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).getBoolean(TRUSTED_ACTIONS_ENABLED, false)
 
     fun setTrustedActionsEnabled(ctx: Context, enabled: Boolean) {
         ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit()
