@@ -1,6 +1,6 @@
 package com.chibicompanion
 
-import android.app.Activity\nimport android.app.AlertDialog\nimport android.widget.Toast
+import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 
 /** Explains and links to Android's explicit, user-controlled Accessibility permission. */
 class MikoControlActivity : Activity() {
