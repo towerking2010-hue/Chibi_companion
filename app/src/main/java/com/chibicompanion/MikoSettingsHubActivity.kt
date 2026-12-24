@@ -68,11 +68,14 @@ class MikoSettingsHubActivity : Activity() {
         setting(root, "Tools & experiments", "Your extra features, collected in one place", "▦") {
             startActivity(Intent(this, MikoToolsActivity::class.java))
         }
+        setting(root, "Phone control & screen awareness", "Let Miko understand visible screens and help operate your phone", "⌕") {
+            startActivity(Intent(this, MikoControlActivity::class.java))
+        }
         setting(root, "Voice & language", "Speech input, output and offline voice setup", "◖") {
             startActivity(Intent(this, MikoVoiceSettingsActivity::class.java))
         }
         root.addView(CompanionUi.text(this,
-            "Miko does not need Accessibility access in this edition. Your chats stay on this device unless you choose a connected AI provider.",
+            "Phone control is optional. Android asks you to enable it manually, and you can switch it off any time.",
             11f, CompanionUi.muted).apply {
             gravity = Gravity.CENTER
             setPadding(CompanionUi.dp(this@MikoSettingsHubActivity, 8), CompanionUi.dp(this@MikoSettingsHubActivity, 22),
