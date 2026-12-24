@@ -24,8 +24,18 @@ class MikoAccessibilityService : AccessibilityService() {
     override fun onInterrupt() = Unit
     override fun onDestroy() { if (active === this) active = null; super.onDestroy() }
 
+    private fun targetRoot(): android.view.accessibility.AccessibilityNodeInfo? {
+        // Prefer the foreground app over Miko's own floating overlay window.
+        val external = windows.asSequence()
+            .filter { it.isActive || it.isFocused }
+            .sortedByDescending { it.layer }
+            .mapNotNull { runCatching { it.root }.getOrNull() }
+            .firstOrNull { it.packageName?.toString() != packageName }
+        return external ?: rootInActiveWindow
+    }
+
     fun tapVisibleText(query: String): Boolean {
-        val root = rootInActiveWindow ?: return false
+        val root = targetRoot() ?: return false
         val target = findMatchingNode(root, query) ?: return false
         var clickable: AccessibilityNodeInfo? = target
         while (clickable != null && !clickable.isClickable) clickable = clickable.parent
@@ -33,7 +43,7 @@ class MikoAccessibilityService : AccessibilityService() {
     }
 
     fun tapFirstResultTitle(query: String): Boolean {
-        val root = rootInActiveWindow ?: return false
+        val root = targetRoot() ?: return false
         val target = findResultNode(root, query) ?: return false
         var clickable: AccessibilityNodeInfo? = target
         while (clickable != null && !clickable.isClickable) clickable = clickable.parent
