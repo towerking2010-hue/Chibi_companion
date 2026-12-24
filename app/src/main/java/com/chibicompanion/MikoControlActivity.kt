@@ -1,6 +1,6 @@
 package com.chibicompanion
 
-import android.app.Activity
+import android.app.Activity\nimport android.app.AlertDialog\nimport android.widget.Toast
 import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
@@ -46,6 +46,34 @@ class MikoControlActivity : Activity() {
         root.addView(CompanionUi.button(this, "Review disclosure & enable Miko Control", true) {
             showAccessibilityDisclosure()
         }, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 54)))
+        root.addView(CompanionUi.eyebrow(this, "QUICK PHONE ACTIONS"))
+        root.addView(CompanionUi.text(this,
+            "These controls work only while Miko Control is enabled. Screen details are read only when you press the screen-awareness button.",
+            12f, CompanionUi.muted))
+        root.addView(CompanionUi.button(this, "What's on my screen?", true) {
+            if (!MikoAccessibilityService.isEnabled(this)) {
+                Toast.makeText(this, "Enable Miko Control first", Toast.LENGTH_SHORT).show()
+            } else {
+                AlertDialog.Builder(this).setTitle("What Miko can see")
+                    .setMessage(MikoAccessibilityService.screenSummary())
+                    .setPositiveButton("Got it", null).show()
+            }
+        }, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 52)))
+        root.addView(CompanionUi.button(this, "Scroll down") {
+            if (!MikoAccessibilityService.scroll("down")) Toast.makeText(this, "Couldn't scroll this screen", Toast.LENGTH_SHORT).show()
+        }, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 48)))
+        root.addView(CompanionUi.button(this, "Scroll up") {
+            if (!MikoAccessibilityService.scroll("up")) Toast.makeText(this, "Couldn't scroll this screen", Toast.LENGTH_SHORT).show()
+        }, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 48)))
+        root.addView(CompanionUi.button(this, "Go back") {
+            if (!MikoAccessibilityService.back()) Toast.makeText(this, "Miko Control is not active", Toast.LENGTH_SHORT).show()
+        }, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 48)))
+        root.addView(CompanionUi.button(this, "Open notifications") {
+            if (!MikoAccessibilityService.notifications()) Toast.makeText(this, "Miko Control is not active", Toast.LENGTH_SHORT).show()
+        }, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 48)))
+        root.addView(CompanionUi.button(this, "Open Quick Settings") {
+            if (!MikoAccessibilityService.quickSettings()) Toast.makeText(this, "Miko Control is not active", Toast.LENGTH_SHORT).show()
+        }, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 48)))
         root.addView(CompanionUi.button(this, "Back to Miko", false) { finish() },
             LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 50)))
         scroll.addView(root)
