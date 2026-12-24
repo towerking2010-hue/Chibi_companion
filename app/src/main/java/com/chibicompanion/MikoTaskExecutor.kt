@@ -15,15 +15,25 @@ object MikoTaskExecutor {
 
     fun tryRun(context: Context, raw: String): String? {
         val request = raw.trim()
+        val lower = request.lowercase()
+
+        // App launching is an ordinary Android launcher intent. It must not be
+        // gated behind Accessibility; reserve system-shade commands for the
+        // opt-in control bridge below.
+        val plainLaunch = Regex("""^(?:open|launch)\s+(?:app\s+)?[a-z0-9][a-z0-9 ._-]{0,50}$""", RegexOption.IGNORE_CASE)
+            .matches(request)
+        if (plainLaunch && lower !in setOf("open notifications", "open quick settings")) {
+            return PhoneActions.tryHandle(context, request)
+        }
+
         if (!MikoAccessibilityService.isEnabled(context)) {
             val wantsPhoneControl = Regex(
-                """(?is)^(?:what'?s on my screen|describe my screen|read this screen|scroll (?:up|down)|go back|go home|open notifications|open quick settings|tap .+|click .+|type .+|open [a-z0-9 ._-]+)$"""
+                """(?is)^(?:what'?s on my screen|describe my screen|read this screen|scroll (?:up|down)|go back|go home|open notifications|open quick settings|tap .+|click .+|type .+)$"""
             ).matches(request)
             if (wantsPhoneControl) return "I can help with that, but Miko Control is off. Open Settings → Phone control & screen awareness and enable it in Android Accessibility settings. ♡"
             return null
         }
 
-        val lower = request.lowercase()
         when {
             Regex("""^(?:what'?s on my screen|describe my screen|read this screen)$""", RegexOption.IGNORE_CASE).matches(request) ->
                 return MikoAccessibilityService.screenSummary()
@@ -45,13 +55,6 @@ object MikoTaskExecutor {
 
             Regex("""^open quick settings$""", RegexOption.IGNORE_CASE).matches(request) ->
                 return if (MikoAccessibilityService.quickSettings()) "Opening Quick Settings. ♡" else "I couldn't open Quick Settings."
-
-            Regex("""^(?:open|launch)\s+([a-z0-9][a-z0-9 ._-]{1,40})$""", RegexOption.IGNORE_CASE).matches(request) -> {
-                val app = Regex("""^(?:open|launch)\s+(.+)$""", RegexOption.IGNORE_CASE)
-                    .matchEntire(request)?.groupValues?.get(1)?.trim().orEmpty()
-                return if (MikoAccessibilityService.launchApp(app)) "Opening $app. ♡"
-                    else "I couldn't find an installed app named $app."
-            }
 
             Regex("""^(?:tap|click)\s+(.+)$""", RegexOption.IGNORE_CASE).matches(request) -> {
                 val target = Regex("""^(?:tap|click)\s+(.+)$""", RegexOption.IGNORE_CASE)
