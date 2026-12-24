@@ -12,7 +12,7 @@ Neither capability runs as a hidden continuous screen recorder.
 ## Supported chat commands
 
 - `what's on my screen`, `describe my screen`, `read this screen`
-- `open WhatsApp` (or another installed app by its launcher name)
+- `open WhatsApp` (or another installed app by its launcher name); ordinary app launching does not require Accessibility permission and works for apps that expose a launcher activity
 - `scroll up`, `scroll down`
 - `go back`, `go home`
 - `open notifications`, `open quick settings`
@@ -24,6 +24,7 @@ Commands are deterministic and bounded. Miko does not infer arbitrary screen coo
 
 ## Safety boundaries
 
+- Ordinary app launching uses Android launcher intents and does not require Accessibility permission. Apps without a launcher activity cannot be opened by name.
 - The owner must open Android Accessibility settings and enable Miko Control manually.
 - The in-app disclosure explains that screen labels and control structure become available to Miko on-device.
 - Screen reading occurs in response to a user request; no screen-event transcript is kept.
