@@ -24,7 +24,7 @@ class MikoAccessibilityService : AccessibilityService() {
     override fun onInterrupt() = Unit
     override fun onDestroy() { if (active === this) active = null; super.onDestroy() }
 
-    private fun targetRoot(): android.view.accessibility.AccessibilityNodeInfo? {
+    private fun targetRoot(): AccessibilityNodeInfo? {
         // Prefer the foreground app over Miko's own floating overlay window.
         val external = windows.asSequence()
             .filter { it.isActive || it.isFocused }
@@ -51,7 +51,7 @@ class MikoAccessibilityService : AccessibilityService() {
     }
 
     fun submitFocusedText(): Boolean {
-        val root = rootInActiveWindow ?: return false
+        val root = targetRoot() ?: return false
         val target = findKeyboardActionNode(root) ?: return false
         var clickable: AccessibilityNodeInfo? = target
         while (clickable != null && !clickable.isClickable) clickable = clickable.parent
@@ -59,14 +59,14 @@ class MikoAccessibilityService : AccessibilityService() {
     }
 
     fun enterText(value: String): Boolean {
-        val root = rootInActiveWindow ?: return false
+        val root = targetRoot() ?: return false
         val field = findFocusedEditable(root) ?: return false
         val args = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value) }
         return field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
     }
 
     fun scroll(direction: String): Boolean {
-        val root = rootInActiveWindow ?: return false
+        val root = targetRoot() ?: return false
         val forward = direction.equals("down", true) || direction.equals("forward", true)
         val action = if (forward) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
         val scrollable = findScrollable(root)
@@ -87,7 +87,7 @@ class MikoAccessibilityService : AccessibilityService() {
     fun showQuickSettings() = performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS)
 
     fun describeCurrentScreen(): String {
-        val root = rootInActiveWindow ?: return "I can't read the current app screen. Open the app you want me to inspect, then ask again."
+        val root = targetRoot() ?: return "I can't read the current app screen. Open the app you want me to inspect, then ask again."
         val appName = runCatching {
             packageManager.getApplicationLabel(packageManager.getApplicationInfo(root.packageName?.toString().orEmpty(), 0)).toString()
         }.getOrDefault("the current app")
