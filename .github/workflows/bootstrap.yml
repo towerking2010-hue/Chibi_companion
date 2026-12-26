@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, 'miko/**']
   pull_request:
-    branches: [main]
+    branches: [main, 'miko/**']
   workflow_dispatch:
 
 permissions:
@@ -65,11 +65,11 @@ jobs:
       - uses: gradle/gradle-build-action@v3
         with:
           gradle-version: '8.9'
-          arguments: assembleArm64Debug assembleLegacy32Debug --stacktrace
+          arguments: assembleArm64CoreDebug assembleLegacy32CoreDebug assembleArm64PhoneControlDebug assembleLegacy32PhoneControlDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: miko-debug-apks
-          path: app/build/outputs/apk/*/debug/*.apk
+          path: app/build/outputs/apk/**/debug/*.apk
           if-no-files-found: error
 
       - name: Prepare permanent release signing key
@@ -87,21 +87,21 @@ jobs:
         uses: gradle/gradle-build-action@v3
         with:
           gradle-version: '8.9'
-          arguments: assembleArm64Release assembleLegacy32Release --stacktrace
-      - name: Verify release signing certificate
-        if: ${{ env.CHIBI_KEYSTORE_BASE64 != '' }}
+          arguments: assembleArm64CoreRelease assembleLegacy32CoreRelease assembleArm64PhoneControlRelease assembleLegacy32PhoneControlRelease --stacktrace
+      - name: Verify capability-specific manifests
         run: |
-          echo "=== Permanent keystore certificate ==="
-          keytool -list -v -keystore "$RUNNER_TEMP/chibi-release.jks" -storepass "$CHIBI_STORE_PASSWORD" -alias "$CHIBI_KEY_ALIAS" | grep -E 'Alias name:|SHA256:'
-          echo "=== APK signing certificates ==="
-          for apk in app/build/outputs/apk/*/release/*.apk; do
-            echo "--- $apk"
-            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$apk"
-          done
-        env:
-          CHIBI_STORE_PASSWORD: ${{ secrets.CHIBI_KEYSTORE_PASSWORD }}
-          CHIBI_KEY_ALIAS: chibi-release
-
+          set -euo pipefail
+          core_apk="$(find app/build/outputs/apk -path '*/release/*.apk' -iname '*core-release.apk' -type f | head -n1)"
+          control_apk="$(find app/build/outputs/apk -path '*/release/*.apk' -iname '*phoneControl-release.apk' -type f | head -n1)"
+          test -n "$core_apk" && test -n "$control_apk"
+          aapt="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          "$aapt" dump xmltree "$core_apk" AndroidManifest.xml > /tmp/miko-core-manifest.txt
+          "$aapt" dump xmltree "$control_apk" AndroidManifest.xml > /tmp/miko-control-manifest.txt
+          if grep -q 'MikoAccessibilityService' /tmp/miko-core-manifest.txt; then
+            echo "Core APK unexpectedly declares MikoAccessibilityService"; exit 1
+          fi
+          grep -q 'MikoAccessibilityService' /tmp/miko-control-manifest.txt
+          echo "Core excludes Accessibility; Phone Control includes it."
       - name: Verify permanent keystore and APK certificate fingerprints
         if: ${{ env.CHIBI_KEYSTORE_BASE64 != '' }}
         env:
@@ -112,9 +112,14 @@ jobs:
           echo "=== Keystore certificate SHA-256 ==="
           keytool -list -v -keystore "$RUNNER_TEMP/chibi-release.jks" -storepass "$CHIBI_STORE_PASSWORD" -alias "$CHIBI_KEY_ALIAS" | grep -E 'Alias name:|SHA256:'
           echo "=== APK certificate verification ==="
-          for apk in app/build/outputs/apk/*/release/*.apk; do
+          expected="$(keytool -list -v -keystore "$RUNNER_TEMP/chibi-release.jks" -storepass "$CHIBI_STORE_PASSWORD" -alias "$CHIBI_KEY_ALIAS" | awk '/SHA256:/{gsub(":", "", $2); print tolower($2)}')"
+          test -n "$expected"
+          for apk in $(find app/build/outputs/apk -path '*/release/*.apk' -type f); do
             echo "--- $apk"
-            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$apk"
+            verification="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$apk")"
+            echo "$verification"
+            actual="$(printf '%s\n' "$verification" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n1)"
+            test "$actual" = "$expected" || { echo "Unexpected signer for $apk"; exit 1; }
           done
 
       - name: Upload permanently signed APK

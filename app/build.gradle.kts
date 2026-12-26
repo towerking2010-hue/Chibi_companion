@@ -4,19 +4,30 @@ plugins {
 }
 
 android {
+    buildFeatures { buildConfig = true }
     namespace = "com.chibicompanion"
     compileSdk = 35
     defaultConfig {
         applicationId = "com.chibicompanion"
         minSdk = 26
         targetSdk = 35
-        versionCode = 40
-        versionName = "5.0.0"
+        versionCode = 41
+        versionName = "5.1.0"
     }
-    flavorDimensions += "deviceAbi"
+    flavorDimensions += listOf("deviceAbi", "capability")
     productFlavors {
         create("arm64") { dimension = "deviceAbi"; ndk { abiFilters += listOf("arm64-v8a") }; versionNameSuffix = "-arm64" }
         create("legacy32") { dimension = "deviceAbi"; ndk { abiFilters += listOf("armeabi-v7a") }; versionNameSuffix = "-armv7" }
+        create("core") {
+            dimension = "capability"
+            buildConfigField("boolean", "PHONE_CONTROL_ENABLED", "false")
+            versionNameSuffix = "-core"
+        }
+        create("phoneControl") {
+            dimension = "capability"
+            buildConfigField("boolean", "PHONE_CONTROL_ENABLED", "true")
+            versionNameSuffix = "-phone-control"
+        }
     }
     signingConfigs {
         create("release") {
