@@ -39,11 +39,12 @@ object MikoHubNavigation {
         val destinations = listOf(
             Triple("home", "⌂", "Home"),
             Triple("chat", "✧", "Talk"),
-            Triple("library", "▦", "Studio"),
+            Triple("space", "✧", "Space"),
+            Triple("studio", "▦", "Studio"),
             Triple("settings", "⚙", "You")
         )
         destinations.forEach { (key, glyph, label) ->
-            val active = key == selected || (key == "library" && selected in setOf("tools", "arcade", "explore"))
+            val active = key == selected || (key == "chat" && selected == "talk") || (key == "space" && selected == "room") || (key == "studio" && selected in setOf("library", "tools", "arcade", "explore")) || (key == "settings" && selected == "you")
             val item = LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
@@ -61,7 +62,8 @@ object MikoHubNavigation {
                     val target = when (key) {
                         "home" -> MikoHomeActivity::class.java
                         "chat" -> ChatActivity::class.java
-                        "library" -> MikoToolsActivity::class.java
+                        "space" -> MikoRoomActivity::class.java
+                        "studio" -> MikoToolsActivity::class.java
                         else -> MikoSettingsHubActivity::class.java
                     }
                     activity.startActivity(Intent(activity, target).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
@@ -74,7 +76,7 @@ object MikoHubNavigation {
                 gravity = Gravity.CENTER
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                 setTextColor(if (active) CompanionUi.accent else CompanionUi.muted)
-            }, LinearLayout.LayoutParams(CompanionUi.dp(activity, 52), CompanionUi.dp(activity, 27)))
+            }, LinearLayout.LayoutParams(CompanionUi.dp(activity, 43), CompanionUi.dp(activity, 27)))
             item.addView(TextView(activity).apply {
                 text = label
                 textSize = 9f
