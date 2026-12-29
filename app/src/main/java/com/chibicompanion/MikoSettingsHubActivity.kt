@@ -86,7 +86,7 @@ class MikoSettingsHubActivity : Activity() {
                 CompanionUi.dp(this@MikoSettingsHubActivity, 8), 0)
         })
         scroll.addView(root)
-        setContentView(MikoHubNavigation.attach(this, scroll, "settings"))
+        setContentView(MikoHubNavigation.attach(this, scroll, "you"))
         CompanionUi.animateEntrance(root)
     }
 
@@ -101,7 +101,7 @@ class MikoSettingsHubActivity : Activity() {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = CompanionUi.panel(this@MikoSettingsHubActivity, CompanionUi.white, 20)
+            background = CompanionUi.panel(this@MikoSettingsHubActivity, CompanionUi.surfaceRaised, 20)
             elevation = CompanionUi.dp(this@MikoSettingsHubActivity, 1).toFloat()
             setPadding(CompanionUi.dp(this@MikoSettingsHubActivity, 14), CompanionUi.dp(this@MikoSettingsHubActivity, 13),
                 CompanionUi.dp(this@MikoSettingsHubActivity, 14), CompanionUi.dp(this@MikoSettingsHubActivity, 13))
@@ -111,7 +111,7 @@ class MikoSettingsHubActivity : Activity() {
         }
         row.addView(TextView(this).apply {
             text = glyph; textSize = 22f; gravity = Gravity.CENTER; setTextColor(CompanionUi.accent)
-            background = GradientDrawable().apply { setColor(Color.rgb(244, 240, 252)); cornerRadius = CompanionUi.dp(this@MikoSettingsHubActivity, 14).toFloat() }
+            background = GradientDrawable().apply { setColor(CompanionUi.surface); cornerRadius = CompanionUi.dp(this@MikoSettingsHubActivity, 14).toFloat() }
         }, LinearLayout.LayoutParams(CompanionUi.dp(this, 44), CompanionUi.dp(this, 44)))
         val copy = CompanionUi.column(this, 0).apply {
             setPadding(CompanionUi.dp(this@MikoSettingsHubActivity, 12), 0, 0, 0)

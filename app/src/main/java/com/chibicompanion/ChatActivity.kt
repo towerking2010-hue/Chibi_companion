@@ -141,7 +141,7 @@ class ChatActivity : Activity(), TextToSpeech.OnInitListener {
         }
         val bubble = CompanionUi.column(this, 12).apply {
             background = if (fromUser) CompanionUi.panel(this@ChatActivity, CompanionUi.surfaceRaised, 18)
-                else CompanionUi.panel(this@ChatActivity, Color.rgb(242, 238, 250), 20)
+                else CompanionUi.panel(this@ChatActivity, CompanionUi.surfaceRaised, 20)
         }
         bubble.addView(CompanionUi.eyebrow(this, if (fromUser) "YOU" else "MIKO  ✦"))
         val messageView = CompanionUi.text(this, if (animateText) "" else message, 14f, CompanionUi.ink, isThinking).apply {

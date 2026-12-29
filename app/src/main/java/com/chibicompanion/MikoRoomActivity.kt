@@ -7,10 +7,10 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 class MikoRoomActivity:Activity() {
  private val themes=listOf(
-  intArrayOf(Color.rgb(218,211,255),Color.rgb(184,220,245)),
-  intArrayOf(Color.rgb(243,216,240),Color.rgb(214,194,249)),
-  intArrayOf(Color.rgb(205,237,241),Color.rgb(172,218,224)),
-  intArrayOf(Color.rgb(251,225,211),Color.rgb(241,199,188))
+  intArrayOf(Color.rgb(48,55,91),Color.rgb(20,31,54)),
+  intArrayOf(Color.rgb(48,65,75),Color.rgb(19,39,48)),
+  intArrayOf(Color.rgb(61,48,83),Color.rgb(24,29,54)),
+  intArrayOf(Color.rgb(69,54,70),Color.rgb(31,30,48))
  )
  override fun onCreate(savedInstanceState:Bundle?) { super.onCreate(savedInstanceState); CompanionUi.applySystemBars(this); render() }
  private fun render() {
@@ -49,7 +49,7 @@ class MikoRoomActivity:Activity() {
    else MikoSheet.show(this,"ROOM GIFT","Not unlocked yet","Keep sharing moments with Miko to reach level 3.", actionLabel="Okay")
   }
   val scroll=ScrollView(this).apply { isFillViewport=true; addView(content) }
-  setContentView(MikoHubNavigation.attach(this,scroll,"home"))
+  setContentView(MikoHubNavigation.attach(this,scroll,"space"))
  }
  private fun section(root:LinearLayout,title:String) { root.addView(CompanionUi.eyebrow(this,title)) }
  private fun action(root:LinearLayout,title:String,detail:String,run:()->Unit) {

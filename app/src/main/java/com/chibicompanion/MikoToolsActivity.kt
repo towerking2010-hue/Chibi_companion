@@ -73,7 +73,7 @@ class MikoToolsActivity : Activity() {
         })
 
         val scroll = ScrollView(this).apply { isFillViewport = true; addView(content) }
-        setContentView(MikoHubNavigation.attach(this, scroll, "library"))
+        setContentView(MikoHubNavigation.attach(this, scroll, "studio"))
     }
 
     private fun deviceStatus() = CompanionUi.row(this).apply {

@@ -35,7 +35,7 @@ object CompanionUi {
     const val MODE_DARK = "dark"
 
     fun selectedMode(c: Context): String =
-        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_MODE, MODE_SYSTEM) ?: MODE_SYSTEM
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_MODE, MODE_DARK) ?: MODE_DARK
 
     fun isDark(c: Context): Boolean {
         val mode = selectedMode(c)
