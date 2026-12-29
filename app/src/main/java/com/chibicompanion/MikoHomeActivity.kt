@@ -114,7 +114,7 @@ class MikoHomeActivity : Activity() {
         val bond = MikoBondStore.snapshot(this)
         val bondCard = CompanionUi.card(this, 14, CompanionUi.surfaceRaised)
         bondCard.addView(CompanionUi.eyebrow(this, "YOUR BOND WITH MIKO"))
-        bondCard.addView(CompanionUi.heading(this, "Level \${bond.level}  ·  \${bond.xp} friendship XP", 16f))
+        bondCard.addView(CompanionUi.heading(this, "Level " + bond.level + "  ·  " + bond.xp + " friendship XP", 16f))
         val bondProgress = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100
             progress = MikoBondStore.progressToNextLevel(this@MikoHomeActivity)
