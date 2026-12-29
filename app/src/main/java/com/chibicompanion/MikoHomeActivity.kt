@@ -65,7 +65,7 @@ class MikoHomeActivity : Activity() {
             textSize = 25f
             gravity = Gravity.CENTER
             setTextColor(CompanionUi.ink)
-            background = CompanionUi.panel(this@MikoHomeActivity, CompanionUi.white, 16)
+            background = CompanionUi.panel(this@MikoHomeActivity, CompanionUi.surfaceRaised, 16)
             isClickable = true
             setOnClickListener { startActivity(Intent(this@MikoHomeActivity, MikoSettingsHubActivity::class.java)) }
         }
@@ -80,7 +80,7 @@ class MikoHomeActivity : Activity() {
 
         val stage = CompanionUi.column(this, 0).apply {
             gravity = Gravity.CENTER
-            background = CompanionUi.gradient(this@MikoHomeActivity, 0xFFF0EAFE.toInt(), 0xFFE8F7FC.toInt(), 32)
+            background = CompanionUi.gradient(this@MikoHomeActivity, 0xFF242947.toInt(), 0xFF111B30.toInt(), 32)
             setPadding(CompanionUi.dp(this@MikoHomeActivity, 12), CompanionUi.dp(this@MikoHomeActivity, 10),
                 CompanionUi.dp(this@MikoHomeActivity, 12), CompanionUi.dp(this@MikoHomeActivity, 20))
         }
@@ -99,7 +99,7 @@ class MikoHomeActivity : Activity() {
         avatar.setMood(MikoCharacterPreferences.homeMood(this))
         avatar.contentDescription = "Miko. Tap to choose her greeting expression."
         avatar.setOnClickListener { startActivity(Intent(this, MikoCharacterActivity::class.java)) }
-        stage.addView(avatar, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 270)))
+        stage.addView(avatar, LinearLayout.LayoutParams(-1, CompanionUi.dp(this, 250)))
         stage.addView(CompanionUi.heading(this, MikoRoomStore.greeting(), 20f).apply {
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
@@ -172,7 +172,7 @@ class MikoHomeActivity : Activity() {
     private fun featureTile(glyph: String, title: String, subtitle: String, action: () -> Unit) =
         CompanionUi.column(this, 13).apply {
             gravity = Gravity.CENTER_VERTICAL
-            background = CompanionUi.panel(this@MikoHomeActivity, CompanionUi.white, 22)
+            background = CompanionUi.panel(this@MikoHomeActivity, CompanionUi.surfaceRaised, 22)
             elevation = CompanionUi.dp(this@MikoHomeActivity, 2).toFloat()
             setPadding(CompanionUi.dp(this@MikoHomeActivity, 15), CompanionUi.dp(this@MikoHomeActivity, 14),
                 CompanionUi.dp(this@MikoHomeActivity, 15), CompanionUi.dp(this@MikoHomeActivity, 14))
